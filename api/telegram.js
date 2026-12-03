@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { understand } from "../knowledge/nlu.mjs";
 import { safetyKind, safetyReply } from "../knowledge/safety.mjs";
 import { buildItinerary } from "../knowledge/itinerary.mjs";
+import { isRubPaymentQuestion, paymentGuidance } from "../knowledge/payment-guidance.mjs";
 import { validateDataset } from "../knowledge/engine.mjs";
 import { searchConcepts, composeGrounded } from "../knowledge/concepts.mjs";
 import { validateGroundedAnswer } from "../knowledge/answer-validation.mjs";
@@ -1901,6 +1902,12 @@ export default async function handler(req, res) {
       const urgent = safetyReply(safety,lang);
       await sendMessage(chatId,urgent.text,{reply_to_message_id:message.message_id,allow_sending_without_reply:true});
       return res.status(200).json({ok:true,action:"safety_directory",language:lang});
+    }
+
+    if (message.chat?.type === "private" && isRubPaymentQuestion(rawText)) {
+      const guidance = paymentGuidance(lang);
+      await sendMessage(chatId,guidance.text,{reply_to_message_id:message.message_id,allow_sending_without_reply:true});
+      return res.status(200).json({ok:true,action:"admin_rub_payment_guidance",language:lang});
     }
 
     const explicitLanguageSwitch = detectExplicitLanguageSwitch(rawText);
