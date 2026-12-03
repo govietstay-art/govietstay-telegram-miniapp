@@ -12,6 +12,7 @@ const BOT_USERNAME = "govietstay_travel_bot";
 const CONTEXT_TTL = 6 * 60 * 60 * 1000;
 const DEFAULT_LANGUAGE = "ru";
 const WEBHOOK_SECRET = process.env.TELEGRAM_WEBHOOK_SECRET;
+const BANA_TICKET_RATES = Object.freeze({ cable: [980000,780000], buffet: [1280000,980000] });
 
 const conversations =
   globalThis.__DAO_BRAIN_V7_CONVERSATIONS__ || new Map();
@@ -407,6 +408,38 @@ async function sendMessage(chatId, text, extra = {}) {
     text,
     ...extra,
   });
+}
+
+
+/* Telegram Bot API 10.4: opt-in estimator, private chats only.
+   No external scripts, network, payments, or user data in widget HTML. */
+function banaWidget(lang) {
+  const labels = {
+    ru: ["Бана Хиллс — Золотой мост","Канатная дорога","Канатная дорога + обед","Взрослые","Дети ростом 1–1,4 м (не включительно)","Ориентировочная стоимость билетов","Без трансфера. Цена и наличие мест уточняются на дату поездки."],
+    en: ["Ba Na Hills — Golden Bridge","Cable car","Cable car + buffet","Adults","Children 1m to under 1.4m","Estimated ticket total","Transport excluded. Confirm prices and availability for your travel date."],
+    vi: ["Bà Nà Hills — Cầu Vàng","Cáp treo","Cáp treo + buffet","Người lớn","Trẻ em cao từ 1m đến dưới 1,4m","Tổng tiền vé tham khảo","Chưa gồm xe. Cần xác nhận giá và tình trạng dịch vụ theo ngày."]
+  }[lang];
+  const prices = JSON.stringify(Object.values(BANA_TICKET_RATES));
+  return '<style>body{font-family:system-ui,sans-serif;margin:8px}button{min-height:40px;margin:3px;padding:6px 10px;border:1px solid #888;border-radius:8px;background:transparent;color:inherit}h3,p{margin:8px 0}.row{display:flex;align-items:center;gap:8px}.row span{flex:1}#total{font-size:22px;font-weight:700}</style>'
+    + '<h3>'+labels[0]+'</h3><button onclick="pick(0)">'+labels[1]+'</button><button onclick="pick(1)">'+labels[2]+'</button><p id="choice">'+labels[1]+'</p>'
+    + '<div class="row"><span>'+labels[3]+'</span><button onclick="adj(0,-1)">−</button><b id="a">2</b><button onclick="adj(0,1)">+</button></div>'
+    + '<div class="row"><span>'+labels[4]+'</span><button onclick="adj(1,-1)">−</button><b id="c">0</b><button onclick="adj(1,1)">+</button></div>'
+    + '<p>'+labels[5]+'</p><p id="total">1 960 000 VND</p><p>'+labels[6]+'</p>'
+    + '<script>var rates='+prices+',names='+JSON.stringify(labels.slice(1,3))+',n=[2,0],p=0;function draw(){document.getElementById("a").textContent=n[0];document.getElementById("c").textContent=n[1];document.getElementById("choice").textContent=names[p];document.getElementById("total").textContent=String(n[0]*rates[p][0]+n[1]*rates[p][1]).replace(/\\B(?=(\\d{3})+(?!\\d))/g," ")+" VND"}function adj(i,d){n[i]=Math.max(i===0?1:0,Math.min(30,n[i]+d));draw()}function pick(i){p=i;draw()}<\/script>';
+}
+
+async function sendBanaEstimate(chatId, lang, context) {
+  const caption = {
+    ru: "Калькулятор билетов Бана Хиллс. Только ориентир; стоимость и наличие подтверждает GoVietStay.",
+    en: "Ba Na Hills ticket estimator. Reference only; GoVietStay must confirm prices and availability.",
+    vi: "Ước tính giá vé Bà Nà Hills. Giá và tình trạng vé phải được GoVietStay xác nhận."
+  }[lang];
+  try {
+    const result = await telegram("sendWidget", { chat_id: chatId, html: banaWidget(lang), caption });
+    if (result?.ok) return "widget_sent";
+  } catch (_) { /* Older API or bot without widget access: use text. */ }
+  await sendMessage(chatId, PRICE_BOOK.bana.notes[lang], { reply_markup: buttons(lang, context) });
+  return "widget_fallback";
 }
 
 async function sendTyping(chatId) {
@@ -1109,9 +1142,9 @@ function shouldReply(message, text, intent, context) {
 
 function buttons(lang, context = null) {
   const labels = {
-    vi: ["🇻🇳 Mở trợ lý GoVietStay Assistant", "💬 Liên hệ GoVietStay"],
-    en: ["🇻🇳 Open GoVietStay Assistant Assistant", "💬 Contact GoVietStay"],
-    ru: ["🇻🇳 Открыть помощника GoVietStay Assistant", "💬 Связаться с GoVietStay"],
+    vi: ["Mở ứng dụng GoVietStay", "Liên hệ GoVietStay qua WhatsApp"],
+    en: ["Open GoVietStay app", "Contact GoVietStay on WhatsApp"],
+    ru: ["Открыть приложение GoVietStay", "Связаться в WhatsApp"],
   };
 
   return {
@@ -1804,6 +1837,8 @@ export default async function handler(req, res) {
       combos: 4,
       memory_hours: 6,
       ai_api_cost: 0,
+      widget_command: "/bana",
+      memory_storage: "volatile",
     });
   }
 
@@ -1837,7 +1872,8 @@ export default async function handler(req, res) {
     const context = getContext(message);
     if (source) context.source = source;
 
-    const lang = detectLanguage(
+    const sourceLang = source?.match(/^(ru|en|vi)(?:_|$)/)?.[1];
+    const lang = sourceLang || detectLanguage(
       rawText,
       context,
       message.from?.language_code
@@ -1847,6 +1883,14 @@ export default async function handler(req, res) {
 
     context.language = lang;
     enrichContext(text, context);
+
+    if (message.chat?.type === "private" && (text === "/bana" || text.startsWith("/bana@") || /^(?:(?:ru|en|vi)_)?bana_widget$/.test(source || ""))) {
+      clearPending(context);
+      openConversation(context);
+      saveContext(message, context);
+      const action = await sendBanaEstimate(chatId, lang, context);
+      return res.status(200).json({ ok: true, action, language: lang });
+    }
 
     if (explicitLanguageSwitch) {
       const switchedText = {
@@ -1885,7 +1929,7 @@ export default async function handler(req, res) {
 
       return res.status(200).json({
         ok: true,
-        action: text.startsWith("/menu") ? "menu" : "welcome_v7",
+        action: text.startsWith("/menu") ? "menu" : "welcome_v8",
         language: lang,
       });
     }
@@ -1896,9 +1940,9 @@ export default async function handler(req, res) {
       saveContext(message, context);
 
       const greetingText = {
-        vi: `👋 Xin chào ${firstName}! Tôi là GoVietStay Assistant, trợ lý du lịch của GoVietStay. Tôi có thể giúp bạn về tour, Cù Lao Chàm, Bà Nà Hills, Hội An, Huế, đón sân bay và visa.`,
-        en: `👋 Hello ${firstName}! I’m GoVietStay Assistant, GoVietStay’s travel assistant. I can help with tours, Cham Island, Ba Na Hills, Hoi An, Hue, airport transfers, and visas.`,
-        ru: `👋 Здравствуйте, ${firstName}! Я GoVietStay Assistant, туристический помощник GoVietStay. Я могу помочь с экскурсиями, островом Чам, Бана Хиллс, Хойаном, Хюэ, трансфером и визой.`
+        vi: `👋 Xin chào ${firstName}! Tôi là GoVietStay Assistant, trợ lý du lịch của GoVietStay. Tôi hỗ trợ tự động về Bà Nà Hills, Hội An, Huế, Phú Quốc, khách tàu biển, xe đưa đón và visa.`,
+        en: `👋 Hello ${firstName}! I’m GoVietStay Assistant, GoVietStay’s travel assistant. I am an automated travel assistant for Ba Na Hills, Hoi An, Hue, Phu Quoc, cruise excursions, transfers and visas.`,
+        ru: `👋 Здравствуйте, ${firstName}! Я GoVietStay Assistant, туристический помощник GoVietStay. Я автоматический помощник по экскурсиям, Бана Хиллс, Хойану, Хюэ, Фукуоку, круизам, трансферам и визам.`
       }[lang];
 
       await sendMessage(chatId, greetingText, {
