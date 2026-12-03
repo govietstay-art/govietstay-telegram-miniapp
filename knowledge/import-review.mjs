@@ -20,7 +20,7 @@ function normalizeRow(raw){
   for(const l of LANGS)if(!title[l]&&questions[l])title[l]=questions[l].slice(0,240);
   const aliases=[...new Set([...(Array.isArray(r.aliases)?r.aliases:[]),...(Array.isArray(r.keywords)?r.keywords:[]),...Object.values(questions)].map(v=>clean(v,240)).filter(v=>key(v).length>=3))].slice(0,80);
   const intents=[...new Set((Array.isArray(r.intents)?r.intents:[r.intent]).filter(v=>INTENTS.has(v)))];
-  return {id:clean(r.id,64).toLowerCase(),destination:clean(r.destination,80).toLowerCase(),title,answer:localized(r.answer,"answer"),aliases,intents,source_type:"external_research",source_urls:[...new Set((Array.isArray(r.source_urls)?r.source_urls:[r.source_url]).filter(v=>typeof v==="string").map(v=>clean(v,1500)))].slice(0,10),source_checked_on:clean(r.source_checked_on??r.verified_on,10),public_url:clean(r.public_url,500)||null,status:"candidate",reviewed_on:null,visibility:"review_only",requires_live_confirmation:true};
+  return {id:clean(r.id,64).toLowerCase(),destination:clean(r.destination,80).toLowerCase(),title,answer:localized(r.answer,"answer"),aliases,intents,source_type:"external_research",source_urls:[...new Set((Array.isArray(r.source_urls)?r.source_urls:[r.source_url]).filter(v=>typeof v==="string").map(v=>clean(v,1500)))].slice(0,10),source_checked_on:clean(r.source_checked_on??r.verified_on,10),information_type:clean(r.information_type,60)||"unspecified",refresh_after:clean(r.refresh_after,10)||null,public_url:clean(r.public_url,500)||null,status:"candidate",reviewed_on:null,visibility:"review_only",requires_live_confirmation:true};
 }
 export function auditImport(rows,existing=[],{today=new Date().toISOString().slice(0,10)}={}){
  if(!Array.isArray(rows)||rows.length>5000||!Array.isArray(existing)||!safeDate(today))throw Error("invalid_import");
@@ -28,9 +28,11 @@ export function auditImport(rows,existing=[],{today=new Date().toISOString().sli
  for(let i=0;i<rows.length;i++){
    const r=normalizeRow(rows[i]),issues=validateRecord(r),warnings=[];
    if(!r.intents.length)issues.push("intent_missing");
-   if(!r.source_urls.length||r.source_urls.some(u=>!publicSource(u)||privacy(u)))issues.push("source_url_missing_or_unsafe");
+   if(!r.source_urls.length||r.source_urls.some(u=>!publicSource(u)||/@|%40/i.test(u)||privacy(u.split(/[?#]/).slice(1).join(" "))))issues.push("source_url_missing_or_unsafe");
    if(!safeDate(r.source_checked_on)||r.source_checked_on>today)issues.push("invalid_source_date");
    else if(Date.parse(today)-Date.parse(r.source_checked_on)>180*86400000)warnings.push("stale_source");
+   if(r.refresh_after&&!safeDate(r.refresh_after))issues.push("invalid_refresh_date");
+   else if(r.refresh_after&&r.refresh_after<=today)warnings.push("refresh_due");
    if(privacy(texts(r)))issues.push("possible_private_data_or_secret");
    if(instructions(texts(r)))issues.push("embedded_instruction");
    if(seen.has(r.id))issues.push("duplicate_id");
@@ -58,7 +60,7 @@ export function approveReviewed(candidate,review,{today=new Date().toISOString()
  if(!review||review.decision!=="approve"||review.sources_checked!==true||review.bilingual_checked!==true||review.conflicts_resolved!==true||review.privacy_checked!==true||review.public_links_checked!==true||review.commercial_safety_checked!==true||!safeDate(review.reviewed_on)||review.reviewed_on!==today||typeof review.review_reference!=="string"||!review.review_reference.trim())throw Error("review_incomplete");
  const audit=auditImport([candidate],[],{today});
  if(audit.summary.quarantined)throw Error("candidate_invalid");
- if(audit.report[0].warnings.includes("stale_source"))throw Error("source_refresh_required");
+ if(audit.report[0].warnings.some(w=>w==="stale_source"||w==="refresh_due"))throw Error("source_refresh_required");
  const approved={...audit.candidates[0],status:"approved_guidance",visibility:"public_guidance",reviewed_on:today,review_reference:clean(review.review_reference,120)};
  if(validateDataset([approved]).length)throw Error("approval_invalid");
  return approved;
