@@ -1,0 +1,550 @@
+{
+  "schema_version": 1,
+  "generated_on": "2026-12-03",
+  "notes": "Source excerpts retrieved 2026-12-03. Distinguish official route launch, booking offers, schedule aggregators, conflicting reports, anecdotal ATM evidence and actual live availability. Candidate only, not runtime data. No fixed ATM fees, exchange rates, or route guarantees. No private traveler data. Research actual behavior, not nationality stereotypes.",
+  "records": [
+    {
+      "id": "cis-atm-fee",
+      "destination": "general",
+      "intents": [
+        "logistical"
+      ],
+      "title": {
+        "en": "Which ATMs have no withdrawal fee for Russian cards?",
+        "ru": "В каком банкомате Вьетнама снять деньги без комиссии?"
+      },
+      "aliases": [
+        "банкомат без комиссии",
+        "снять донги без комиссии",
+        "atm no fee russian card",
+        "Which ATMs have no withdrawal fee for Russian cards?",
+        "В каком банкомате Вьетнама снять деньги без комиссии?"
+      ],
+      "answer": {
+        "en": "Recent traveler reports suggest VPBank may waive its own fee for some foreign cards, and some UnionPay users report zero local ATM fees at Agribank or BIDV. TPBank reports vary. This is not an official fee guarantee. Confirm the card network, issuing bank, ATM fee screen and issuer tariff; no ATM can be promised free for every Russian card.",
+        "ru": "По свежим отзывам VPBank иногда не берёт собственную комиссию с иностранных карт; пользователи UnionPay сообщают об отдельных операциях без местной комиссии в Agribank и BIDV. Отзывы о TPBank различаются. Это не гарантия тарифа: уточните платёжную систему, банк-эмитент и комиссию на экране банкомата.",
+        "vi": "Một số khách báo VPBank không thu phí ATM với một số thẻ; Agribank/BIDV có báo cáo tương tự với UnionPay. TPBank có phản hồi khác nhau. Không bảo đảm miễn phí; kiểm tra mạng thẻ, ngân hàng phát hành và màn hình ATM."
+      },
+      "source_type": "external_research",
+      "source_urls": [
+        "https://www.vietnamspot.ru/en/blog/vietnam-atm",
+        "https://unionpayforrussia.ru/countries/vn/",
+        "https://forum.awd.ru/viewtopic.php?t=432593",
+        "https://svoivsegda.com/articles/phu-quoc/bankomaty-i-karty/"
+      ],
+      "source_checked_on": "2026-12-03",
+      "information_type": "community_report",
+      "refresh_after": "2026-12-17",
+      "status": "candidate",
+      "visibility": "review_only",
+      "reviewed_on": null,
+      "requires_live_confirmation": true,
+      "public_url": null
+    },
+    {
+      "id": "cis-atm-mir-pq",
+      "destination": "phuquoc",
+      "intents": [
+        "logistical"
+      ],
+      "title": {
+        "en": "Can I rely on a MIR card on Phu Quoc?",
+        "ru": "Работает ли карта Мир на Фукуоке?"
+      },
+      "aliases": [
+        "мир фукуок банкомат",
+        "врб фукуок",
+        "mir card phu quoc",
+        "Can I rely on a MIR card on Phu Quoc?",
+        "Работает ли карта Мир на Фукуоке?"
+      ],
+      "answer": {
+        "en": "VRB has historically supported MIR cash withdrawals. Recent Russian-language travel sources report no VRB ATM on Phu Quoc; verify this with the bank before travel. Do not rely on MIR alone. Ask your issuer about current permitted use and arrange a lawful backup payment method.",
+        "ru": "VRB ранее подключил снятие наличных по картам Мир. Свежие русскоязычные источники сообщают, что на Фукуоке нет банкоматов VRB; уточните это у банка. Не рассчитывайте только на Мир. Проверьте разрешённые операции у эмитента и подготовьте законный резервный способ оплаты.",
+        "vi": "VRB từng hỗ trợ rút tiền MIR. Nguồn du lịch Nga gần đây báo Phú Quốc chưa có ATM VRB; xác minh ngân hàng trước khi đi. Không chỉ dựa vào MIR, cần phương án dự phòng hợp pháp."
+      },
+      "source_type": "external_research",
+      "source_urls": [
+        "https://www.vrbank.com.vn/en/activity-news/vrb-cooperates-with-napas-nspk-to-provide-payment-services-for-russian-domestic-cards-mir-chip-card-in-vietnam-.html",
+        "https://travel.yandex.ru/journal/obstanovka-vo-vetname-dlya-turistov/",
+        "https://svoivsegda.com/articles/phu-quoc/bankomaty-i-karty/"
+      ],
+      "source_checked_on": "2026-12-03",
+      "information_type": "bank_sensitive",
+      "refresh_after": "2026-12-17",
+      "status": "candidate",
+      "visibility": "review_only",
+      "reviewed_on": null,
+      "requires_live_confirmation": true,
+      "public_url": null
+    },
+    {
+      "id": "cis-atm-cost",
+      "destination": "general",
+      "intents": [
+        "logistical"
+      ],
+      "title": {
+        "en": "How do I compare the actual cost of cash withdrawals?",
+        "ru": "Как сравнить реальную стоимость снятия наличных?"
+      },
+      "aliases": [
+        "комиссия банкомата и банка",
+        "курс снятия наличных",
+        "actual atm withdrawal cost",
+        "How do I compare the actual cost of cash withdrawals?",
+        "Как сравнить реальную стоимость снятия наличных?"
+      ],
+      "answer": {
+        "en": "Compare the local ATM surcharge, your card issuer's fee, conversion rate and withdrawal limits. A zero local surcharge does not mean a free transaction. Check the total before accepting, and compare the debited amount with the VND received. Never provide PIN, card number or banking codes in a public chat.",
+        "ru": "Сравните местную комиссию банкомата, комиссию банка-эмитента, курс конвертации и лимит снятия. Нулевая комиссия банкомата не означает бесплатную операцию. Проверьте сумму до подтверждения и сопоставьте списание с полученными донгами. Не сообщайте ПИН, номер карты или банковские коды в чате.",
+        "vi": "So phí ATM, phí ngân hàng phát hành, tỷ giá và hạn mức. Phí ATM bằng 0 không đồng nghĩa giao dịch miễn phí. Kiểm tra tổng và VND thực nhận; không chia sẻ PIN, số thẻ hoặc mã ngân hàng."
+      },
+      "source_type": "external_research",
+      "source_urls": [
+        "https://forum.awd.ru/viewtopic.php?t=432593",
+        "https://svoivsegda.com/articles/phu-quoc/bankomaty-i-karty/",
+        "https://www.vietnamspot.ru/en/blog/vietnam-atm"
+      ],
+      "source_checked_on": "2026-12-03",
+      "information_type": "bank_sensitive",
+      "refresh_after": "2026-12-17",
+      "status": "candidate",
+      "visibility": "review_only",
+      "reviewed_on": null,
+      "requires_live_confirmation": true,
+      "public_url": null
+    },
+    {
+      "id": "cis-fx-reference",
+      "destination": "general",
+      "intents": [
+        "logistical"
+      ],
+      "title": {
+        "en": "Where can I check an accurate RUB to VND exchange rate?",
+        "ru": "Где посмотреть точный курс рубля к донгу?"
+      },
+      "aliases": [
+        "курс рубля к донгу",
+        "конвертер рублей донги",
+        "rub vnd exchange rate",
+        "Where can I check an accurate RUB to VND exchange rate?",
+        "Где посмотреть точный курс рубля к донгу?"
+      ],
+      "answer": {
+        "en": "Use Vietcombank's published buy/sell rates and the Bank of Russia official reference rate, including their dates and units. The reference rate is not an executable cash or card quote. Bank of Russia may express VND per 10,000 dong: divide 10,000 by the quoted RUB amount to get VND per RUB. Confirm the actual provider rate and fees before exchanging.",
+        "ru": "Смотрите курсы покупки и продажи Vietcombank и официальный справочный курс Банка России, обращая внимание на дату и единицы. Справочный курс не гарантирует курс операции. Если Банк России указывает рубли за 10 000 донгов, разделите 10 000 на указанную сумму рублей, чтобы получить донги за рубль. Перед обменом уточните итоговый курс и комиссии.",
+        "vi": "Xem tỷ giá mua/bán Vietcombank và tỷ giá tham chiếu Ngân hàng Trung ương Nga, chú ý ngày và đơn vị. Nếu báo RUB cho 10.000 VND, chia 10.000 cho số RUB để ra VND/RUB. Tỷ giá giao dịch và phí phải xác nhận riêng."
+      },
+      "source_type": "external_research",
+      "source_urls": [
+        "https://www.vietcombank.com.vn/en/KHCN/Cong-cu-Tien-ich/Ty-gia",
+        "https://www.cbr.ru/eng/currency_base/daily"
+      ],
+      "source_checked_on": "2026-12-03",
+      "information_type": "rate_sensitive",
+      "refresh_after": "2026-12-04",
+      "status": "candidate",
+      "visibility": "review_only",
+      "reviewed_on": null,
+      "requires_live_confirmation": true,
+      "public_url": null
+    },
+    {
+      "id": "cis-fx-net",
+      "destination": "general",
+      "intents": [
+        "logistical"
+      ],
+      "title": {
+        "en": "How do I know whether an exchange offer is good?",
+        "ru": "Как понять выгодный ли курс обмена рублей?"
+      },
+      "aliases": [
+        "выгодный обмен рублей",
+        "сколько донгов получу",
+        "net exchange rate fees",
+        "How do I know whether an exchange offer is good?",
+        "Как понять выгодный ли курс обмена рублей?"
+      ],
+      "answer": {
+        "en": "Compare the net VND received for the same RUB amount, including all fees. Effective VND per RUB equals net VND divided by total RUB paid. A mid-market or central bank rate is only a benchmark. Use an authorized provider; confirm the quote expiry and actual payout before payment.",
+        "ru": "Сравнивайте чистую сумму донгов за одинаковую сумму рублей с учётом всех комиссий. Фактический курс — полученные донги, делённые на все уплаченные рубли. Среднерыночный или официальный курс — только ориентир. Пользуйтесь уполномоченным обменным пунктом и проверяйте срок действия предложения.",
+        "vi": "So số VND thực nhận trên cùng tổng RUB đã trả, gồm phí. Tỷ giá hiệu dụng bằng VND thực nhận chia RUB thực trả. Tỷ giá tham chiếu chỉ để so sánh; sử dụng đơn vị được phép và kiểm tra hạn báo giá."
+      },
+      "source_type": "external_research",
+      "source_urls": [
+        "https://www.vietcombank.com.vn/en/KHCN/Cong-cu-Tien-ich/Ty-gia",
+        "https://www.cbr.ru/eng/currency_base/daily"
+      ],
+      "source_checked_on": "2026-12-03",
+      "information_type": "rate_sensitive",
+      "refresh_after": "2026-12-04",
+      "status": "candidate",
+      "visibility": "review_only",
+      "reviewed_on": null,
+      "requires_live_confirmation": true,
+      "public_url": null
+    },
+    {
+      "id": "cis-flight-moscow-pq",
+      "destination": "phuquoc",
+      "intents": [
+        "logistical"
+      ],
+      "title": {
+        "en": "Are there direct flights from Moscow to Phu Quoc?",
+        "ru": "Есть ли прямой рейс Москва Фукуок?"
+      },
+      "aliases": [
+        "москва фукуок прямой рейс",
+        "moscow phu quoc nonstop",
+        "Are there direct flights from Moscow to Phu Quoc?",
+        "Есть ли прямой рейс Москва Фукуок?"
+      ],
+      "answer": {
+        "en": "Sun PhuQuoc Airways announced its inaugural nonstop Moscow–Phu Quoc flight on 14 November 2026. Check the airline's current schedule, airport, baggage and whether a specific ticket is available for your departure date. A route launch does not guarantee daily operation.",
+        "ru": "Sun PhuQuoc Airways сообщил о первом прямом рейсе Москва — Фукуок 14 ноября 2026 года. Проверьте расписание, аэропорт, багаж и наличие билетов на нужную дату. Открытие маршрута не означает ежедневные рейсы.",
+        "vi": "Sun PhuQuoc Airways công bố chuyến thẳng đầu tiên Moscow–Phú Quốc ngày 14/11/2026. Kiểm tra lịch, sân bay, hành lý và vé theo ngày."
+      },
+      "source_type": "external_research",
+      "source_urls": [
+        "https://www.sunphuquocairways.com/vn/vi/about-us/news/sun-phu-quoc-airways-launches-nonstop-moscow-phu-quoc-service"
+      ],
+      "source_checked_on": "2026-12-03",
+      "information_type": "route_announced_launched",
+      "refresh_after": "2026-12-17",
+      "status": "candidate",
+      "visibility": "review_only",
+      "reviewed_on": null,
+      "requires_live_confirmation": true,
+      "public_url": null
+    },
+    {
+      "id": "cis-flight-moscow-han",
+      "destination": "general",
+      "intents": [
+        "logistical"
+      ],
+      "title": {
+        "en": "Can I fly directly from Moscow to Hanoi?",
+        "ru": "Есть ли прямые рейсы Москва Ханой?"
+      },
+      "aliases": [
+        "москва ханой прямой рейс",
+        "moscow hanoi direct flight",
+        "Can I fly directly from Moscow to Hanoi?",
+        "Есть ли прямые рейсы Москва Ханой?"
+      ],
+      "answer": {
+        "en": "Vietnam Airlines publishes a Moscow–Hanoi service and a four-weekly schedule effective 26 October 2026. Confirm the specific operating day and availability directly with the airline before booking.",
+        "ru": "Vietnam Airlines публикует маршрут Москва — Ханой и расписание четыре рейса в неделю с 26 октября 2026 года. Проверьте конкретную дату и наличие мест непосредственно у авиакомпании.",
+        "vi": "Vietnam Airlines công bố tuyến Moscow–Hà Nội và lịch 4 chuyến/tuần từ 26/10/2026. Xác nhận ngày và chỗ với hãng."
+      },
+      "source_type": "external_research",
+      "source_urls": [
+        "https://www.vietnamairlines.com/en-vn/flights-to-russia"
+      ],
+      "source_checked_on": "2026-12-03",
+      "information_type": "route_airline_schedule",
+      "refresh_after": "2026-12-17",
+      "status": "candidate",
+      "visibility": "review_only",
+      "reviewed_on": null,
+      "requires_live_confirmation": true,
+      "public_url": null
+    },
+    {
+      "id": "cis-flight-fareast-cxr",
+      "destination": "general",
+      "intents": [
+        "logistical"
+      ],
+      "title": {
+        "en": "Which Russian Far East cities have had direct flights to Cam Ranh?",
+        "ru": "Из каких городов Дальнего Востока были прямые рейсы в Камрань?"
+      },
+      "aliases": [
+        "владивосток камрань",
+        "хабаровск нячанг",
+        "благовещенск вьетнам",
+        "Which Russian Far East cities have had direct flights to Cam Ranh?",
+        "Из каких городов Дальнего Востока были прямые рейсы в Камрань?"
+      ],
+      "answer": {
+        "en": "Vietjet announced direct services linking Cam Ranh/Nha Trang with Vladivostok, Khabarovsk and Blagoveshchensk in June 2025. This is historical route evidence, not a verified December 2026 timetable. Check the airline and charter operators for your actual travel dates.",
+        "ru": "В июне 2025 года Vietjet объявил о прямых рейсах Камрань/Нячанг — Владивосток, Хабаровск и Благовещенск. Это подтверждение запуска, а не проверенное расписание декабря 2026 года. Уточняйте рейсы у перевозчика и чартерных операторов на нужные даты.",
+        "vi": "Vietjet công bố các tuyến Cam Ranh với Vladivostok, Khabarovsk, Blagoveshchensk vào tháng 6/2025. Đây là bằng chứng khai trương, không phải lịch xác minh tháng 12/2026."
+      },
+      "source_type": "external_research",
+      "source_urls": [
+        "https://www.vietjetair.com/en/pages/vietjet-launches-first-ever-direct-flights-connecting-vietnam-and-russi-1750673201009"
+      ],
+      "source_checked_on": "2026-12-03",
+      "information_type": "historical_route_launch",
+      "refresh_after": "2026-12-17",
+      "status": "candidate",
+      "visibility": "review_only",
+      "reviewed_on": null,
+      "requires_live_confirmation": true,
+      "public_url": null
+    },
+    {
+      "id": "cis-flight-kazakhstan-pq",
+      "destination": "phuquoc",
+      "intents": [
+        "logistical"
+      ],
+      "title": {
+        "en": "Can travelers from Almaty or Astana fly to Phu Quoc?",
+        "ru": "Как прилететь на Фукуок из Алматы или Астаны?"
+      },
+      "aliases": [
+        "алматы фукуок",
+        "астана фукуок",
+        "kazakhstan phu quoc flight",
+        "Can travelers from Almaty or Astana fly to Phu Quoc?",
+        "Как прилететь на Фукуок из Алматы или Астаны?"
+      ],
+      "answer": {
+        "en": "Air Astana lists fares from Almaty and Astana to Phu Quoc for December 2026; confirm the number of stops on the actual itinerary. Vietnam's tourism ministry reports Sun PhuQuoc Airways plans to open its Astana–Phu Quoc nonstop route on 26 December 2026 and expand Almaty service in January 2027. Planned flights remain subject to change.",
+        "ru": "Air Astana показывает предложения Алматы/Астана — Фукуок на декабрь 2026 года; проверяйте пересадки в конкретном билете. Министерство туризма Вьетнама сообщило о планируемом прямом рейсе Sun PhuQuoc Airways Астана — Фукуок с 26 декабря 2026 года и расширении рейсов Алматы в январе 2027 года. Планы могут измениться.",
+        "vi": "Air Astana có vé Almaty/Astana–Phú Quốc tháng 12/2026; kiểm tra điểm dừng. Bộ VHTTDL đưa tin SPA dự kiến mở tuyến Astana ngày 26/12/2026 và tăng tuyến Almaty tháng 1/2027; lịch có thể đổi."
+      },
+      "source_type": "external_research",
+      "source_urls": [
+        "https://bestfares.airastana.com/en-kz/flights-to-vietnam",
+        "https://bvhttdl.gov.vn/sun-phuquoc-airways-ket-noi-phu-quoc-voi-hai-thanh-pho-lon-nhat-kazakhstan-20260228171221451.htm"
+      ],
+      "source_checked_on": "2026-12-03",
+      "information_type": "route_mixed_status",
+      "refresh_after": "2026-12-17",
+      "status": "candidate",
+      "visibility": "review_only",
+      "reviewed_on": null,
+      "requires_live_confirmation": true,
+      "public_url": null
+    },
+    {
+      "id": "cis-flight-tashkent-pq",
+      "destination": "phuquoc",
+      "intents": [
+        "logistical"
+      ],
+      "title": {
+        "en": "Are there nonstop flights from Tashkent to Phu Quoc?",
+        "ru": "Есть ли прямой рейс Ташкент Фукуок?"
+      },
+      "aliases": [
+        "ташкент фукуок прямой рейс",
+        "tashkent phu quoc nonstop",
+        "Are there nonstop flights from Tashkent to Phu Quoc?",
+        "Есть ли прямой рейс Ташкент Фукуок?"
+      ],
+      "answer": {
+        "en": "Several schedule aggregators list nonstop Tashkent–Phu Quoc services by Uzbekistan Airways, Qanot Sharq and Centrum Air, but another source does not show them as available in its selected date window. Check carrier or charter operator confirmation for the exact date, direction and whether the flight is nonstop. Do not rely on a fixed weekly frequency.",
+        "ru": "Несколько агрегаторов показывают прямые рейсы Ташкент — Фукуок у Uzbekistan Airways, Qanot Sharq и Centrum Air, но другой источник не показывает доступных прямых рейсов в своём периоде поиска. Проверьте конкретную дату, направление и отсутствие пересадок у перевозчика или чартерного оператора. Не полагайтесь на фиксированную частоту.",
+        "vi": "Một số trang lịch bay ghi tuyến thẳng TAS–PQC của Uzbekistan Airways, Qanot Sharq, Centrum Air; nguồn khác không hiện trong kỳ tìm kiếm. Xác nhận hãng/charter, ngày và chiều bay, không chốt tần suất."
+      },
+      "source_type": "external_research",
+      "source_urls": [
+        "https://www.directflights.com/TAS-PQC",
+        "https://www.flightconnections.com/flights-from-tas-to-pqc",
+        "https://www.airportoverview.com/routes/TAS/PQC"
+      ],
+      "source_checked_on": "2026-12-03",
+      "information_type": "conflicting_schedule_sources",
+      "refresh_after": "2026-12-10",
+      "status": "candidate",
+      "visibility": "review_only",
+      "reviewed_on": null,
+      "requires_live_confirmation": true,
+      "public_url": null
+    },
+    {
+      "id": "cis-flight-minsk-ubn",
+      "destination": "general",
+      "intents": [
+        "logistical"
+      ],
+      "title": {
+        "en": "Are direct Phu Quoc flights available from Minsk or Ulaanbaatar?",
+        "ru": "Есть ли прямые рейсы Минск или Улан-Батор Фукуок?"
+      },
+      "aliases": [
+        "минск фукуок",
+        "улан батор фукуок",
+        "minsk phu quoc flight",
+        "Are direct Phu Quoc flights available from Minsk or Ulaanbaatar?",
+        "Есть ли прямые рейсы Минск или Улан-Батор Фукуок?"
+      ],
+      "answer": {
+        "en": "A schedule aggregator checked on 2 December 2026 did not show current nonstop service on these two routes. This does not rule out a seasonal charter or a later launch. Search official airlines and operators for exact dates; Mongolia is included as a separate market, not assumed to be Russian-speaking.",
+        "ru": "Агрегатор расписаний, обновлённый 2 декабря 2026 года, не показывал действующие прямые рейсы по этим двум направлениям. Это не исключает сезонный чартер или более поздний запуск. Проверяйте точные даты у перевозчика и туроператора.",
+        "vi": "Nguồn lịch bay cập nhật 2/12/2026 không hiện tuyến thẳng hai hướng này; không loại trừ charter mùa vụ hoặc mở mới. Kiểm tra hãng và ngày cụ thể."
+      },
+      "source_type": "external_research",
+      "source_urls": [
+        "https://www.flightconnections.com/flights-from-msq-to-pqc",
+        "https://www.flightconnections.com/flights-from-ubn-to-pqc"
+      ],
+      "source_checked_on": "2026-12-03",
+      "information_type": "schedule_sensitive",
+      "refresh_after": "2026-12-10",
+      "status": "candidate",
+      "visibility": "review_only",
+      "reviewed_on": null,
+      "requires_live_confirmation": true,
+      "public_url": null
+    },
+    {
+      "id": "cis-rental-proof",
+      "destination": "general",
+      "intents": [
+        "safety"
+      ],
+      "title": {
+        "en": "Is a passport photo or video tour enough proof that a rental is real?",
+        "ru": "Можно ли доверять арендодателю если он прислал паспорт и видео квартиры?"
+      },
+      "aliases": [
+        "паспорт видео квартиры мошенники",
+        "проверить арендодателя",
+        "rental passport video scam",
+        "Is a passport photo or video tour enough proof that a rental is real?",
+        "Можно ли доверять арендодателю если он прислал паспорт и видео квартиры?"
+      ],
+      "answer": {
+        "en": "No. Passport images, photos and virtual tours can be stolen or reused; even access to an apartment does not establish the right to rent it. Independently verify the property and the person authorized to rent it, contact the building or hotel via an independently found official number, and have a trusted person inspect it when possible. Use a written agreement and a traceable approved payment channel; do not pay under pressure.",
+        "ru": "Нет. Фото паспорта, фотографии и видеотуры могут быть чужими; даже доступ в квартиру не доказывает право сдавать её. Независимо проверьте объект и полномочия арендодателя, свяжитесь с администрацией по самостоятельно найденному официальному номеру и по возможности организуйте очный осмотр доверенным человеком. Используйте письменный договор и проверяемый способ оплаты; не платите под давлением.",
+        "vi": "Không. Ảnh hộ chiếu và video có thể bị lấy cắp/tái sử dụng; có chìa khóa vào nhà không chứng minh quyền cho thuê. Kiểm tra độc lập quyền cho thuê, gọi ban quản lý qua số tự tìm, nhờ người tin cậy xem trực tiếp; hợp đồng và thanh toán truy vết được; không cọc vì bị thúc ép."
+      },
+      "source_type": "external_research",
+      "source_urls": [
+        "https://consumer.ftc.gov/articles/rental-listing-scams?search=San+Francisco",
+        "https://consumer.ftc.gov/consumer-alerts/2018/07/getting-vacation-rental-watch-out-scams",
+        "https://consumer.ftc.gov/consumer-alerts/2026/07/how-spot-fake-rental-listings-during-military-move",
+        "https://www.securitylab.ru/news/568239.php",
+        "https://gekkon.app/q/phu-quoc/snyat-zhile-mesyats-fukuoke-gde-iskat-skolko-stoit"
+      ],
+      "source_checked_on": "2026-12-03",
+      "information_type": "safety_advice",
+      "refresh_after": "2027-03-03",
+      "status": "candidate",
+      "visibility": "review_only",
+      "reviewed_on": null,
+      "requires_live_confirmation": true,
+      "public_url": null
+    },
+    {
+      "id": "cis-rental-deposit",
+      "destination": "phuquoc",
+      "intents": [
+        "safety"
+      ],
+      "title": {
+        "en": "How should I safely rent a Phu Quoc apartment for a month?",
+        "ru": "Как безопасно снять квартиру на Фукуоке на месяц?"
+      },
+      "aliases": [
+        "аренда на месяц фукуок безопасность",
+        "проверка квартиры фукуок",
+        "safe monthly rental phu quoc",
+        "How should I safely rent a Phu Quoc apartment for a month?",
+        "Как безопасно снять квартиру на Фукуоке на месяц?"
+      ],
+      "answer": {
+        "en": "Compare similar properties and confirm the exact address, rental authority, dates, deposit, utilities, cancellation and refund terms. If possible, inspect before paying or ask a trusted local person. Record the condition at check-in with consent. If a remote deal cannot be independently verified, consider flexible short-stay accommodation while viewing monthly options.",
+        "ru": "Сравните похожие варианты, уточните адрес, полномочия арендодателя, даты, депозит, коммунальные платежи, условия отмены и возврата. По возможности осмотрите жильё до оплаты или попросите доверенного местного человека. При заселении зафиксируйте состояние с согласия. Если удалённую сделку нельзя проверить, можно сначала снять жильё на короткий срок с гибкими условиями.",
+        "vi": "So căn tương tự, xác minh địa chỉ và quyền cho thuê, ngày, cọc, điện nước, hủy/hoàn. Xem trước khi trả hoặc nhờ người tin cậy. Ghi nhận hiện trạng có đồng ý. Không xác minh được từ xa thì cân nhắc ở ngắn hạn linh hoạt trước."
+      },
+      "source_type": "external_research",
+      "source_urls": [
+        "https://gekkon.app/q/phu-quoc/snyat-zhile-mesyats-fukuoke-gde-iskat-skolko-stoit",
+        "https://winterescape.ru/vietnam/phuquoc/arenda/",
+        "https://consumer.ftc.gov/consumer-alerts/2026/07/how-spot-fake-rental-listings-during-military-move"
+      ],
+      "source_checked_on": "2026-12-03",
+      "information_type": "safety_advice",
+      "refresh_after": "2027-03-03",
+      "status": "candidate",
+      "visibility": "review_only",
+      "reviewed_on": null,
+      "requires_live_confirmation": true,
+      "public_url": null
+    },
+    {
+      "id": "cis-rental-identity",
+      "destination": "general",
+      "intents": [
+        "safety"
+      ],
+      "title": {
+        "en": "Should I send my passport to an unknown rental agent in a messenger?",
+        "ru": "Безопасно ли отправлять паспорт незнакомому агенту в мессенджере?"
+      },
+      "aliases": [
+        "отправить паспорт риелтору",
+        "кража паспортных данных",
+        "rental agent passport privacy",
+        "Should I send my passport to an unknown rental agent in a messenger?",
+        "Безопасно ли отправлять паспорт незнакомому агенту в мессенджере?"
+      ],
+      "answer": {
+        "en": "Accommodation providers may legitimately need identification for registration, but an unknown messenger account is not proof of authority. Verify the provider and the purpose first, use its approved secure channel, and share only what is legally necessary. If you suspect misuse, retain evidence, contact the platform, bank if money was transferred, and appropriate authorities; do not publish passport images.",
+        "ru": "Для регистрации жилья документы могут требоваться законно, но неизвестный аккаунт в мессенджере не подтверждает полномочия. Сначала проверьте поставщика и цель запроса, используйте защищённый официальный канал и передавайте только необходимые по закону данные. При подозрении на злоупотребление сохраните доказательства, обратитесь в сервис, банк при переводе денег и компетентные органы; не публикуйте паспорт.",
+        "vi": "Cơ sở lưu trú có thể cần giấy tờ để khai báo hợp pháp, nhưng tài khoản chat lạ không chứng minh thẩm quyền. Xác minh đơn vị và mục đích, dùng kênh an toàn, chỉ chia sẻ dữ liệu cần thiết. Nếu nghi bị lợi dụng, lưu chứng cứ, liên hệ nền tảng/ngân hàng/cơ quan chức năng."
+      },
+      "source_type": "external_research",
+      "source_urls": [
+        "https://www.securitylab.ru/news/568239.php",
+        "https://consumer.ftc.gov/articles/rental-listing-scams?search=San+Francisco"
+      ],
+      "source_checked_on": "2026-12-03",
+      "information_type": "safety_advice",
+      "refresh_after": "2027-03-03",
+      "status": "candidate",
+      "visibility": "review_only",
+      "reviewed_on": null,
+      "requires_live_confirmation": true,
+      "public_url": null
+    },
+    {
+      "id": "cis-local-mobility",
+      "destination": "phuquoc",
+      "intents": [
+        "comparison"
+      ],
+      "title": {
+        "en": "Should I use taxis, public buses or rent a motorbike on Phu Quoc?",
+        "ru": "Что лучше на Фукуоке такси автобус или байк?"
+      },
+      "aliases": [
+        "такси автобус байк фукуок",
+        "аренда байка фукуок",
+        "phu quoc bus taxi motorbike",
+        "Should I use taxis, public buses or rent a motorbike on Phu Quoc?",
+        "Что лучше на Фукуоке такси автобус или байк?"
+      ],
+      "answer": {
+        "en": "Choose based on distance, budget, children, luggage and weather. Check current bus routes and operator fares; taxi or car may suit a family or luggage. Rent a motorbike only if you have the required valid licence and insurance coverage, and are comfortable with local traffic. Do not assume a rental shop verifies your legal eligibility.",
+        "ru": "Выбирайте по расстоянию, бюджету, детям, багажу и погоде. Проверяйте маршруты и тарифы автобусов; такси или автомобиль могут быть удобнее семье. Арендуйте байк только при наличии необходимых действительных прав, страхового покрытия и уверенности в местном движении. Прокат сам по себе не подтверждает законность вождения.",
+        "vi": "Chọn theo quãng đường, ngân sách, trẻ em, hành lý, thời tiết. Kiểm tra tuyến và giá xe buýt; gia đình có hành lý có thể hợp taxi/xe riêng. Chỉ thuê xe máy khi đủ bằng lái, bảo hiểm và tự tin giao thông."
+      },
+      "source_type": "external_research",
+      "source_urls": [
+        "https://phu-quoc.ru/faq",
+        "https://travel.yandex.ru/journal/obstanovka-vo-vetname-dlya-turistov/"
+      ],
+      "source_checked_on": "2026-12-03",
+      "information_type": "community_report",
+      "refresh_after": "2027-01-02",
+      "status": "candidate",
+      "visibility": "review_only",
+      "reviewed_on": null,
+      "requires_live_confirmation": true,
+      "public_url": null
+    }
+  ]
+}
