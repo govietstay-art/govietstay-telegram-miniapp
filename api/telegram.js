@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { understand } from "../knowledge/nlu.mjs";
-import { retrieveKnowledge, validateDataset } from "../knowledge/engine.mjs";
+import { validateDataset } from "../knowledge/engine.mjs";
+import { searchConcepts, composeGrounded } from "../knowledge/concepts.mjs";
 let KNOWLEDGE_RECORDS = [];
 try {
   const data = JSON.parse(readFileSync(new URL("../knowledge/seed.json", import.meta.url), "utf8"));
@@ -1849,7 +1850,7 @@ export default async function handler(req, res) {
       ai_api_cost: 0,
       widget_command: "/bana",
       knowledge_records: KNOWLEDGE_RECORDS.length,
-      knowledge_engine: "approved_lexical_v1",
+      knowledge_engine: "approved_concept_retrieval_v1",
       natural_language_engine: "deterministic_multilingual_v1",
       memory_storage: "volatile",
     });
@@ -2083,12 +2084,11 @@ export default async function handler(req, res) {
       action = "nlu_personalized_guidance";
     }
     if (!result && mayRetrieve) {
-      const hits = retrieveKnowledge(KNOWLEDGE_RECORDS,rawText,{lang,destination:context.location,limit:2});
-      if (hits.length) {
-        const pieces = hits.map(hit => hit.answer);
-        const links = [...new Set(hits.map(hit=>hit.public_url).filter(Boolean))];
-        result = answer(pieces.join("\n\n") + (links.length ? "\n\n"+links.join("\n") : ""),null,{},true);
-        action = "knowledge_retrieval";
+      const hits = searchConcepts(KNOWLEDGE_RECORDS,rawText,{lang,destination:context.location,destinations:nlu.destinations,limit:2});
+      const grounded = composeGrounded(hits);
+      if (grounded) {
+        result = answer(grounded.text,null,{},true);
+        action = hits.some(h=>h.match==="concept") ? "knowledge_concept_retrieval" : "knowledge_retrieval";
       }
     }
 
