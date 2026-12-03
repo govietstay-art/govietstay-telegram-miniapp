@@ -1,5 +1,7 @@
 import { readFileSync } from "node:fs";
 import { understand } from "../knowledge/nlu.mjs";
+import { safetyKind, safetyReply } from "../knowledge/safety.mjs";
+import { buildItinerary } from "../knowledge/itinerary.mjs";
 import { validateDataset } from "../knowledge/engine.mjs";
 import { searchConcepts, composeGrounded } from "../knowledge/concepts.mjs";
 import { validateGroundedAnswer } from "../knowledge/answer-validation.mjs";
@@ -1894,6 +1896,13 @@ export default async function handler(req, res) {
       message.from?.language_code
     );
 
+    const safety = text === "/sos" ? "directory" : safetyKind(rawText);
+    if (safety && message.chat?.type === "private") {
+      const urgent = safetyReply(safety,lang);
+      await sendMessage(chatId,urgent.text,{reply_to_message_id:message.message_id,allow_sending_without_reply:true});
+      return res.status(200).json({ok:true,action:"safety_directory",language:lang});
+    }
+
     const explicitLanguageSwitch = detectExplicitLanguageSwitch(rawText);
     const nlu = understand(rawText,{language:lang});
     context.language = lang;
@@ -1925,6 +1934,27 @@ export default async function handler(req, res) {
         context.travelDate = previousDate;
         context.travelDateRaw = previousDateRaw;
       }
+    }
+
+    const dayCount = rawText.match(/(?<!\d)(\d{1,2})\s*(?:days?\b|дней|дня|день|ngày)/iu);
+    const planCommand = /^\/plan(?:@govietstay_travel_bot)?(?:\s|$)/i.test(rawText);
+    const planQuestion = /(?:\b(?:itinerary|travel plan|plan a trip|plan our trip)\b|маршрут|план поездки|lịch trình)/iu.test(rawText);
+    if(message.chat?.type === "private" && (planCommand || (planQuestion && dayCount))){
+      const destination = nlu.destinations.length===1?nlu.destinations[0]:nlu.destinations.length===0?context.location:null;
+      const days=dayCount?Number(dayCount[1]):null;
+      const instructions={en:"For a free draft itinerary, tell me the destination (Phu Quoc, Da Nang or Hoi An), number of days, dates, adults, children and ages, interests and preferred pace. Example: /plan Phu Quoc 5 days, 2 adults and one child 7 years old, independent travel.",ru:"Для бесплатного маршрута напишите город (Фукуок, Дананг или Хойан), число дней, даты, взрослых, детей и их возраст, интересы и темп. Например: /plan Фукуок 5 дней, 2 взрослых и ребёнок 7 лет, самостоятельно.",vi:"Để lập lịch miễn phí, gửi điểm đến (Phú Quốc, Đà Nẵng hoặc Hội An), số ngày, ngày đi, số người lớn, trẻ em và tuổi, sở thích. Ví dụ: /plan Phú Quốc 5 ngày, 2 người lớn và 1 trẻ em 7 tuổi, tự túc."};
+      let reply=instructions[lang],action="planner_prompt";
+      if(destination&&days){
+        const plan=buildItinerary({destination,language:lang,days,startDate:nlu.date,adults:nlu.party.adults,children:nlu.party.children,childAges:nlu.party.childAges,style:nlu.travelStyle||"flexible",budget:/\b(?:low budget|budget friendly)\b|бюджетн|tiết kiệm/iu.test(rawText)?"low":"balanced",pace:/\b(?:relaxed|slow pace)\b|спокойн|thư thả/iu.test(rawText)?"relaxed":null,arrivalDay:nlu.dateRole==="arrival",departureDay:/departure day|день вылета|ngày về/iu.test(rawText)});
+        if(plan.status==="draft"){
+          const label={en:"Day",ru:"День",vi:"Ngày"}[lang];
+          reply=plan.schedule.map(d=>label+" "+d.day+(d.date?" ("+d.date+")":"")+": "+(d.activities.length?d.activities.map(a=>a.title).join(" / "):d.rest)).join("\n\n")+"\n\n"+plan.notes;
+          reply+="\n\n"+({en:"You can explore on your own, or ask us to check a car, tickets or guide for selected days. Nothing has been booked.",ru:"Вы можете путешествовать самостоятельно или попросить нас проверить машину, билеты или гида на выбранные дни. Пока ничего не забронировано.",vi:"Bạn có thể tự đi hoặc nhờ kiểm tra xe, vé, hướng dẫn viên cho ngày đã chọn. Chưa có dịch vụ nào được đặt."}[lang]);
+          action="itinerary_draft";
+        }
+      }
+      await sendMessage(chatId,reply,{reply_to_message_id:message.message_id,allow_sending_without_reply:true});
+      return res.status(200).json({ok:true,action,language:lang});
     }
 
     if (message.chat?.type === "private" && (text === "/bana" || text.startsWith("/bana@") || /^(?:(?:ru|en|vi)_)?bana_widget$/.test(source || ""))) {
