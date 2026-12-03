@@ -1,163 +1,20 @@
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#073f2f">
-<title>GoVietStay Assistant • Trusted Local Support</title>
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="color-scheme" content="light dark"><title>GoVietStay — Travel Companion</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-:root{
-  --green:#073f2f;--green2:#0b6a4b;--mint:#eaf7f1;--gold:#f4a51c;
-  --ink:#15221d;--muted:#6f7d77;--paper:#f7f3ea;--white:#fff;
-  --shadow:0 18px 50px rgba(7,63,47,.13)
-}
-*{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth}
-body{font-family:Inter,Arial,sans-serif;background:#071a13;color:var(--ink)}
-button,a{font:inherit}
-a{text-decoration:none;color:inherit}
-button{border:0}
-.app{max-width:460px;margin:auto;min-height:100vh;background:var(--paper);overflow:hidden;position:relative}
-.top{
-  position:sticky;top:0;z-index:80;display:flex;align-items:center;justify-content:space-between;
-  padding:13px 16px;background:rgba(6,53,39,.94);backdrop-filter:blur(18px);color:white;
-  border-bottom:1px solid rgba(255,255,255,.08)
-}
-.brand{font-weight:900;letter-spacing:.2px;display:flex;gap:9px;align-items:center;min-width:0}.brandLogo{display:block;width:43px;height:43px;object-fit:contain;flex:0 0 43px;background:#fff;border-radius:50%;padding:2px}.brandText{min-width:0}.lang{flex-shrink:0}.assistantFloat img{width:31px;height:31px;object-fit:contain;border-radius:50%;background:white}.assistantFloat{flex-direction:column;gap:1px;font-size:9px!important}.regionGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}.regionCard{display:block;background:#fff;border:1px solid #dce9e1;border-radius:14px;padding:12px;color:var(--green);font-weight:800;line-height:1.4}.regionCard small{display:block;color:#52685e;font-size:11px;font-weight:500;margin-top:4px}.kicker{white-space:normal!important;line-height:1.5}
-.brand small{display:block;font-size:10px;font-weight:600;color:#bfe7d7;margin-top:2px}
-.lang{display:flex;gap:7px}
-.lang button{padding:7px 10px;border-radius:999px;background:#ffffff14;color:#fff;border:1px solid #ffffff2b;font-size:12px}
-.lang button.active{background:#fff;color:var(--green)}
-.hero{
-  min-height:545px;padding:20px 18px 26px;color:#fff;position:relative;display:flex;align-items:flex-end;
-  background:
-    linear-gradient(180deg,rgba(1,25,18,.10),rgba(1,25,18,.86) 76%),
-    url("guest-transfer.jpg") center/cover
-}
-.hero:before{content:"";position:absolute;inset:0;background:linear-gradient(120deg,rgba(5,90,62,.25),rgba(255,165,0,.10))}
-.heroInner{position:relative;z-index:2}
-.kicker{display:inline-flex;padding:8px 12px;border-radius:999px;background:#ffffff1f;border:1px solid #ffffff33;font-size:12px;margin-bottom:14px}
-.hero h1{font-size:42px;line-height:.96;margin-bottom:10px}
-.hero h2{font-size:21px;line-height:1.25;color:#ffd166;margin-bottom:12px}
-.hero p{font-size:15px;line-height:1.6;color:#f6fbf8}
-.heroActions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
-.action{padding:14px 12px;border-radius:16px;text-align:center;font-weight:900;font-size:13px}
-.action.primary{background:#fff;color:var(--green)}
-.action.whatsapp{background:#25d366;color:#fff}
-.needGrid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
-.need{
-  padding:12px;border-radius:15px;background:#ffffff18;border:1px solid #ffffff26;color:#fff;
-  text-align:left;font-weight:800;font-size:12px;line-height:1.35
-}
-.section{padding:24px 16px}
-.section.soft{background:#fff}
-.eyebrow{font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--green2);font-weight:900;margin-bottom:7px}
-.title{font-size:27px;line-height:1.1;font-weight:900;color:#12241d}
-.subtitle{font-size:14px;line-height:1.55;color:var(--muted);margin-top:8px}
-.quote{
-  margin-top:18px;padding:18px;border-radius:22px;background:linear-gradient(135deg,#073f2f,#0d7252);color:#fff;
-  box-shadow:var(--shadow)
-}
-.quote b{display:block;font-size:19px;line-height:1.35}
-.quote span{display:block;color:#c9eadf;font-size:13px;line-height:1.5;margin-top:8px}
-.segmentRow{display:flex;gap:8px;overflow:auto;padding:3px 0 12px;scrollbar-width:none}
-.segmentRow::-webkit-scrollbar{display:none}
-.segment{white-space:nowrap;padding:9px 12px;border-radius:999px;background:#edf2ef;color:#375046;font-size:12px;font-weight:800}
-.segment.active{background:var(--green);color:#fff}
-.tourGrid{display:grid;gap:15px}
-.tourCard{background:#fff;border-radius:24px;overflow:hidden;box-shadow:var(--shadow);border:1px solid #e8ece9}
-.tourMedia{height:220px;position:relative;background:#ddd center/cover;background-repeat:no-repeat}
-.tourMedia:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 38%,rgba(3,25,18,.82))}
-.tourBadge{position:absolute;z-index:2;top:14px;left:14px;background:#ffffffec;color:var(--green);padding:8px 11px;border-radius:999px;font-size:11px;font-weight:900}
-.tourTime{position:absolute;z-index:2;top:14px;right:14px;background:#071d16b8;color:#fff;padding:8px 10px;border-radius:999px;font-size:11px;font-weight:800}
-.tourHead{position:absolute;z-index:2;bottom:16px;left:16px;right:16px;color:#fff}
-.tourHead h3{font-size:25px;line-height:1.05}
-.tourHead p{margin-top:6px;font-size:12px;color:#eaf7f1}
-.tourBody{padding:16px}
-.tourBody p{font-size:13.5px;line-height:1.55;color:#5d6d66}
-.tags{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}
-.tag{background:#edf7f2;color:#0b6a4b;border-radius:999px;padding:7px 9px;font-size:11px;font-weight:800}
-.priceRow{display:flex;justify-content:space-between;align-items:end;margin-top:12px}
-.price{font-size:25px;color:#e67600;font-weight:950;letter-spacing:-.5px}
-.price small{display:block;font-size:10px;color:#89958f;letter-spacing:0;margin-bottom:3px}
-.child{font-size:11px;color:#7c8883;text-align:right}
-.cardActions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:14px}
-.cardBtn{padding:13px;border-radius:14px;text-align:center;font-size:12px;font-weight:900}
-.cardBtn.view{background:#0b6a4b;color:#fff}
-.cardBtn.ask{background:#eaf7f1;color:#0b6a4b}
-.assistGrid{display:grid;gap:10px;margin-top:16px}
-.assist{background:#fff;border-radius:18px;padding:14px;border:1px solid #e4ebe7;display:flex;gap:12px;align-items:flex-start}
-.assistIcon{width:42px;height:42px;border-radius:14px;background:#eaf7f1;display:flex;align-items:center;justify-content:center;font-size:20px;flex:0 0 auto}
-.assist b{display:block;font-size:14px}
-.assist span{display:block;font-size:12px;color:#6e7a75;line-height:1.45;margin-top:3px}
-.footer{padding:28px 18px 110px;background:#062e22;color:#d9eee6;text-align:center;font-size:12px;line-height:1.8}
-.footer strong{display:block;color:#fff;font-size:18px;margin-bottom:6px}
-.hidden{display:none!important}
-.detail{display:none;background:var(--paper);min-height:100vh;padding-bottom:92px}
-.detail.active{display:block}
-.detailTop{position:sticky;top:0;z-index:90;background:rgba(5,48,35,.95);color:#fff;padding:12px 14px;display:flex;align-items:center;justify-content:space-between}
-.back{padding:8px 11px;border-radius:999px;background:#ffffff16;color:#fff;border:1px solid #ffffff24}
-.cover{min-height:390px;position:relative;background:center/cover;display:flex;align-items:end;padding:24px 18px}
-.cover:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 32%,rgba(3,25,18,.88))}
-.coverInner{position:relative;z-index:2;color:#fff}
-.coverInner h2{font-size:35px;line-height:1}
-.coverInner p{margin-top:9px;color:#e8f5f0;font-size:13px}
-.detailPrice{margin-top:14px;font-size:29px;font-weight:950;color:#ffd166}
-.box{margin:14px 14px 0;background:#fff;border-radius:22px;padding:18px;border:1px solid #e7ece9;box-shadow:0 10px 30px rgba(7,63,47,.08)}
-.box h3{font-size:19px;margin-bottom:11px}
-.box p{font-size:14px;line-height:1.7;color:#5a6963}
-.timeline{display:grid;gap:12px}
-.timelineItem{display:grid;grid-template-columns:58px 1fr;gap:10px}
-.timelineTime{font-size:12px;font-weight:900;color:var(--green2)}
-.timelineText{font-size:14px;line-height:1.5;color:#56645e;padding-bottom:10px;border-bottom:1px solid #edf1ef}
-.list{display:grid;gap:10px}
-.li{font-size:14px;line-height:1.5;color:#56645e;display:flex;gap:9px}
-.li i{font-style:normal;color:var(--green2);font-weight:900}
-.bottom{
-  position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:460px;
-  display:grid;grid-template-columns:115px 1fr;gap:10px;padding:11px 14px calc(11px + env(safe-area-inset-bottom));
-  background:#fff;box-shadow:0 -10px 30px #0002;z-index:120
-}
-.bottomPrice{font-size:19px;font-weight:950;color:#e67600}
-.bottomPrice small{display:block;font-size:10px;color:#8a9690}
-.book{background:var(--green);color:#fff;border-radius:15px;padding:14px 10px;text-align:center;font-weight:900}
-.dao{
-  position:fixed;right:16px;bottom:88px;z-index:130;width:62px;height:62px;border-radius:50%;
-  background:linear-gradient(135deg,#29d887,#07553d);border:4px solid #fff;color:#fff;
-  display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:950;box-shadow:0 12px 32px #0004
-}
-.chat{
-  display:none;position:fixed;left:12px;right:12px;bottom:158px;max-width:436px;margin:auto;background:#fff;border-radius:24px;
-  z-index:140;overflow:hidden;box-shadow:0 22px 65px #0005;border:1px solid #e7eee9
-}
-.chat.active{display:block}
-.chatHead{padding:14px 16px;background:var(--green);color:#fff;display:flex;justify-content:space-between;align-items:center}
-.chatBody{padding:14px;background:#f7faf8;max-height:360px;overflow:auto}
-.bubble{background:#fff;border:1px solid #e5ece8;border-radius:16px;padding:12px;font-size:13px;line-height:1.55;color:#405149;margin-bottom:10px}
-.chatOptions{display:grid;gap:8px}
-.chatOption{padding:11px;border-radius:13px;background:#eaf7f1;color:#07553d;font-size:12px;font-weight:900;text-align:center}
+:root{--bg:#f2f5f3;--card:#fff;--fg:#172a22;--muted:#677a70;--line:#e0e8e3;--accent:#0b6148;--soft:#e6f2eb;--nav:#fff;--shadow:0 8px 30px #122d1b0b}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;font-size:15px;line-height:1.45}button,input,select{font:inherit}button,a{-webkit-tap-highlight-color:transparent}button{cursor:pointer;color:inherit}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #63b6a3;outline-offset:2px}a{color:var(--accent);text-decoration:none}button{border:0;background:none}#app{max-width:520px;margin:auto;min-height:100dvh;position:relative;background:var(--bg)}header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:4}.brand{display:flex;gap:9px;align-items:center}.brand img{width:42px;height:42px;object-fit:contain;border-radius:50%;background:white}.brand b{font-size:19px;letter-spacing:-.6px}.brand small{display:block;font-size:10px;color:var(--muted)}.languages{display:flex;background:var(--bg);padding:3px;border-radius:11px}.languages button{font-size:12px;padding:6px 8px;border-radius:8px;font-weight:700}.languages .active{background:var(--card);box-shadow:var(--shadow);color:var(--accent)}main{padding:14px 16px 104px}h1,h2,h3,p{margin:0}h1{font-size:26px;line-height:1.18;letter-spacing:-.6px}h2{font-size:18px;line-height:1.3;margin:23px 0 10px}h3{font-size:15px}p{font-size:13px;color:var(--muted)}.hero{border-radius:22px;padding:20px;background:linear-gradient(125deg,#0b4936,#146b50);color:white;box-shadow:var(--shadow)}.hero p{color:#d5eadf;margin-top:8px}.hero small{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#c1e5d5}.hero h1{margin-top:10px}.ask{display:flex;align-items:center;gap:9px;background:#fff;color:#184e3b;border-radius:12px;width:100%;margin-top:16px;text-align:left;padding:13px;font-weight:650;font-size:13px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.place,.tool{background:var(--card);border:1px solid var(--line);border-radius:15px;text-align:left;padding:12px;min-height:78px;display:flex;align-items:center;gap:10px}.place small,.tool small{font-size:11px;color:var(--muted);display:block;line-height:1.3;margin-top:4px}.glyph{width:34px;height:34px;flex:none;border-radius:10px;background:var(--soft);color:var(--accent);display:grid;place-items:center}.glyph svg,.nav svg,.ask svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.row{display:flex;align-items:center;gap:10px;padding:13px 0;border-bottom:1px solid var(--line);text-align:left;width:100%}.row:last-child{border-bottom:0}.row>div:nth-child(2){flex:1;min-width:0}.row small{display:block;color:var(--muted);font-size:12px;margin-top:2px}.arrow{color:var(--muted);font-size:20px;flex:none}.panel{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:14px;margin-top:12px}.subtle{font-size:12px;color:var(--muted);margin:9px 0 0}.primary,.secondary{display:block;width:100%;padding:13px;border-radius:12px;text-align:center;font-weight:700;font-size:14px;margin-top:10px}.primary{background:var(--accent);color:#fff}.secondary{background:var(--soft);color:var(--accent)}.back{color:var(--accent);font-size:13px;font-weight:700;margin:0 0 12px;padding:4px 0}.nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,520px);display:grid;grid-template-columns:repeat(4,1fr);background:var(--nav);border-top:1px solid var(--line);padding:8px 4px calc(8px + env(safe-area-inset-bottom));z-index:5}.nav button{display:flex;align-items:center;flex-direction:column;font-size:10px;gap:4px;padding:6px 1px;color:var(--muted);border-radius:12px}.nav .selected{color:var(--accent);font-weight:750}.nav .selected .glyph{background:var(--soft)}.nav .glyph{width:42px;height:30px;background:transparent}.field{display:block;margin:12px 0;font-size:13px;font-weight:650}.field input,.field select{display:block;width:100%;margin-top:5px;border:1px solid var(--line);border-radius:10px;padding:11px;background:var(--bg);color:var(--fg)}.alert{padding:11px 13px;border-radius:13px;background:var(--soft);font-size:12px;color:var(--accent);margin-top:12px}.day{margin-top:9px;border:1px solid var(--line);border-radius:12px;padding:11px}.day b{font-size:13px}.day p{margin-top:4px}.footnote{text-align:center;font-size:11px;color:var(--muted);margin-top:20px}.sos{color:#ab473f}.preview{font-size:10px;text-align:center;letter-spacing:.4px;color:var(--muted);margin:0 0 12px}.hide{display:none!important}@media(prefers-color-scheme:dark){:root{--bg:#14201c;--card:#202e28;--fg:#edf5ef;--muted:#b0c4b8;--line:#33463c;--accent:#8bd4b2;--soft:#30463a;--nav:#202e28}.primary{color:#13251b}.sos{color:#f7a69b}}@media(max-width:350px){main{padding-left:12px;padding-right:12px}.place,.tool{padding:10px;gap:6px}.glyph{width:29px;height:29px}.brand b{font-size:17px}}
 
-.valueGrid{display:grid;gap:12px}
-.valueCard{background:#f8fbf9;border:1px solid #e3ebe7;border-radius:18px;padding:15px}
-.valueCard h4{font-size:15px;color:var(--green);margin-bottom:8px}
-.valueCard p{font-size:13px;line-height:1.6;color:#5e6c66}
-.reviewShot{border-radius:18px;overflow:hidden;background:#eef3f0;border:1px solid #e1e9e5}
-.reviewShot img{display:block;width:100%;height:auto}
-.reviewCaption{padding:12px 14px;font-size:12px;line-height:1.55;color:#617069;background:#fff}
-.tipList{display:grid;gap:9px}
-.tipItem{display:flex;gap:9px;font-size:13px;line-height:1.55;color:#56645e}
-.tipItem b{color:var(--green);min-width:20px}
-.daoNote{background:linear-gradient(135deg,#fff8e9,#fff);border:1px solid #f2d8a1;border-radius:18px;padding:15px}
-.daoNote b{display:block;color:#9b5c00;margin-bottom:7px}
-.daoNote p{font-size:13px;line-height:1.6;color:#665b49}
-
-@media(min-width:461px){body{padding:0 0 40px}}
-</style>
-</head>
-<body>
-<div class="app">
-  <div class="top">
-    <div class="brand"><img class="brandLogo" src="data:image/webp;base64,UklGRp5HAABXRUJQVlA4IJJHAACQIAGdASqkAaQBPpFAm0klpCYhKRM78MAS
+/* Telegram-native theme and device insets, browser fallbacks retained. */
+html[data-tg="1"]{--bg:var(--tg-theme-secondary-bg-color,#f2f5f3);--card:var(--tg-theme-bg-color,#fff);--fg:var(--tg-theme-text-color,#172a22);--muted:var(--tg-theme-hint-color,#677a70);--line:var(--tg-theme-section-separator-color,var(--tg-theme-secondary-bg-color,#e0e8e3));--nav:var(--tg-theme-bottom-bar-bg-color,var(--card));--accent:var(--tg-theme-link-color,#0b6148);--soft:var(--tg-theme-secondary-bg-color,#e6f2eb);--action:var(--tg-theme-button-color,#0b6148);--action-text:var(--tg-theme-button-text-color,#fff);--shadow:none}
+html[data-tg="1"][data-tg-dark="1"]{--bg:var(--tg-theme-secondary-bg-color,#14201c);--card:var(--tg-theme-bg-color,#202e28);--fg:var(--tg-theme-text-color,#edf5ef);--muted:var(--tg-theme-hint-color,#b0c4b8);--accent:var(--tg-theme-link-color,#8bd4b2);--soft:var(--tg-theme-secondary-bg-color,#30463a);--nav:var(--tg-theme-bottom-bar-bg-color,var(--card));--action-text:var(--tg-theme-button-text-color,#fff)}
+html[data-tg="1"] .primary{background:var(--action);color:var(--action-text)}
+html[data-tg="1"] #app{min-height:var(--tg-viewport-stable-height,100dvh);padding-left:max(env(safe-area-inset-left,0px),var(--tg-safe-area-inset-left,0px),var(--tg-content-safe-area-inset-left,0px));padding-right:max(env(safe-area-inset-right,0px),var(--tg-safe-area-inset-right,0px),var(--tg-content-safe-area-inset-right,0px))}
+html[data-tg="1"] header{padding-top:calc(12px + max(env(safe-area-inset-top,0px),var(--tg-safe-area-inset-top,0px),var(--tg-content-safe-area-inset-top,0px)))}
+html[data-tg="1"] .nav{padding-bottom:calc(8px + max(env(safe-area-inset-bottom,0px),var(--tg-safe-area-inset-bottom,0px),var(--tg-content-safe-area-inset-bottom,0px)))}
+html[data-tg="1"] main{padding-bottom:calc(104px + max(env(safe-area-inset-bottom,0px),var(--tg-safe-area-inset-bottom,0px),var(--tg-content-safe-area-inset-bottom,0px)))}
+html[data-native-back="1"] .back,html[data-native-main="1"] #makePlanButton{display:none}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+.foodEntry{padding:14px 0;border-top:1px solid var(--line,#d8e3dc)}.foodEntry p{margin:6px 0}.foodEntry small{display:block;opacity:.8}.foodEntry .grid{margin-top:8px}.foodEntry .secondary{margin:0;text-align:center}.reviewInvite{margin:26px 0 0;background:var(--card);border:1px solid var(--line);border-radius:17px;padding:16px}.reviewInvite h2{font-size:17px;margin:0 0 8px;line-height:1.3}.reviewInvite p{font-size:13px;line-height:1.65;color:var(--muted)}.reviewInvite small{display:block;font-size:11px;color:var(--muted);text-align:center;margin-top:9px}</style></head><body><div id="app"><header><div class="brand"><img src="data:image/webp;base64,UklGRp5HAABXRUJQVlA4IJJHAACQIAGdASqkAaQBPpFAm0klpCYhKRM78MAS
 CWRu/BV44NpzGYa1w3K/7rzpOM+z331979az+l30+9/8/zsuovNx/yP2f91P
 6V9gf9kumt+7/qI/rH++/cP3ovzA993+M9QD+x/8jrd/Qy8vT2g/69/4P3Z9
 tbr7uCB/0n+B7q/83/gP8P2Env33O+N/Df206ony78Ifxv8b7Sf6n/s+Evy+
@@ -565,411 +422,48 @@ SAPFIgx2z/2dAQeHDuSzkB2+NePVxzf705K7JNfhp92GDMFDs/4AUU6mrAJG
 AwjvNksNnxYjlNlSkek/1OjrH8yKYGMGQhi0Cpf+mUc16Yfa2Rxap9lTYt40
 u4acCJwaLG2rGYgTLYA14/y5VluOIm8c9GHlUYtcmt9BUUncE/NAOmACKVb7
 YdlMsnFDU5BZIekZ8370QXsAAAAAAAAAAAAA
-" alt="GoVietStay logo"><div class="brandText">GoVietStay<small data-i18n="topSub">Надёжная поддержка во Вьетнаме</small></div></div>
-    <div class="lang">
-      <button id="ruBtn" class="active" onclick="setLang('ru')">RU</button>
-      <button id="enBtn" onclick="setLang('en')">EN</button>
-    </div>
-  </div>
-
-  <main id="home">
-    <section class="hero">
-      <div class="heroInner">
-        <div class="kicker" data-i18n="kicker">Дананг • Хойан • Хюэ • Фукуок • Сайгон • Муйне</div>
-        <h1>GoVietStay</h1>
-        <h2 data-i18n="heroTitle">Ваш местный помощник во Вьетнаме</h2>
-        <p data-i18n="heroText">Бесплатные советы о Вьетнаме: куда поехать, как сэкономить, обменять деньги, найти транспорт и спланировать отдых с семьёй. Поможем с билетами, трансферами и индивидуальными поездками, если они вам нужны.</p>
-        <div class="heroActions">
-          <button class="action primary" onclick="openDao('general')" data-i18n="askDao">Спросить помощника</button>
-          <a class="action whatsapp" id="ruHelpBtn" href="https://wa.me/84937762607?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5%2C%20%D0%BC%D0%BD%D0%B5%20%D0%BD%D1%83%D0%B6%D0%BD%D0%B0%20%D0%BF%D0%BE%D0%BC%D0%BE%D1%89%D1%8C%20%D0%BF%D0%BE%20%D0%BF%D0%BE%D0%B5%D0%B7%D0%B4%D0%BA%D0%B5%20%D0%B2%D0%BE%20%D0%92%D1%8C%D0%B5%D1%82%D0%BD%D0%B0%D0%BC%D0%B5." data-i18n="ruHelp">💬 Помощь на русском</a>
-        </div>
-        <div class="needGrid">
-          <button class="need" onclick="quickNeed('where')" data-i18n="need1">🏝 Куда поехать?</button>
-          <button class="need" onclick="quickNeed('route')" data-i18n="need2">🗺 Составить маршрут</button>
-          <button class="need" onclick="quickNeed('transfer')" data-i18n="need3">🚗 Нужен трансфер</button>
-          <button class="need" onclick="quickNeed('now')" data-i18n="need4">🆘 Мне нужна помощь сейчас</button>
-        </div>
-      </div>
-    </section>
-
-    <section class="section soft">
-      <div class="eyebrow" data-i18n="philosophyEye">Наш подход</div>
-      <div class="title" data-i18n="philosophyTitle">Маршрут строится вокруг человека</div>
-      <div class="subtitle" data-i18n="philosophyText">Семья, дети, пожилые гости, ограниченная подвижность, спокойный темп или максимум впечатлений — мы сначала понимаем вас.</div>
-      <div class="quote">
-        <b data-i18n="quote">«Маршрут должен подходить человеку, а не человек маршруту.»</b>
-        <span data-i18n="quoteSub">Сначала полезная информация, затем — помощь с услугами по вашему желанию. Без давления и обязательной покупки тура.</span>
-      </div>
-    </section>
-
-    <section class="section soft" id="destinations">
-      <div class="eyebrow" data-i18n="regionEye">Куда поехать</div>
-      <div class="title" data-i18n="regionTitle">Выберите направление</div>
-      <div class="subtitle" data-i18n="regionSub">Идеи для самостоятельных поездок и местная поддержка.</div>
-      <div class="regionGrid" id="regionList"></div>
-    </section>
-
-    <section class="section">
-      <div class="eyebrow" data-i18n="discoverEye">Впечатления Центрального Вьетнама</div>
-      <div class="title" data-i18n="discoverTitle">Популярные впечатления</div>
-      <div class="subtitle" data-i18n="discoverSub">Примеры маршрутов GoVietStay. Указанные цены предварительные; уточняйте актуальные условия перед бронированием.</div>
-      <div class="segmentRow" id="filters"></div>
-      <div class="tourGrid" id="tourList"></div>
-    </section>
-
-    <section class="section soft">
-      <div class="eyebrow" data-i18n="helpEye">Не только туры</div>
-      <div class="title" data-i18n="helpTitle">Чем мы можем помочь?</div>
-      <div class="assistGrid">
-        <div class="assist"><div class="assistIcon">🇻🇳</div><div><b data-i18n="assist1t">Я впервые во Вьетнаме</b><span data-i18n="assist1s">SIM, трансфер, деньги, связь, районы и первые шаги.</span></div></div>
-        <div class="assist"><div class="assistIcon">👨‍👩‍👧</div><div><b data-i18n="assist2t">Путешествую с семьёй</b><span data-i18n="assist2s">Меньше спешки, больше комфорта и понятный ритм дня.</span></div></div>
-        <div class="assist"><div class="assistIcon">👵</div><div><b data-i18n="assist3t">Путешествую с пожилыми</b><span data-i18n="assist3s">Короткие прогулки, отдых, машина рядом и гибкие остановки.</span></div></div>
-        <div class="assist"><div class="assistIcon">🌿</div><div><b data-i18n="assist4t">Не знаю, куда поехать</b><span data-i18n="assist4s">Помощник поможет сравнить направления и выбрать подходящий вариант.</span></div></div>
-      </div>
-    </section>
-
-
-    <section class="section soft">
-      <div class="eyebrow" data-i18n="proofEye">Реальные гости</div>
-      <div class="title" data-i18n="proofTitle">Не реклама. Настоящие поездки.</div>
-      <div class="subtitle" data-i18n="proofSub">Фотографии гостей, реальные сообщения и отзывы после путешествий с GoVietStay.</div>
-
-      <div class="tourGrid">
-        <article class="tourCard">
-          <div class="tourMedia" style="background-image:url('guest-transfer-2.jpg')">
-            <div class="tourBadge">GoVietStay Guests</div>
-            <div class="tourHead">
-              <h3 data-i18n="proofCard1">Встречаем гостей и остаёмся рядом</h3>
-              <p>Real guests • Real support</p>
-            </div>
-          </div>
-        </article>
-
-        <article class="tourCard">
-          <div class="tourMedia" style="background-image:url('guest-cham-2.jpg')">
-            <div class="tourBadge">Остров Чам</div>
-            <div class="tourHead">
-              <h3 data-i18n="proofCard2">Настоящий день у моря</h3>
-              <p>Cham Island • GoVietStay guests</p>
-            </div>
-          </div>
-        </article>
-
-        <article class="tourCard">
-          <div class="tourMedia" style="background-image:url('coconut-guests.jpg')">
-            <div class="tourBadge">Хойан</div>
-            <div class="tourHead">
-              <h3 data-i18n="proofCard3">Маршрут, полный улыбок</h3>
-              <p>Coconut Forest • Real journey</p>
-            </div>
-          </div>
-        </article>
-
-        <article class="tourCard">
-          <div class="tourMedia" style="background-image:url('guest-dinner.jpg')">
-            <div class="tourBadge">Local Food</div>
-            <div class="tourHead">
-              <h3 data-i18n="proofCard4">Ужин, который гости запоминают</h3>
-              <p>Local experience • Real guests</p>
-            </div>
-          </div>
-        </article>
-
-        <article class="tourCard">
-          <div class="tourMedia" style="background-image:url('review-bana.jpg')">
-            <div class="tourBadge">★★★★★</div>
-            <div class="tourHead">
-              <h3 data-i18n="proofCard5">Настоящий отзыв после поездки</h3>
-              <p>Google Review • Russian language</p>
-            </div>
-          </div>
-        </article>
-
-        <article class="tourCard">
-          <div class="tourMedia" style="background-image:url('whatsapp-feedback.jpg')">
-            <div class="tourBadge">WhatsApp</div>
-            <div class="tourHead">
-              <h3 data-i18n="proofCard6">«Мы ещё хотим другие путешествия вместе с вами»</h3>
-              <p>Real customer message</p>
-            </div>
-          </div>
-        </article>
-
-        <article class="tourCard">
-          <div class="tourMedia" style="background-image:url('cham-feedback.jpg')">
-            <div class="tourBadge">Cham Island</div>
-            <div class="tourHead">
-              <h3 data-i18n="proofCard7">«Всё прошло замечательно»</h3>
-              <p>Guest feedback after the trip</p>
-            </div>
-          </div>
-        </article>
-
-        <article class="tourCard">
-          <div class="tourMedia" style="background-image:url('cham-sign.jpg')">
-            <div class="tourBadge">GoVietStay</div>
-            <div class="tourHead">
-              <h3 data-i18n="proofCard8">Улыбайтесь. Вы уже в раю.</h3>
-              <p>GoVietStay • Trusted Local Support</p>
-            </div>
-          </div>
-        </article>
-      </div>
-    </section>
-
-        <footer class="footer">
-      <strong>GoVietStay</strong>
-      <span data-i18n="footer1">Надёжная местная поддержка</span><br>
-      Da Nang • Hoi An • Hue • Phu Quoc • Saigon • Mui Ne<br>
-      WhatsApp: +84 937 762 607<br>
-      GoVietStay.com
-    </footer>
-  </main>
-
-  <section id="detail" class="detail"></section>
-</div>
-
-<button class="dao assistantFloat" onclick="openDao('general')" aria-label="GoVietStay Assistant"><img alt="" src="" id="assistantLogo"><span>Assistant</span></button>
-
-<div id="chat" class="chat">
-  <div class="chatHead">
-    <div><b>GoVietStay Assistant</b><br><small data-i18n="daoOnline">Местный помощник • RU / EN</small></div>
-    <button onclick="toggleChat()" style="background:transparent;color:#fff;font-size:22px">×</button>
-  </div>
-  <div class="chatBody" id="chatBody">
-    <div class="bubble" id="daoGreeting"></div>
-    <div class="chatOptions" id="daoOptions"></div>
-  </div>
-</div>
-
+" alt="GoVietStay" onerror="this.style.display='none'"><div><b>GoVietStay</b><small>Trusted Local Support</small></div></div><div class="languages"><button id="ru" onclick="switchLang('ru')">RU</button><button id="en" onclick="switchLang('en')">EN</button></div></header><main id="screen"></main><nav class="nav" id="nav"></nav></div>
 <script>
-const telegramBase="https://t.me/govietstay_travel_bot";
-const whatsappBase="https://wa.me/84937762607?text=";
-let lang="ru";
-let activeFilter="all";
-let currentTour=null;
+'use strict';let lang='ru',tab='home',place=null,topic=null,plan=null;const $=id=>document.getElementById(id),tr=(r,e)=>lang==='ru'?r:e;const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const paths={home:'<path d="m3 10 9-7 9 7v10H5V10"/><path d="M9 20v-7h6v7"/>',map:'<circle cx="12" cy="10" r="3"/><path d="M12 22s8-7 8-12a8 8 0 1 0-16 0c0 5 8 12 8 12Z"/>',calendar:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 11h18m-12 4h2m4 0h2"/>',help:'<path d="M3 12a9 9 0 0 1 18 0v5a3 3 0 0 1-3 3h-5M3 12v4a2 2 0 0 0 2 2h2v-7H5a2 2 0 0 0-2 1Zm18 0v4a2 2 0 0 1-2 2h-2v-7h2a2 2 0 0 1 2 1Z"/>',search:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/>',money:'<path d="M3 7h17m-4-4 4 4-4 4M21 17H4m4-4-4 4 4 4"/>',plane:'<path d="m22 2-7 20-4-9-9-4 20-7ZM22 2 11 13"/>',weather:'<path d="M12 2v2M2 10h2m2-6 2 2m10-2-2 2M5 16a4 4 0 0 1 4-4 5 5 0 0 1 9 1 4 4 0 1 1 1 8H7a4 4 0 0 1-2-5Z"/>',sim:'<rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 18h4"/>',visa:'<rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="11" r="3"/><path d="M9 17h6"/>',shield:'<path d="m12 3 8 3v7c0 4-8 8-8 8s-8-4-8-8V6l8-3Z"/><path d="m9 12 2 2 4-4"/>',book:'<path d="M12 5c-3-2-7-2-9-1v15c3-1 6-1 9 1 3-2 6-2 9-1V4c-2-1-6-1-9 1Zm0 0v15"/>',car:'<path d="m4 11 2-6h12l2 6M4 11h16l1 2v6H3v-6l1-2Zm2 8v2m12-2v2M7 15h2m6 0h2"/>'};const icon=k=>`<span class="glyph"><svg viewBox="0 0 24 24" aria-hidden="true">${paths[k]||paths.map}</svg></span>`;
+const places=[['pq','Фукуок','Phu Quoc','Остров и семейный отдых','Island & family trips'],['dn','Дананг','Da Nang','Море и горы','Beach & mountains'],['ha','Хойан','Hoi An','Культура и старый город','Culture & old town'],['hue','Хюэ','Hue','История и наследие','History & heritage'],['sg','Хошимин','Ho Chi Minh City','Город и местная жизнь','City & local life'],['mn','Муйне','Mui Ne','Пляжи и дюны','Beaches & dunes']];
+const guides={pq:['Начните с выбора района проживания. Север и юг удобнее посещать в разные дни.','Choose your accommodation area first. Explore north and south on separate days.'],dn:['Совмещайте пляж и город в спокойном темпе. Горные поездки лучше планировать отдельно.','Combine beach and city at a relaxed pace. Plan mountain trips separately.'],ha:['Старый город удобен для прогулок; оставляйте время на отдых и местную кухню.','The old town is suited to walking; allow time for rest and local food.'],hue:['Посвятите время историческим памятникам; учитывайте расстояния между ними.','Allow time for heritage sites and distances between them.'],sg:['Выбирайте районы и темы прогулок, а не пытайтесь увидеть весь город за один день.','Choose neighborhoods and themes rather than trying to see the entire city in a day.'],mn:['Планируйте пляж и дюны с учетом жары, ветра и времени в пути.','Plan beaches and dunes around heat, wind and travel time.']};
+const ideas={pq:[['Прогулка у моря и закат','Coastal walk & sunset'],['Рынок Зыонгдонг','Duong Dong market'],['Север острова','North island'],['Юг острова','South island']],dn:[['Пляж Микхе','My Khe beach'],['Набережная Хан','Han River waterfront'],['Сон Тра','Son Tra'],['Музей чамской скульптуры','Cham sculpture museum']],ha:[['Старый город','Old Town'],['Местная кухня','Local food'],['Пляж Анбанг','An Bang beach'],['Камтхань','Cam Thanh']],hue:[['Набережная реки Хыонг','Perfume River waterfront'],['Императорский город','Imperial City'],['Пагода Тхиен Му','Thien Mu Pagoda']],sg:[['Прогулка по центру','Central city walk'],['Местная кухня','Local food'],['Музеи и культура','Museums & culture']],mn:[['Пляж','Beach walk'],['Песчаные дюны','Sand dunes'],['Рыбацкая деревня','Fishing village']]};
+const tours={dn:[['Джунгли ATV и BBQ','Jungle ATV & BBQ'],['Перевал Хай Ван на мотобайке','Hai Van Pass by Motorbike'],['Рафтинг Хоа Фу Тхань','Hoa Phu Thanh Rafting'],['Горячие источники Нуй Тхан Тай','Nui Than Tai Hot Springs'],['Дананг, река Хан и Мраморные горы','Da Nang, Han River & Marble Mountains'],['Кулинарный Дананг и мост Дракона','Da Nang Food & Dragon Bridge'],['Мраморные горы, Сон Тра и ужин','Marble Mountains, Son Tra & Dinner'],['Круиз Aphrodite S16','Aphrodite S16 Sunset Cruise']],ha:[['Остров Чам','Cham Island'],['Хойан ночью и фонарики','Hoi An by Night & Lanterns'],['Кулинарный тур по Хойану','Hoi An Food Tour'],['Hoi An Memories','Hoi An Memories Show'],['День фермера в Тра Куэ','Tra Que Farmer Day']],hue:[['Императорский город Хюэ','Hue Imperial City'],['Хюэ на поезде','Hue Heritage by Train']],pq:[],sg:[],mn:[]};
+paths.food='<path d="M4 3v7a3 3 0 0 0 6 0V3M7 3v18M18 3c-4 4-4 8 0 10v8"/>';
+const topics=[['food','food','Где поесть','Food guide','Вьетнам и кухни СНГ','Vietnamese & CIS cuisines'],['money','money','Деньги и банкоматы','Money & ATMs','Тарифы и справочный курс','Fees & reference rates'],['flight','plane','Авиабилеты','Flights','Прямые рейсы и пересадки','Direct flights & connections'],['weather','weather','Погода','Weather','Сезон и прогноз','Season & forecast'],['free','map','Бесплатные места','Free activities','Идеи для самостоятельных прогулок','Independent travel ideas'],['sim','sim','SIM / eSIM','SIM / eSIM','Интернет в поездке','Mobile data'],['visa','visa','Визы и документы','Visa & documents','Официальная информация','Official information']];
+const info={money:['Уточняйте отдельно комиссию банкомата, банка-эмитента и курс. Справочный курс ЦБ РФ не равен курсу платежа.','Check local ATM surcharge, issuer fees and conversion separately. CBR reference rates are not payment quotes.','https://www.cbr.ru/eng/currency_base/daily/','Банк России / Bank of Russia'],flight:['Прямые и чартерные рейсы зависят от сезона. Проверяйте конкретную дату и отсутствие пересадок у авиакомпании.','Nonstop and charter flights depend on the season. Confirm your travel date and stops with the carrier.','https://www.vietnamairlines.com/','Vietnam Airlines'],weather:['Проверьте свежий прогноз, особенно перед морской прогулкой. Откройте официальный прогноз по ссылке ниже.','Check the latest forecast, especially before boat trips. Open the official forecast using the link below.','https://nchmf.gov.vn/','Vietnam weather service'],free:['Начните с общедоступных пляжей, набережных и прогулок. Доступ, парковка и отдельные объекты могут быть платными.','Start with public beaches, waterfronts and walks. Access, parking or individual sites may still cost money.','',''],sim:['Перед покупкой проверьте поддержку eSIM и условия тарифа. Уточните у команды условия бесплатной eSIM.','Check device compatibility and plan terms before buying. Ask the team about complimentary eSIM eligibility.','',''],visa:['Правила зависят от гражданства и цели поездки. Проверяйте официальные требования к документам и срокам.','Rules depend on nationality and purpose. Check official requirements and permitted stay.','https://evisa.gov.vn/','Vietnam e-visa portal']};
+const screen=$('screen');const title=(r,e)=>`<h1>${tr(r,e)}</h1>`;const note=(r,e)=>`<p class="subtle">${tr(r,e)}</p>`;const row=(k,a,b,handler)=>`<button class="row" onclick="${handler}">${icon(k)}<div><b>${a}</b><small>${b}</small></div><span class="arrow">›</span></button>`;function askLink(text){return 'https://wa.me/84937762607?text='+encodeURIComponent(text)}const routeHistory=[];
+function route(t,p=null,q=null){if(tab!==t||place!==p||topic!==q){routeHistory.push({tab,place,topic});if(routeHistory.length>40)routeHistory.shift();nativeFeedback();}tab=t;place=p;topic=q;render();window.scrollTo(0,0)}
+function navigate(t){if(t==='planner'&&tab==='explore'&&place){route(t,place);return;}route(t)}function showPlace(id){route('explore',id)}function showTopic(id){route('tools',null,id)}function showFood(id='all'){route('tools',id,'food')}
+function backRoute(){const previous=routeHistory.pop();if(!previous)return;({tab,place,topic}=previous);nativeFeedback();render();window.scrollTo(0,0)}
+function switchLang(v){if(v===lang)return;const draft=tab==='planner'?Object.fromEntries(['dest','days','adults','children','pace'].map(id=>[id,$(id)?.value])):null;lang=v;document.documentElement.lang=v;nativeFeedback();render();if(draft)for(const [id,value] of Object.entries(draft))if($(id)&&value!==undefined)$(id).value=value;}
 
-const i18n={
-ru:{
-regionEye:"Куда поехать",regionTitle:"Выберите направление",regionSub:"Идеи для самостоятельных поездок и местная поддержка.",
-topSub:"Надёжная поддержка во Вьетнаме",kicker:"Дананг • Хойан • Хюэ • Фукуок • Сайгон • Муйне",
-heroTitle:"Ваш местный помощник во Вьетнаме",
-heroText:"Бесплатные советы о Вьетнаме: куда поехать, как сэкономить, обменять деньги, найти транспорт и спланировать отдых с семьёй. Поможем с билетами, трансферами и индивидуальными поездками, если они вам нужны.",
-askDao:"Спросить помощника",ruHelp:"💬 Помощь на русском",need1:"🏝 Куда поехать?",need2:"🗺 Составить маршрут",need3:"🚗 Нужен трансфер",need4:"🆘 Мне нужна помощь сейчас",
-philosophyEye:"Наш подход",philosophyTitle:"Маршрут строится вокруг человека",philosophyText:"Семья, дети, пожилые гости, ограниченная подвижность, спокойный темп или максимум впечатлений — мы сначала понимаем вас.",
-quote:"«Маршрут должен подходить человеку, а не человек маршруту.»",quoteSub:"Сначала полезная информация, затем — помощь с услугами по вашему желанию. Без давления и обязательной покупки тура.",
-discoverEye:"Впечатления Центрального Вьетнама",discoverTitle:"Популярные впечатления",discoverSub:"Примеры маршрутов GoVietStay. Указанные цены предварительные; уточняйте актуальные условия перед бронированием.",
-helpEye:"Не только туры",helpTitle:"Чем мы можем помочь?",
-assist1t:"Я впервые во Вьетнаме",assist1s:"SIM, трансфер, деньги, связь, районы и первые шаги.",
-assist2t:"Путешествую с семьёй",assist2s:"Меньше спешки, больше комфорта и понятный ритм дня.",
-assist3t:"Путешествую с пожилыми",assist3s:"Короткие прогулки, отдых, машина рядом и гибкие остановки.",
-assist4t:"Не знаю, куда поехать",assist4s:"Помощник поможет сравнить направления и выбрать подходящий вариант.",
-proofEye:"Реальные гости",proofTitle:"Не реклама. Настоящие поездки.",proofSub:"Фотографии гостей, реальные сообщения и отзывы после путешествий с GoVietStay.",proofCard1:"Встречаем гостей и остаёмся рядом",proofCard2:"Настоящий день у моря",proofCard3:"Маршрут, полный улыбок",proofCard4:"Ужин, который гости запоминают",proofCard5:"Настоящий отзыв после поездки",proofCard6:"«Мы ещё хотим другие путешествия вместе с вами»",proofCard7:"«Всё прошло замечательно»",proofCard8:"Улыбайтесь. Вы уже в раю.",footer1:"Надёжная местная поддержка",daoOnline:"Местный помощник • RU / EN"
-},
-en:{
-regionEye:"Where to go",regionTitle:"Choose your destination",regionSub:"Independent travel ideas and local support.",
-topSub:"Trusted Local Support in Vietnam",kicker:"Da Nang • Hoi An • Hue • Phu Quoc • Saigon • Mui Ne",
-heroTitle:"Your local travel companion in Vietnam",
-heroText:"Free practical advice on Vietnam: where to go, how to save, exchange money, get around and plan a family holiday. We can help arrange tickets, transfers and private experiences when you need them.",
-askDao:"Ask the Assistant",ruHelp:"💬 WhatsApp Support",need1:"🏝 Where should I go?",need2:"🗺 Build my route",need3:"🚗 I need a transfer",need4:"🆘 I need help now",
-philosophyEye:"Our approach",philosophyTitle:"The route should fit the person",philosophyText:"Families, children, elderly guests, limited mobility, a gentle pace or maximum adventure — we first understand you.",
-quote:"“The route should fit the person, not the person fit the route.”",quoteSub:"Useful information first, optional services second. No pressure to buy a tour.",
-discoverEye:"Central Vietnam experiences",discoverTitle:"Popular experiences",discoverSub:"Example GoVietStay routes. Displayed prices are indicative; confirm current prices and conditions before booking.",
-helpEye:"More than tours",helpTitle:"How can we help?",
-assist1t:"It is my first time in Vietnam",assist1s:"SIM, transfer, money, communication, areas and first steps.",
-assist2t:"I travel with family",assist2s:"Less rushing, more comfort and a clear daily rhythm.",
-assist3t:"I travel with elderly guests",assist3s:"Short walks, rest, a car nearby and flexible stops.",
-assist4t:"I do not know where to go",assist4s:"The Assistant helps you compare destinations and find a suitable option.",
-proofEye:"Real guests",proofTitle:"Not an ad. Real journeys.",proofSub:"Guest photos, real messages and reviews after traveling with GoVietStay.",proofCard1:"We meet our guests and stay close",proofCard2:"A real day by the sea",proofCard3:"A route full of smiles",proofCard4:"A dinner guests remember",proofCard5:"A real review after the journey",proofCard6:"“We want more trips with you”",proofCard7:"“Everything went wonderfully”",proofCard8:"Smile. You are already in paradise.",footer1:"Trusted local support",daoOnline:"Local travel helper • RU / EN"
-}};
-
-const tours=[
-{id:"cham",cat:"sea",nameRu:"Остров Чам",nameEn:"Cham Island",time:"07:30–15:30",price:"950 000 VND",child:"800 000 VND",badgeRu:"Море и острова",badgeEn:"Sea & islands",img:"guest-cham-2.jpg",shortRu:"Скоростной катер, снорклинг, морепродукты и отдых у моря.",shortEn:"Speedboat, snorkeling, seafood and island relaxation.",tagsRu:["Катер","Снорклинг","Морепродукты"],tagsEn:["Speedboat","Snorkeling","Seafood"],timelineRu:[["07:30","Встреча в отеле и трансфер к пирсу."],["09:15","Отправление на скоростном катере."],["09:40","Прибытие на остров Чам и знакомство с островом."],["10:30","Снорклинг в чистой воде."],["12:00","Обед из морепродуктов и отдых."],["14:30","Возвращение на материк и в отель."]],timelineEn:[["07:30","Hotel pickup and transfer to the pier."],["09:15","Speedboat departure."],["09:40","Arrive on Cham Island and explore."],["10:30","Snorkeling in clear water."],["12:00","Seafood lunch and free time."],["14:30","Return to the mainland and hotel."]],includedRu:["Трансфер из отеля и обратно","Англоговорящий гид","Катер туда и обратно","Входные билеты","Снаряжение для снорклинга","Обед из морепродуктов","Питьевая вода"],includedEn:["Hotel transfer","English-speaking guide","Round-trip speedboat","Entrance tickets","Snorkeling gear","Seafood lunch","Drinking water"],prepareRu:['Купальник и полотенце', 'Солнцезащитный крем и головной убор', 'Лёгкая одежда и нескользящая обувь', 'Если вас укачивает — примите средство заранее', 'Зарядите телефон и возьмите водонепроницаемый чехол'],prepareEn:['Swimwear and towel', 'Sunscreen and a hat', 'Light clothes and non-slip shoes', 'If you get seasick, take medicine in advance', 'Charge your phone and bring a waterproof pouch'],daoRu:'Поездка зависит от моря и погоды. Если ветер или волны небезопасны, мы лучше перенесём поездку, чем будем рисковать.',daoEn:'This trip depends on sea and weather conditions. If wind or waves are unsafe, we prefer to reschedule rather than take risks.',reviewImg:"cham-feedback.jpg",reviewRu:'Гость после поездки на остров Чам: «Всё прошло замечательно. Отдельное спасибо Анне».',reviewEn:'Guest after Cham Island: “Everything went wonderfully. Special thanks to Anna.”'},
-{id:"hoian-night",cat:"culture",nameRu:"Хойан ночью и фонарики",nameEn:"Hoi An by Night & Lanterns",time:"15:15–19:30",price:"1 250 000 VND",child:"950 000 VND",badgeRu:"Вечерний маршрут",badgeEn:"Evening route",img:"hoian.jpg",shortRu:"Старый город, деревянная лодка, запуск фонариков и местный ужин.",shortEn:"Ancient town, wooden boat, lantern release and local dinner.",tagsRu:["Хойан","Лодка","Фонарики"],tagsEn:["Hoi An","Boat","Lanterns"],timelineRu:[["14:00","Встреча и трансфер в Хойан."],["15:00","Пешеходная прогулка по древнему городу."],["17:30","Прогулка на традиционной лодке."],["18:00","Запуск фонариков на удачу."],["18:30","Ужин в местном ресторане."],["19:30","Возвращение."]],timelineEn:[["14:00","Pickup and transfer to Hoi An."],["15:00","Walk through the ancient town."],["17:30","Traditional wooden boat ride."],["18:00","Lantern release."],["18:30","Dinner at a local restaurant."],["19:30","Return."]],includedRu:["Трансфер туда и обратно","Входные билеты","Лодка по реке Хоай","Запуск фонариков","Англоговорящий гид","Ужин"],includedEn:["Round-trip transfer","Entrance tickets","Hoai River boat","Lantern release","English-speaking guide","Dinner"],prepareRu:['Удобная обувь для прогулки по старому городу', 'Телефон с полной зарядкой — вечером много красивых кадров', 'Лёгкая одежда, но можно взять тонкую накидку', 'Сообщите заранее, если вам тяжело долго ходить', 'Немного наличных для личных покупок'],prepareEn:['Comfortable walking shoes', 'A fully charged phone for evening photos', 'Light clothing and a thin cover-up if needed', 'Tell us if long walks are difficult', 'A little cash for personal purchases'],daoRu:'Хойан вечером красивее, но здесь много прогулки. Для пожилых гостей или людей с ограниченной подвижностью мы уменьшим пешую часть и оставим машину ближе.',daoEn:'Hoi An is especially beautiful in the evening, but it includes walking. For elderly guests or limited mobility, we shorten the walk and keep the car closer.',reviewImg:"review-hoian.jpg",reviewRu:'Реальный отзыв после Хойана: гости отметили комфорт, интересную программу и цену ниже туроператора.',reviewEn:'A real Hoi An review: guests mentioned comfort, an interesting program and a price lower than a tour operator.'},
-{id:"atv",cat:"adventure",nameRu:"Джунгли ATV и BBQ",nameEn:"Jungle ATV & BBQ",time:"Полдня",price:"2 650 000 VND",child:"3 500 000 VND single",badgeRu:"Приключение",badgeEn:"Adventure",img:"atv.jpg",shortRu:"ATV по деревням, рисовым полям и джунглям с BBQ после поездки.",shortEn:"ATV through villages, rice fields and jungle, with BBQ after the ride.",tagsRu:["ATV","Джунгли","BBQ"],tagsEn:["ATV","Jungle","BBQ"],timelineRu:[["07:00 / 11:30","Трансфер из отеля в Дананге."],["08:30 / 13:00","Прибытие и инструктаж по безопасности."],["09:00 / 13:30","1,5–2 часа езды на ATV через деревни, поля и джунгли."],["11:00 / 15:30","BBQ с местными ингредиентами."],["11:30 / 16:00","Обратный трансфер."]],timelineEn:[["07:00 / 11:30","Hotel transfer from Da Nang."],["08:30 / 13:00","Arrival and safety briefing."],["09:00 / 13:30","1.5–2 hours of ATV riding."],["11:00 / 15:30","BBQ with local ingredients."],["11:30 / 16:00","Return transfer."]],includedRu:["ATV и шлем","Профессиональный гид","Напитки и BBQ","Трансфер до/из отеля"],includedEn:["ATV and helmet","Professional guide","Drinks and BBQ","Hotel transfer"],prepareRu:['Закрытая обувь с хорошим сцеплением', 'Одежда, которую не жалко испачкать', 'Смена футболки по желанию', 'Не берите лишние вещи на трассу', 'Сообщите заранее о проблемах со спиной или коленями'],prepareEn:['Closed shoes with good grip', 'Clothes that can get muddy', 'Optional spare T-shirt', 'Avoid carrying unnecessary items on the trail', 'Tell us about back or knee issues in advance'],daoRu:'ATV — активный маршрут. Детям и гостям без опыта может быть лучше ехать пассажиром. Перед поездкой инструктор оценивает безопасность.',daoEn:'ATV is an active route. Children and inexperienced guests may be better as passengers. Safety is assessed before riding.',reviewImg:"atv.jpg",reviewRu:'Фото реальной ATV-поездки. Мы советуем выбирать этот маршрут тем, кто действительно любит активный день.',reviewEn:'Photo from a real ATV trip. We recommend this route to travelers who truly enjoy an active day.'},
-{id:"haivan",cat:"adventure",nameRu:"Перевал Хай Ван на мотобайке",nameEn:"Hai Van Pass by Motorbike",time:"08:30–16:30",price:"2 700 000 VND",child:"за мотобайк",badgeRu:"Панорамный маршрут",badgeEn:"Scenic route",img:"haivan.jpg",shortRu:"Побережье, горные виды, Хай Ван и морской обед в Ланг Ко.",shortEn:"Coastline, mountain views, Hai Van Pass and a seafood lunch in Lang Co.",tagsRu:["Мотобайк","Хай Ван","Ланг Ко"],tagsEn:["Motorbike","Hai Van","Lang Co"],timelineRu:[["08:30","Получение мотобайков или поездка с водителем."],["09:30","Живописная прибрежная дорога и перевал Хай Ван."],["12:00","Рыбацкая деревня Ланг Ко и обед из морепродуктов."],["14:00","Спокойное возвращение и трансфер в отель."]],timelineEn:[["08:30","Receive motorbikes or ride with a driver."],["09:30","Scenic coastal road and Hai Van Pass."],["12:00","Lang Co fishing village and seafood lunch."],["14:00","Relaxed return and hotel transfer."]],includedRu:["Мотобайк","Англоговорящий гид","Обед из морепродуктов","Питьевая вода","Входные билеты"],includedEn:["Motorbike","English-speaking guide","Seafood lunch","Drinking water","Entrance tickets"],prepareRu:['Закрытая обувь', 'Солнцезащитный крем', 'Лёгкая ветровка для перевала', 'Очки или прозрачная защита для глаз', 'Сообщите, если хотите ехать с водителем'],prepareEn:['Closed shoes', 'Sunscreen', 'A light windbreaker for the pass', 'Eye protection', 'Tell us if you prefer riding with a driver'],daoRu:'На перевале погода меняется быстро. Если вы не уверенно управляете мотобайком, лучше ехать с опытным водителем.',daoEn:'Weather on the pass can change quickly. If you are not a confident rider, it is better to ride with an experienced driver.',reviewImg:"haivan.jpg",reviewRu:'Этот маршрут выбирают ради дороги и видов. Главная ценность — не скорость, а сам путь.',reviewEn:'Travelers choose this route for the road and views. The value is the journey, not speed.'},
-{id:"rafting",cat:"adventure",nameRu:"Рафтинг Хоа Фу Тхань",nameEn:"Hoa Phu Thanh Rafting",time:"08:00–17:30",price:"1 800 000 VND",child:"1 400 000 VND",badgeRu:"Активный день",badgeEn:"Active day",img:"hoaphuthanh.jpg",shortRu:"Рафтинг, горный обед, свободное плавание и отдых на природе.",shortEn:"Rafting, mountain lunch, free swimming and nature time.",tagsRu:["Рафтинг","Горы","Плавание"],tagsEn:["Rafting","Mountains","Swimming"],timelineRu:[["08:00","Встреча и трансфер в Хоа Фу Тхань."],["09:30","Инструктаж и 3-километровый рафтинг."],["12:00","Обед в горах."],["13:30","Купание, рыбный массаж или зиплайн за доплату."],["16:00","Возвращение в Дананг."]],timelineEn:[["08:00","Pickup and transfer."],["09:30","Safety briefing and 3 km rafting."],["12:00","Mountain lunch."],["13:30","Swimming, fish massage or optional zipline."],["16:00","Return to Da Nang."]],includedRu:["Трансфер","Англоговорящий гид","Входные билеты","Рафтинг и экипировка","Обед","Питьевая вода"],includedEn:["Transfer","English-speaking guide","Entrance tickets","Rafting equipment","Lunch","Drinking water"],prepareRu:['Купальник или быстросохнущая одежда', 'Сменная одежда', 'Спортивная обувь или сандалии с фиксацией', 'Водонепроницаемый чехол для телефона', 'Не берите ценные вещи на воду'],prepareEn:['Swimwear or quick-dry clothing', 'A change of clothes', 'Sports shoes or secured sandals', 'Waterproof phone pouch', 'Do not bring valuables onto the water'],daoRu:'Рафтинг подходит не всем. Если есть серьёзные проблемы со спиной, сердцем или вы плохо переносите активные нагрузки, скажите нам заранее.',daoEn:'Rafting is not suitable for everyone. Tell us in advance about serious back, heart or activity limitations.',reviewImg:"hoaphuthanh.jpg",reviewRu:'Реальная локация Хоа Фу Тхань. Здесь важнее всего следовать инструкции по безопасности.',reviewEn:'The real Hoa Phu Thanh location. Following safety instructions is the most important part.'},
-{id:"food-hoian",cat:"food",nameRu:"Кулинарный тур по Хойану",nameEn:"Hoi An Food Tour",time:"15:00–20:00",price:"850 000 VND",child:"600 000 VND",badgeRu:"Еда и культура",badgeEn:"Food & culture",img:"guest-dinner.jpg",shortRu:"Бань Ми, Бун Тхит Ныонг, Бань Ксео, Ми Куанг и Као Лау.",shortEn:"Banh Mi, Bun Thit Nuong, Banh Xeo, Mi Quang and Cao Lau.",tagsRu:["5 блюд","Пешком","Истории"],tagsEn:["5 dishes","Walking","Stories"],timelineRu:[["15:00","Встреча гостей в отеле в Дананге."],["16:00","Прогулка по Хойану и дегустация 5 местных специалитетов."],["19:00","Трансфер обратно в отель."]],timelineEn:[["15:00","Meet guests at the hotel."],["16:00","Walk through Hoi An and taste 5 local specialties."],["19:00","Transfer back to the hotel."]],includedRu:["Англоговорящий гид","Дегустация и ужин","Трансфер обратно"],includedEn:["English-speaking guide","Tastings and dinner","Return transfer"],prepareRu:['Не ешьте слишком плотно перед туром', 'Сообщите об аллергии заранее', 'Сообщите, если не едите свинину или морепродукты', 'Удобная обувь для прогулки', 'Оставьте немного места для нескольких блюд'],prepareEn:['Do not eat a heavy meal beforehand', 'Tell us about allergies in advance', 'Tell us if you avoid pork or seafood', 'Comfortable walking shoes', 'Save room for several dishes'],daoRu:'Это не просто ужин. Мы подбираем блюда так, чтобы вы попробовали разные вкусы Хойана без необходимости искать места самостоятельно.',daoEn:'This is not just dinner. We choose dishes so you can taste different sides of Hoi An without searching for places yourself.',reviewImg:"guest-dinner.jpg",reviewRu:'Фото настоящего ужина с гостями GoVietStay. Именно такие моменты гости часто вспоминают после поездки.',reviewEn:'A real dinner with GoVietStay guests. These are often the moments travelers remember.'},
-{id:"memories",cat:"culture",nameRu:"Шоу «Воспоминания Хойана»",nameEn:"Hoi An Memories Show",time:"13:00–22:00",price:"2 400 000 VND",child:"1 900 000 VND",badgeRu:"Вечернее шоу",badgeEn:"Evening show",img:"hoianmemories.jpg",shortRu:"Мраморные горы, Хойан, лодка, фонарики, ужин и большое вечернее шоу.",shortEn:"Marble Mountains, Hoi An, boat, lanterns, dinner and a large evening show.",tagsRu:["Шоу","Хойан","Ужин"],tagsEn:["Show","Hoi An","Dinner"],timelineRu:[["13:00","Встреча в Дананге."],["13:30","Мраморные горы."],["15:30","Древний город Хойан."],["17:30","Лодка и фонарики."],["18:30","Ужин."],["19:30","Шоу «Воспоминания Хойана»."],["21:00","Возвращение."]],timelineEn:[["13:00","Pickup in Da Nang."],["13:30","Marble Mountains."],["15:30","Hoi An Ancient Town."],["17:30","Boat and lanterns."],["18:30","Dinner."],["19:30","Hoi An Memories Show."],["21:00","Return."]],includedRu:["Трансфер","Гид","Входные билеты","Ужин","Билет на шоу"],includedEn:["Transfer","Guide","Entrance tickets","Dinner","Show ticket"],prepareRu:['Удобная обувь', 'Телефон или камера с зарядкой', 'Лёгкая одежда', 'Если едете с пожилыми — сообщите заранее', 'Проверьте расписание шоу с нами перед поездкой'],prepareEn:['Comfortable shoes', 'Charged phone or camera', 'Light clothing', 'Tell us in advance about elderly guests', 'Confirm the show schedule with us before travel'],daoRu:'Шоу зависит от расписания и программы дня. Мы проверяем время заранее и при необходимости перестраиваем маршрут.',daoEn:'The show depends on the schedule and daily program. We check timing in advance and adjust the route if needed.',reviewImg:"hoianmemories.jpg",reviewRu:'Вечернее шоу — сильная часть маршрута, но день получается длинным. Для некоторых гостей лучше сделать программу легче.',reviewEn:'The evening show is a strong highlight, but the day is long. Some guests may need a lighter program.'},
-{id:"hue-city",cat:"culture",nameRu:"Императорский город Хюэ",nameEn:"Hue Imperial City",time:"07:30–18:30",price:"2 750 000 VND",child:"2 100 000 VND",badgeRu:"История и наследие",badgeEn:"History & heritage",img:"hue.jpg",shortRu:"Императорская цитадель, королевская кухня, гробницы и пагода Тхиен Му.",shortEn:"Imperial Citadel, royal cuisine, tombs and Thien Mu Pagoda.",tagsRu:["Хюэ","Цитадель","Наследие"],tagsEn:["Hue","Citadel","Heritage"],timelineRu:[["07:30","Встреча в отеле и дорога через Хай Ван."],["09:00","Короткая остановка в лагуне Ланг Ко."],["10:30","Императорский город."],["12:15","Королевский обед."],["13:30","Гробница Ты Дык."],["14:45","Гробница Кхай Динь."],["16:00","Пагода Тхиен Му."],["16:45","Возвращение в Дананг."]],timelineEn:[["07:30","Hotel pickup and Hai Van route."],["09:00","Short Lang Co Lagoon stop."],["10:30","Imperial City."],["12:15","Royal lunch."],["13:30","Tu Duc Tomb."],["14:45","Khai Dinh Tomb."],["16:00","Thien Mu Pagoda."],["16:45","Return to Da Nang."]],includedRu:["Трансфер","Гид","Входные билеты","Специальный обед","Питьевая вода"],includedEn:["Transfer","Guide","Entrance tickets","Special lunch","Drinking water"],prepareRu:['Лёгкая дышащая одежда', 'Головной убор и солнцезащитный крем', 'Удобная обувь', 'Вода под рукой', 'Сообщите заранее, если нужен более медленный темп'],prepareEn:['Light breathable clothing', 'Hat and sunscreen', 'Comfortable shoes', 'Keep water nearby', 'Tell us if you need a slower pace'],daoRu:'Хюэ — насыщенный день. Если вы путешествуете с пожилыми или быстро устаёте, мы можем убрать одну точку и сделать день спокойнее.',daoEn:'Hue is a full day. For elderly guests or those who tire easily, we can remove one stop and make the day gentler.',reviewImg:"hue.jpg",reviewRu:'Хюэ лучше воспринимать не как гонку по достопримечательностям, а как спокойное знакомство с историей.',reviewEn:'Hue is better experienced as a calm introduction to history, not a race between attractions.'},
-{id:"hue-train",cat:"culture",nameRu:"Хюэ на поезде",nameEn:"Hue Heritage by Train",time:"07:30–18:30",price:"1 500 000 VND",child:"1 000 000 VND",badgeRu:"Живописная поездка",badgeEn:"Scenic train",img:"huebytrain.jpg",shortRu:"Поезд вдоль побережья, цитадель, кухня Хюэ, гробница и пагода.",shortEn:"Coastal train ride, citadel, Hue cuisine, tomb and pagoda.",tagsRu:["Поезд","Хюэ","Панорамы"],tagsEn:["Train","Hue","Views"],timelineRu:[["07:30","Трансфер на вокзал Дананга."],["08:00","Поезд через Ланг Ко и Хай Ван."],["10:30","Прибытие в Хюэ и Императорская цитадель."],["12:30","Обед с кухней Хюэ."],["14:00","Кхай Динь и Тхиен Му."],["16:00","Возвращение в Дананг на автомобиле."]],timelineEn:[["07:30","Transfer to Da Nang station."],["08:00","Train through Lang Co and Hai Van."],["10:30","Arrive in Hue and visit the Citadel."],["12:30","Hue lunch."],["14:00","Khai Dinh and Thien Mu."],["16:00","Return to Da Nang by car."]],includedRu:["Билет на поезд","Трансфер","Гид","Входные билеты","Обед","Минеральная вода"],includedEn:["Train ticket","Transfer","Guide","Entrance tickets","Lunch","Mineral water"],prepareRu:['Приходите вовремя к отправлению', 'Возьмите лёгкую кофту для поезда', 'Телефон или камера с зарядкой', 'Удобная обувь', 'Сообщите о багаже заранее'],prepareEn:['Arrive on time for departure', 'Bring a light layer for the train', 'Charge your phone or camera', 'Comfortable shoes', 'Tell us about luggage in advance'],daoRu:'Главная ценность маршрута — сама поездка на поезде через Хай Ван и Ланг Ко. Места и расписание лучше подтверждать заранее.',daoEn:'The train journey through Hai Van and Lang Co is the main value. Seats and schedules should be confirmed in advance.',reviewImg:"huebytrain.jpg",reviewRu:'Живописная железная дорога — часть впечатления, а не просто транспорт до Хюэ.',reviewEn:'The scenic railway is part of the experience, not just transportation to Hue.'},
-{id:"nuithantai",cat:"family",nameRu:"Парк горячих источников Нуй Тхан Тай",nameEn:"Nui Than Tai Hot Springs",time:"08:30–16:30",price:"2 500 000 VND",child:"2 050 000 VND",badgeRu:"Отдых и семья",badgeEn:"Relax & family",img:"nui-than-tai.jpg",shortRu:"Горячие источники, джакузи, аквапарк и премиальный шведский стол.",shortEn:"Hot springs, jacuzzi, water park and premium buffet.",tagsRu:["Спа","Аквапарк","Буфет"],tagsEn:["Spa","Water park","Buffet"],timelineRu:[["08:30","Встреча и поездка в парк."],["09:30","Горячие источники и джакузи."],["12:00","Премиальный шведский стол."],["13:30","Аквапарк и бассейны."],["15:30","Возвращение."]],timelineEn:[["08:30","Pickup and park transfer."],["09:30","Hot springs and jacuzzi."],["12:00","Premium buffet."],["13:30","Water park and pools."],["15:30","Return."]],includedRu:["Трансфер","Гид","Входной пакет","Шведский стол","Питьевая вода"],includedEn:["Transfer","Guide","Entrance package","Buffet","Drinking water"],prepareRu:['Купальник', 'Полотенце или уточните его наличие', 'Шлёпанцы', 'Сухая сменная одежда', 'Защита от солнца'],prepareEn:['Swimwear', 'Towel or confirm availability', 'Flip-flops', 'Dry change of clothes', 'Sun protection'],daoRu:'Хороший вариант для семей и спокойного дня. Если в группе есть дети, заранее уточним ограничения по зонам и аттракционам.',daoEn:'A good option for families and a relaxed day. For children, we confirm any area and attraction restrictions in advance.',reviewImg:"nui-than-tai.jpg",reviewRu:'Подходит тем, кто хочет меньше переездов и больше времени на отдых.',reviewEn:'Best for travelers who want less moving around and more time to relax.'},
-{id:"traque",cat:"food",nameRu:"День фермера в Тра Куэ",nameEn:"Tra Que Farmer Day",time:"08:30–13:30",price:"950 000 VND",child:"700 000 VND",badgeRu:"Жизнь деревни",badgeEn:"Village life",img:"local-culture.jpg",shortRu:"Ферма, травяной массаж ног, кулинарный мастер-класс и специальный обед.",shortEn:"Farm life, herbal foot massage, cooking class and special lunch.",tagsRu:["Ферма","Массаж","Кулинария"],tagsEn:["Farm","Massage","Cooking"],timelineRu:[["08:30","Встреча и трансфер в Тра Куэ."],["09:30","Работа в огороде с местными фермерами."],["11:00","Травяной массаж ног."],["11:45","Кулинарный мастер-класс."],["12:45","Обед и возвращение."]],timelineEn:[["08:30","Pickup and transfer to Tra Que."],["09:30","Farm work with local farmers."],["11:00","Herbal foot massage."],["11:45","Cooking class."],["12:45","Lunch and return."]],includedRu:["Трансфер","Гид","Приветственный напиток","Фермерские инструменты","Мастер-класс и обед","Травяной массаж ног"],includedEn:["Transfer","Guide","Welcome drink","Farm tools","Cooking class and lunch","Herbal foot massage"],prepareRu:['Удобная лёгкая одежда', 'Сандалии или обувь, которую легко очистить', 'Сообщите об аллергии', 'Не ешьте плотно перед мастер-классом', 'Готовьтесь немного поработать руками'],prepareEn:['Light comfortable clothing', 'Sandals or easy-clean shoes', 'Tell us about allergies', 'Avoid a heavy meal before the class', 'Be ready for hands-on activities'],daoRu:'Этот маршрут ценен тем, что вы не просто смотрите, а участвуете. Если не хотите работать на ферме, программу можно сделать легче.',daoEn:'The value of this route is participation, not just watching. If you prefer less farm activity, we can make it lighter.',reviewImg:"local-culture.jpg",reviewRu:'Живое знакомство с деревней и местными людьми — главный смысл этого маршрута.',reviewEn:'Meeting village life and local people is the heart of this route.'},
-{id:"danang-city",cat:"culture",nameRu:"Дананг, река Хан и Мраморные горы",nameEn:"Da Nang, Han River & Marble Mountains",time:"14:00–21:30",price:"1 350 000 VND",child:"1 150 000 VND",badgeRu:"Город и вечер",badgeEn:"City & evening",img:"marble.jpg",shortRu:"Мраморные горы, Леди Будда, ужин, круиз по реке Хан и шоу Дракона.",shortEn:"Marble Mountains, Lady Buddha, dinner, Han River cruise and Dragon show.",tagsRu:["Дананг","Круиз","Дракон"],tagsEn:["Da Nang","Cruise","Dragon"],timelineRu:[["14:00","Встреча и поездка к Мраморным горам."],["14:30","Пещеры и пагоды."],["16:30","Сон Тра и Линь Унг."],["18:00","Ужин."],["19:30","Круиз по реке Хан."],["20:30","Шоу моста Дракона по выходным."],["21:15","Возвращение."]],timelineEn:[["14:00","Pickup and Marble Mountains."],["14:30","Caves and pagodas."],["16:30","Son Tra and Linh Ung."],["18:00","Dinner."],["19:30","Han River cruise."],["20:30","Dragon Bridge show on weekends."],["21:15","Return."]],includedRu:["Трансфер","Англоговорящий гид","Входные билеты","Ужин","Билет на круиз"],includedEn:["Transfer","English-speaking guide","Entrance tickets","Dinner","Cruise ticket"],prepareRu:['Удобная обувь', 'Одежда для посещения пагоды', 'Заряженный телефон', 'Солнцезащитный крем', 'Проверьте с нами дни шоу моста Дракона'],prepareEn:['Comfortable shoes', 'Appropriate clothing for the pagoda', 'Charged phone', 'Sunscreen', 'Confirm Dragon Bridge show days with us'],daoRu:'Огненное шоу моста Дракона проходит не каждый день. Мы проверяем расписание и не обещаем шоу в неподходящую дату.',daoEn:'The Dragon Bridge fire show does not run every day. We check the schedule and do not promise it on an unavailable date.',reviewImg:"marble.jpg",reviewRu:'Маршрут сочетает дневные достопримечательности и вечерний Дананг. Важно правильно выстроить время.',reviewEn:'This route combines daytime sights and evening Da Nang. Timing matters.'},
-{id:"danang-food",cat:"food",nameRu:"Кулинарный Дананг и мост Дракона",nameEn:"Da Nang Food & Dragon Bridge",time:"15:30–21:30",price:"1 300 000 VND",child:"1 000 000 VND",badgeRu:"Еда и ночной город",badgeEn:"Food & night city",img:"guest-dinner.jpg",shortRu:"6+ местных блюд, круиз по реке Хан и огненное шоу моста Дракона.",shortEn:"6+ local dishes, Han River cruise and Dragon Bridge fire show.",tagsRu:["6+ блюд","Круиз","Шоу"],tagsEn:["6+ dishes","Cruise","Show"],timelineRu:[["15:30","Трансфер из отеля."],["16:00","Знакомство с местной кухней Дананга."],["19:00","Круиз по реке Хан."],["20:00","Шоу моста Дракона по выходным."],["21:15","Возвращение."]],timelineEn:[["15:30","Hotel transfer."],["16:00","Discover Da Nang local food."],["19:00","Han River cruise."],["20:00","Dragon Bridge show on weekends."],["21:15","Return."]],includedRu:["Трансфер","Англоговорящий гид","Кулинарный опыт 6+ блюд","Входные билеты","Круиз по реке Хан"],includedEn:["Transfer","English-speaking guide","6+ dish food experience","Entrance tickets","Han River cruise"],prepareRu:['Не ешьте плотно перед туром', 'Сообщите об аллергиях', 'Сообщите, если не едите свинину', 'Удобная обувь', 'Проверьте с нами день шоу Дракона'],prepareEn:['Do not eat a heavy meal beforehand', 'Tell us about allergies', 'Tell us if you avoid pork', 'Comfortable shoes', 'Confirm the Dragon show day with us'],daoRu:'Мы не ведём гостей только в «красивые для туристов» места. Цель — дать попробовать настоящую местную кухню в безопасных и проверенных точках.',daoEn:'We do not only take guests to tourist-looking places. The goal is authentic local food at safe and checked locations.',reviewImg:"guest-dinner.jpg",reviewRu:'Настоящие гости GoVietStay за местным ужином. Еда часто становится самой тёплой частью путешествия.',reviewEn:'Real GoVietStay guests at a local dinner. Food often becomes the warmest part of a journey.'},
-{id:"marble-sontra",cat:"family",nameRu:"Мраморные горы, Сон Тра и специальный ужин",nameEn:"Marble Mountains, Son Tra & Dinner",time:"14:00–20:00",price:"800 000 VND",child:"600 000 VND",badgeRu:"Лёгкий маршрут",badgeEn:"Easy route",img:"marble.jpg",shortRu:"Мраморные горы, пещера Ам Фу, Леди Будда и спокойный специальный ужин.",shortEn:"Marble Mountains, Am Phu Cave, Lady Buddha and a relaxed special dinner.",tagsRu:["Коротко","Красивые виды","Ужин"],tagsEn:["Easy","Views","Dinner"],timelineRu:[["14:00","Встреча."],["14:30","Мраморные горы и пещера Ам Фу."],["16:30","Сон Тра и пагода Линь Унг."],["18:00","Специальный ужин."],["19:30","Возвращение."]],timelineEn:[["14:00","Meet."],["14:30","Marble Mountains and Am Phu Cave."],["16:30","Son Tra and Linh Ung Pagoda."],["18:00","Special dinner."],["19:30","Return."]],includedRu:["Комфортабельный автомобиль","Англоговорящий гид","Входные билеты","Питьевая вода","Специальный ужин"],includedEn:["Comfortable vehicle","English-speaking guide","Entrance tickets","Drinking water","Special dinner"],prepareRu:['Удобная обувь', 'Одежда для пагоды', 'Вода', 'Солнцезащитный крем', 'Сообщите, если тяжело подниматься по ступеням'],prepareEn:['Comfortable shoes', 'Appropriate pagoda clothing', 'Water', 'Sunscreen', 'Tell us if stairs are difficult'],daoRu:'На Мраморных горах есть ступени и неровные участки. Для гостей с ограниченной подвижностью мы честно скажем, какая часть подходит, а какую лучше пропустить.',daoEn:'Marble Mountains include stairs and uneven areas. For limited mobility, we honestly explain what is suitable and what is better skipped.',reviewImg:"marble.jpg",reviewRu:'Этот маршрут можно сделать очень лёгким или более насыщенным — всё зависит от человека.',reviewEn:'This route can be very gentle or more active depending on the traveler.'},
-{id:"aphrodite",cat:"sea",nameRu:"Закатный круиз Aphrodite S16",nameEn:"Aphrodite S16 Sunset Cruise",time:"17:30–21:30",price:"2 400 000 VND",child:"1 950 000 VND",badgeRu:"Премиальный вечер",badgeEn:"Premium evening",img:"cruise.jpg",shortRu:"Премиальный круиз, закат, изысканный ужин и вечер на борту.",shortEn:"Premium cruise, sunset, refined dinner and an elegant evening on board.",tagsRu:["Круиз","Закат","Ужин"],tagsEn:["Cruise","Sunset","Dinner"],timelineRu:[["17:30","Трансфер из отеля и к причалу."],["18:00","Посадка на Aphrodite S16 и приветственный напиток."],["19:00","Премиальный ужин с живой музыкой."],["21:00","Возвращение к причалу и трансфер в отель."]],timelineEn:[["17:30","Hotel pickup and pier transfer."],["18:00","Board Aphrodite S16 and welcome drink."],["19:00","Premium dinner with live music."],["21:00","Return to the pier and hotel transfer."]],includedRu:["Трансфер","Круиз Aphrodite","Изысканный ужин","Вода и приветственный напиток"],includedEn:["Transfer","Aphrodite cruise","Refined dinner","Water and welcome drink"],prepareRu:['Одежда smart casual', 'Лёгкая накидка на вечер', 'Телефон или камера', 'Сообщите о диетических ограничениях', 'Приходите вовремя к трансферу'],prepareEn:['Smart casual clothing', 'A light evening layer', 'Phone or camera', 'Tell us about dietary restrictions', 'Be ready on time for transfer'],daoRu:'Это премиальный вечерний маршрут. Перед бронированием мы подтверждаем фактическое расписание, меню и доступность круиза.',daoEn:'This is a premium evening route. Before booking, we confirm the actual schedule, menu and cruise availability.',reviewImg:"cruise.jpg",reviewRu:'Лучше всего подходит парам и гостям, которые хотят спокойный красивый вечер без спешки.',reviewEn:'Best for couples and guests who want a beautiful, relaxed evening without rushing.'}
-];
-
-const filterDefs=[
-{key:"all",ru:"Все",en:"All"},{key:"sea",ru:"Море",en:"Sea"},{key:"culture",ru:"Культура",en:"Culture"},
-{key:"adventure",ru:"Приключения",en:"Adventure"},{key:"food",ru:"Еда",en:"Food"},{key:"family",ru:"Спокойно",en:"Easy"}
-];
-
-const regions=[
-{id:"danang",ru:"Дананг",en:"Da Nang",descRu:"Пляжи, Бана Хиллс, город",descEn:"Beaches, Ba Na Hills, city"},
-{id:"hoian",ru:"Хойан",en:"Hoi An",descRu:"Старый город, культура",descEn:"Old town, culture"},
-{id:"hue",ru:"Хюэ",en:"Hue",descRu:"История, императорский город",descEn:"History, imperial city"},
-{id:"phuquoc",ru:"Фукуок",en:"Phu Quoc",descRu:"Север, юг, семейный отдых",descEn:"North, south, family travel"},
-{id:"saigon",ru:"Сайгон (Хошимин)",en:"Saigon (Ho Chi Minh City)",descRu:"Город, личные маршруты",descEn:"City, tailored experiences"},
-{id:"muine",ru:"Муйне",en:"Mui Ne",descRu:"Пляжи, дюны, трансферы",descEn:"Beaches, dunes, transfers"}];
-function renderRegions(){
- document.getElementById("regionList").innerHTML=regions.map(r=>`<a class="regionCard" href="${telegramBase}?start=${lang}_${r.id}">${r[lang]}<small>${lang==="ru"?r.descRu:r.descEn}</small></a>`).join("");
+function placeGrid(){return `<div class="grid">${places.map(p=>`<button class="place" onclick="showPlace('${p[0]}')">${icon('map')}<div><b>${tr(p[1],p[2])}</b><small>${tr(p[3],p[4])}</small></div></button>`).join('')}</div>`}
+const foodPlaces=[["dn", "Food With Love", "37 An Thượng 33, Đà Nẵng", "ru uz", "Борщ, пельмени, плов", "Borscht, dumplings, plov", "https://fwlvn.com/", "official"], ["dn", "IKRA", "82/3 Trần Khánh Dư, Đà Nẵng", "ru by-dish", "Драники, сырники, блины", "Draniki, syrniki, blini", "https://gekkon.app/en/e/3015", "listing"], ["dn", "TOI Central Asian Restaurant", "Đà Nẵng", "central", "Манты, лагман, плов", "Manti, lagman, plov", "https://gekkon.app/static/web/place.html?id=3153&lang=en", "listing"], ["pq", "Soul History", "88/1 Trần Hưng Đạo, Phú Quốc", "ru caucasus", "Борщ, шашлык", "Borscht, shashlik", "https://soulhistoryrestaraunt.com/en", "official"], ["pq", "Kalinka", "Phú Quốc", "ru vn", "Пельмени, окрошка, шашлык", "Pelmeni, okroshka, shashlik", "https://kalinkaphuquoc.ru/en", "official"], ["pq", "Druzhba", "Phú Quốc", "ru uz caucasus vn", "Плов, шашлык, пельмени", "Plov, shashlik, pelmeni", "https://letfind.me/en/vietnam/phuquoc/food/restaurants/drujba/", "listing"], ["pq", "Almaty Restaurant — Dương Đông", "Dương Đông, Phú Quốc", "kz vn", "Казахская и вьетнамская кухня", "Kazakh and Vietnamese cuisine", "https://chinabelka.com/places/almaty-restaurant-duong-dong-center", "listing"], ["mn", "Chaikhana 312", "Nguyễn Đình Chiểu, Mũi Né", "uz central", "Плов, лагман, манты", "Plov, lagman, manti", "https://vnguide.vn/restaurant/312", "conflict"], ["mn", "Alex Restaurant", "39A Nguyễn Đình Chiểu, Mũi Né", "ru", "Русская кухня", "Russian cuisine", "https://www.tripadvisor.com/Restaurant_Review-g1009804-d10083265-Reviews-Alex_Restaurant-Mui_Ne_Phan_Thiet_Binh_Thuan_Province.html", "listing"], ["sg", "CCCP Saigon", "48A Nguyễn Bỉnh Khiêm, Hồ Chí Minh", "ru", "Борщ, восточноевропейская кухня", "Borscht, Eastern European food", "https://www.tripadvisor.com/Restaurant_Review-g293925-d12800212-Reviews-CCCP_Saigon_Cafe_Restaurant-Ho_Chi_Minh_City.html", "listing"]];
+const foodDishes=[["all", "Phở", "Рисовая лапша в бульоне", "Rice noodles in broth"], ["all", "Bánh mì", "Багет с начинкой", "Filled Vietnamese baguette"], ["all", "Gỏi cuốn", "Свежие рисовые рулетики", "Fresh rice-paper rolls"], ["all", "Bánh xèo", "Хрустящий рисовый блин", "Crispy rice pancake"], ["all", "Bún chả", "Жареная свинина с рисовой лапшой", "Grilled pork with rice noodles"], ["all", "Cà phê sữa đá", "Кофе со сгущённым молоком и льдом", "Iced coffee with condensed milk"], ["pq", "Bún quậy", "Рисовая лапша с рыбной или креветочной пастой", "Rice noodles with fish or shrimp paste"], ["pq", "Hải sản", "Морепродукты; уточните цену и вес", "Seafood; confirm price and weight"], ["dn", "Mì Quảng", "Лапша с небольшим количеством бульона", "Noodles with a little broth"], ["dn", "Bún chả cá", "Суп с рыбными котлетами", "Fish-cake noodle soup"], ["ha", "Cao lầu", "Плотная лапша с мясом и зеленью", "Thick noodles with meat and herbs"], ["ha", "Cơm gà Hội An", "Курица с рисом", "Hoi An chicken rice"], ["hue", "Bún bò Huế", "Пряный суп с рисовой лапшой", "Spiced rice-noodle soup"], ["hue", "Bánh bèo", "Небольшие рисовые лепёшки на пару", "Small steamed rice cakes"], ["hue", "Bánh bột lọc", "Прозрачные крахмальные клецки", "Translucent tapioca dumplings"], ["sg", "Cơm tấm", "Дроблёный рис с гарниром", "Broken rice with toppings"], ["sg", "Hủ tiếu", "Лапша с бульоном или без", "Noodles served with or without broth"], ["mn", "Bánh căn", "Небольшие рисовые лепёшки", "Small rice cakes"], ["mn", "Hải sản", "Свежие морепродукты", "Fresh seafood"]];
+let foodCuisine='all',foodMode='dishes';
+const cuisineFilters=[['all','Все кухни','All cuisines'],['ru','Русская / славянская','Russian / Slavic'],['uz','Узбекская','Uzbek'],['kz','Казахская','Kazakh'],['by-dish','Белорусские блюда','Belarusian dishes'],['central','Центральная Азия','Central Asian'],['caucasus','Кавказская','Caucasian'],['vn','Вьетнамская','Vietnamese']];
+function selectFoodCity(v){place=v;foodCuisine='all';render();}function selectFoodCuisine(v){foodCuisine=v;render();}function selectFoodMode(v){foodMode=v;render();}
+function renderFood(){const city=place||'all';const rr=foodPlaces.filter(r=>(city==='all'||r[0]===city)&&(foodCuisine==='all'||r[3].split(' ').includes(foodCuisine)));const ds=foodDishes.filter(d=>city==='all'||d[0]===city||d[0]==='all');const label=(k)=>cuisineFilters.find(f=>f[0]===k);const address=r=>r[2];const maps=r=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(r[1]+' '+address(r)+' Vietnam');const qmap=d=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(d[1]+' '+(city==='all'?'Vietnam':places.find(p=>p[0]===city)[2])+' Vietnam');
+return `<button class="back" onclick="backRoute()">← ${tr('Назад','Back')}</button>${title('Где поесть во Вьетнаме','Vietnam food guide')}${note('Попробуйте местные блюда или найдите знакомую кухню.','Explore local dishes or find familiar food.')}<div class="panel"><label class="field">${tr('Город / остров','City / island')}<select onchange="selectFoodCity(this.value)"><option value="all" ${city==='all'?'selected':''}>${tr('Весь Вьетнам','All destinations')}</option>${places.map(p=>`<option value="${p[0]}" ${city===p[0]?'selected':''}>${tr(p[1],p[2])}</option>`).join('')}</select></label><div class="grid"><button class="${foodMode==='dishes'?'primary':'secondary'}" onclick="selectFoodMode('dishes')">${tr('Что попробовать','Must-try dishes')}</button><button class="${foodMode==='restaurants'?'primary':'secondary'}" onclick="selectFoodMode('restaurants')">${tr('Кухни мира и СНГ','Familiar cuisines')}</button></div></div>${foodMode==='dishes'?`<div class="panel">${ds.map(d=>`<a class="row" href="${qmap(d)}" target="_blank" rel="noopener noreferrer">${icon('food')}<div><b>${esc(d[1])}</b><small>${esc(tr(d[2],d[3]))}</small></div><span class="arrow">›</span></a>`).join('')}<a class="secondary" href="https://vietnam.travel/things-to-do/21-must-try-vietnamese-dishes/" target="_blank" rel="noopener noreferrer">${tr('Путеводитель Vietnam Tourism','Vietnam Tourism food guide')} ↗</a></div>`:`<div class="panel"><label class="field">${tr('Кухня','Cuisine')}<select onchange="selectFoodCuisine(this.value)">${cuisineFilters.map(f=>`<option value="${f[0]}" ${f[0]===foodCuisine?'selected':''}>${tr(f[1],f[2])}</option>`).join('')}</select></label><p class="subtle">${tr('Справочный список по открытым источникам. Адреса, меню, часы работы и наличие столиков уточняйте непосредственно у заведений.','Starting directory from public sources. Confirm addresses, menus, opening hours and availability directly with each restaurant.')}</p>${rr.length?rr.map(r=>`<div class="foodEntry"><b>${esc(r[1])}</b><p>${esc(tr(r[4],r[5]))}</p><small>${esc(r[2])}</small>${r[7]==='conflict'?`<p class="subtle">${tr('Адрес в источниках различается; уточните перед поездкой.','Sources disagree on the street number; verify before visiting.')}</p>`:''}${r[3].includes('by-dish')?`<p class="subtle">${tr('Есть драники; не подтверждено как белорусский ресторан.','Serves draniki; not verified as a Belarusian restaurant.')}</p>`:''}<div class="grid"><a class="secondary" href="${maps(r)}" target="_blank" rel="noopener noreferrer">${tr('На карте','Open map')}</a><a class="secondary" href="${r[6]}" target="_blank" rel="noopener noreferrer">${tr('Источник','Source')}</a></div></div>`).join(''):note('В этой категории пока нет записей.','No listings in this category yet.')}</div>`}<div class="panel"><h3>${tr('Заказ еды без недоразумений','Order with confidence')}</h3><p>${tr('Không cay — без острого. Không thịt heo — без свинины. Уточняйте соусы, бульон и аллергены; не считайте блюдо халяльным без подтверждения.','Không cay — not spicy. Không thịt heo — no pork. Confirm sauces, broth and allergens; do not assume a dish is halal without verification.')}</p></div>`;}
+function render(){document.querySelectorAll('.languages button').forEach(b=>b.classList.toggle('active',b.id===lang));$('nav').innerHTML=[['home','home','Главная','Home'],['explore','map','Места','Places'],['planner','calendar','Маршрут','Plan'],['help','help','Помощь','Help']].map(n=>`<button class="${tab===n[0]||tab==='tools'&&n[0]==='home'?'selected':''}" onclick="navigate('${n[0]}')">${icon(n[1])}${tr(n[2],n[3])}</button>`).join('');let content='';if(tab==='home'){content=`<div class="hero"><small>${tr('Путешествуйте уверенно','Travel with confidence')}</small>${title('Ваш помощник во Вьетнаме','Your companion in Vietnam')}<p>${tr('Полезные советы, свободные путешествия и поддержка местных жителей.','Useful advice, independent travel and trusted local support.')}</p><button class="ask" onclick="navigate('help')"><svg viewBox="0 0 24 24">${paths.search}</svg>${tr('Спросить о Вьетнаме','Ask about Vietnam')}</button></div><h2>${tr('Куда поехать?','Where to go?')}</h2>${placeGrid()}<h2>${tr('Полезно в поездке','Travel essentials')}</h2><div class="grid">${topics.map(t=>`<button class="tool" onclick="showTopic('${t[0]}')">${icon(t[1])}<div><b>${tr(t[2],t[3])}</b><small>${tr(t[4],t[5])}</small></div></button>`).join('')}</div><div class="panel">${row('calendar',tr('Составить свой маршрут','Build your own itinerary'),tr('Бесплатно, без покупки тура','Free, no obligation to book'),"navigate('planner')")}${row('shield',tr('Безопасность и помощь','Safety & support'),tr('SOS, мошенничество, консульства','SOS, scams, consulates'),"navigate('help')")}</div>`;}else if(tab==='explore'){if(!place){content=title('Куда поехать?','Explore Vietnam')+note('Выберите город или остров.','Choose a city or island.')+'<h2>'+tr('Направления','Destinations')+'</h2>'+placeGrid()}else{const p=places.find(p=>p[0]===place),ts=tours[place];content=`<button class="back" onclick="backRoute()">← ${tr('Все направления','All destinations')}</button><div class="hero">${title(p[1],p[2])}<p>${tr(...guides[place])}</p></div><h2>${tr('Идеи для самостоятельного отдыха','Independent travel ideas')}</h2><div class="panel">${ideas[place].map(i=>`<div class="row">${icon('map')}<div><b>${tr(...i)}</b><small>${tr('Уточняйте доступ и расходы','Confirm access and costs')}</small></div></div>`).join('')}</div><div class="panel">${row('food',tr('Где поесть','Food guide'),tr('Местные блюда и знакомая кухня','Local dishes and familiar cuisine'),"showFood('"+place+"')")}</div><button class="primary" onclick="navigate('planner')">${tr('Составить маршрут','Build itinerary')}</button><h2>${tr('Экскурсии и услуги по желанию','Optional tours & services')}</h2><div class="panel">${ts.length?ts.map((i,j)=>row('book',tr(...i),tr('Спросить об условиях','Ask about details'),`tourInquiry(${j})`)).join(''):`<p>${tr('Индивидуальные поездки, билеты и трансферы по запросу. Каталог готовится.','Private experiences, tickets and transfers on request. Catalog in preparation.')}</p><a class="secondary" href="${askLink(tr('Здравствуйте! Нужна консультация: ','Hello, I need advice: ')+tr(p[1],p[2]))}">${tr('Уточнить у команды','Ask the team')}</a>`}</div>`;}}else if(tab==='tour'){const d=tourDetails.find(x=>x.id===topic);if(d){const name=tr(d.ru,d.en);content=`<button class="back" onclick="backRoute()">← ${tr('Назад','Back')}</button><h1>${esc(name)}</h1><div class="panel"><p>${esc(tr(d.shortRu,d.shortEn))}</p><h3 style="margin-top:16px">${tr('Что подготовить','What to prepare')}</h3>${tr(d.prepareRu,d.prepareEn).map(x=>`<p style="margin-top:8px">${esc(x)}</p>`).join('')}<p class="subtle">${tr('Программа, ограничения, стоимость и наличие уточняются перед поездкой.','Confirm itinerary, restrictions, price and availability before travel.')}</p><a class="secondary" href="${askLink(tr('Здравствуйте! Хочу узнать условия: ','Hello! Please tell me about: ')+name)}">${tr('Уточнить у команды','Ask the team')}</a></div>`;}}else if(tab==='tools'&&topic==='food'){content=renderFood();}else if(tab==='tools'){const t=topics.find(t=>t[0]===topic),i=info[topic];content=`<button class="back" onclick="backRoute()">← ${tr('Главная','Home')}</button>${title(t[2],t[3])}<div class="panel">${icon(t[1])}<p style="margin-top:12px">${tr(i[0],i[1])}</p>${i[2]?`<a class="secondary" href="${i[2]}" target="_blank" rel="noopener noreferrer">${i[3]} ↗</a>`:''}${topic==='free'?`<button class="primary" onclick="navigate('explore')">${tr('Выбрать направление','Choose destination')}</button>`:''}</div>${note('Сведения в путеводителе справочные; актуальные условия уточняйте по источникам.','Guide information is for reference; verify current conditions with the linked sources.')}`;}else if(tab==='planner'){content=`${title('Ваше путешествие','Your trip')}${note('Бесплатный пример маршрута. Никаких обязательных покупок.','A free sample itinerary. No obligation to book.')}<div class="panel"><label class="field">${tr('Направление','Destination')}<select id="dest">${places.map(p=>`<option value="${p[0]}" ${place===p[0]?'selected':''}>${tr(p[1],p[2])}</option>`).join('')}</select></label><div class="grid"><label class="field">${tr('Дней','Days')}<input id="days" type="number" min="1" max="14" value="5"></label><label class="field">${tr('Взрослые','Adults')}<input id="adults" type="number" min="1" max="30" value="2"></label></div><label class="field">${tr('Дети и возраст','Children & ages')}<input id="children" placeholder="${tr('Например: 7, 11','e.g. 7, 11')}" maxlength="60"></label><label class="field">${tr('Темп','Pace')}<select id="pace"><option value="relaxed">${tr('Спокойный','Relaxed')}</option><option value="balanced">${tr('Сбалансированный','Balanced')}</option></select></label><button id="makePlanButton" class="primary" onclick="makePlan()">${tr('Создать черновик','Create draft')}</button><div id="planResult" aria-live="polite"></div></div>`;}else{content=`${title('Помощь и поддержка','Help & support')}<div class="panel"><a class="row" href="https://t.me/govietstay_travel_bot">${icon('search')}<div><b>GoVietStay Assistant</b><small>${tr('Задать вопрос в Telegram','Ask in Telegram')}</small></div><span class="arrow">›</span></a><a class="row" href="https://wa.me/84937762607">${icon('help')}<div><b>WhatsApp</b><small>${tr('Связаться с сотрудником','Contact our team')}</small></div><span class="arrow">›</span></a></div><h2>${tr('Безопасность','Safety')}</h2><div class="panel"><h3>${tr('Экстренные службы Вьетнама','Vietnam emergency services')}</h3>${[['112','Спасение','Emergency rescue'],['113','Полиция','Police'],['114','Пожарная служба','Fire & rescue'],['115','Скорая помощь','Ambulance']].map(n=>`<a class="row" href="tel:${n[0]}"><div class="glyph sos">${n[0]}</div><div><b>${tr(n[1],n[2])}</b></div><span class="arrow">›</span></a>`).join('')}<a class="secondary" href="https://www.kdmid.ru/docs/vietnam/russian-consular-offices/" target="_blank" rel="noopener noreferrer">${tr('Российские консульства','Russian consular offices')} ↗</a><p class="subtle">${tr('При непосредственной опасности звоните в местные службы, не ждите ответа в чате.','In immediate danger, call local emergency services. Do not wait for chat.')}</p></div><div class="panel"><h3>${tr('Как избежать мошенничества','Avoid rental scams')}</h3><p style="margin-top:8px">${tr('Фото паспорта и видео квартиры не подтверждают право сдавать жильё. Проверяйте объект и полномочия независимо, прежде чем платить.','Passport photos and apartment videos do not prove rental authority. Verify the property and agent independently before paying.')}</p></div>`;}screen.innerHTML=`${content}<section class="reviewInvite" aria-labelledby="reviewHeading"><h2 id="reviewHeading">${tr('Поможем путешественникам вместе','Help fellow travelers')}</h2><p>${tr('Если вы пользовались нашей информацией или местной поддержкой, поделитесь своим честным опытом в Google Maps. Ваш опыт поможет другим путешественникам открыть Вьетнам, чувствовать себя увереннее и получать полезную местную поддержку совершенно бесплатно. Спасибо, что помогаете нам делать путешествия лучше!','If you have used our information or local support, we welcome your honest feedback on Google Maps. Your experience can help other travelers explore Vietnam with confidence and discover useful local support, completely free of charge. Thank you for helping us make travel better for everyone!')}</p><a class="secondary" href="https://maps.app.goo.gl/znWBmL8zPKEJqnoW6?g_st=ic" target="_blank" rel="noopener noreferrer">${tr('Оставить отзыв в Google Maps','Leave a review on Google Maps')} ↗</a><small>${tr('По желанию. Бесплатная помощь не зависит от отзыва.','Optional. Free support does not depend on a review.')}</small></section><div class="footnote">GoVietStay · ${tr('Местная поддержка без давления','Local support without pressure')}</div>`;syncNative();}
+const tourDetails=[{"id":"cham","en":"Cham Island","ru":"Остров Чам","shortEn":"Speedboat, snorkeling, seafood and island relaxation.","shortRu":"Скоростной катер, снорклинг, морепродукты и отдых у моря.","prepareEn":["Swimwear and towel","Sunscreen and a hat","Light clothes and non-slip shoes","If you get seasick, take medicine in advance","Charge your phone and bring a waterproof pouch"],"prepareRu":["Купальник и полотенце","Солнцезащитный крем и головной убор","Лёгкая одежда и нескользящая обувь","Если вас укачивает — примите средство заранее","Зарядите телефон и возьмите водонепроницаемый чехол"]},{"id":"hoian-night","en":"Hoi An by Night & Lanterns","ru":"Хойан ночью и фонарики","shortEn":"Ancient town, wooden boat, lantern release and local dinner.","shortRu":"Старый город, деревянная лодка, запуск фонариков и местный ужин.","prepareEn":["Comfortable walking shoes","A fully charged phone for evening photos","Light clothing and a thin cover-up if needed","Tell us if long walks are difficult","A little cash for personal purchases"],"prepareRu":["Удобная обувь для прогулки по старому городу","Телефон с полной зарядкой — вечером много красивых кадров","Лёгкая одежда, но можно взять тонкую накидку","Сообщите заранее, если вам тяжело долго ходить","Немного наличных для личных покупок"]},{"id":"atv","en":"Jungle ATV & BBQ","ru":"Джунгли ATV и BBQ","shortEn":"ATV through villages, rice fields and jungle, with BBQ after the ride.","shortRu":"ATV по деревням, рисовым полям и джунглям с BBQ после поездки.","prepareEn":["Closed shoes with good grip","Clothes that can get muddy","Optional spare T-shirt","Avoid carrying unnecessary items on the trail","Tell us about back or knee issues in advance"],"prepareRu":["Закрытая обувь с хорошим сцеплением","Одежда, которую не жалко испачкать","Смена футболки по желанию","Не берите лишние вещи на трассу","Сообщите заранее о проблемах со спиной или коленями"]},{"id":"haivan","en":"Hai Van Pass by Motorbike","ru":"Перевал Хай Ван на мотобайке","shortEn":"Coastline, mountain views, Hai Van Pass and a seafood lunch in Lang Co.","shortRu":"Побережье, горные виды, Хай Ван и морской обед в Ланг Ко.","prepareEn":["Closed shoes","Sunscreen","A light windbreaker for the pass","Eye protection","Tell us if you prefer riding with a driver"],"prepareRu":["Закрытая обувь","Солнцезащитный крем","Лёгкая ветровка для перевала","Очки или прозрачная защита для глаз","Сообщите, если хотите ехать с водителем"]},{"id":"rafting","en":"Hoa Phu Thanh Rafting","ru":"Рафтинг Хоа Фу Тхань","shortEn":"Rafting, mountain lunch, free swimming and nature time.","shortRu":"Рафтинг, горный обед, свободное плавание и отдых на природе.","prepareEn":["Swimwear or quick-dry clothing","A change of clothes","Sports shoes or secured sandals","Waterproof phone pouch","Do not bring valuables onto the water"],"prepareRu":["Купальник или быстросохнущая одежда","Сменная одежда","Спортивная обувь или сандалии с фиксацией","Водонепроницаемый чехол для телефона","Не берите ценные вещи на воду"]},{"id":"food-hoian","en":"Hoi An Food Tour","ru":"Кулинарный тур по Хойану","shortEn":"Banh Mi, Bun Thit Nuong, Banh Xeo, Mi Quang and Cao Lau.","shortRu":"Бань Ми, Бун Тхит Ныонг, Бань Ксео, Ми Куанг и Као Лау.","prepareEn":["Do not eat a heavy meal beforehand","Tell us about allergies in advance","Tell us if you avoid pork or seafood","Comfortable walking shoes","Save room for several dishes"],"prepareRu":["Не ешьте слишком плотно перед туром","Сообщите об аллергии заранее","Сообщите, если не едите свинину или морепродукты","Удобная обувь для прогулки","Оставьте немного места для нескольких блюд"]},{"id":"memories","en":"Hoi An Memories Show","ru":"Шоу «Воспоминания Хойана»","shortEn":"Marble Mountains, Hoi An, boat, lanterns, dinner and a large evening show.","shortRu":"Мраморные горы, Хойан, лодка, фонарики, ужин и большое вечернее шоу.","prepareEn":["Comfortable shoes","Charged phone or camera","Light clothing","Tell us in advance about elderly guests","Confirm the show schedule with us before travel"],"prepareRu":["Удобная обувь","Телефон или камера с зарядкой","Лёгкая одежда","Если едете с пожилыми — сообщите заранее","Проверьте расписание шоу с нами перед поездкой"]},{"id":"hue-city","en":"Hue Imperial City","ru":"Императорский город Хюэ","shortEn":"Imperial Citadel, royal cuisine, tombs and Thien Mu Pagoda.","shortRu":"Императорская цитадель, королевская кухня, гробницы и пагода Тхиен Му.","prepareEn":["Light breathable clothing","Hat and sunscreen","Comfortable shoes","Keep water nearby","Tell us if you need a slower pace"],"prepareRu":["Лёгкая дышащая одежда","Головной убор и солнцезащитный крем","Удобная обувь","Вода под рукой","Сообщите заранее, если нужен более медленный темп"]},{"id":"hue-train","en":"Hue Heritage by Train","ru":"Хюэ на поезде","shortEn":"Coastal train ride, citadel, Hue cuisine, tomb and pagoda.","shortRu":"Поезд вдоль побережья, цитадель, кухня Хюэ, гробница и пагода.","prepareEn":["Arrive on time for departure","Bring a light layer for the train","Charge your phone or camera","Comfortable shoes","Tell us about luggage in advance"],"prepareRu":["Приходите вовремя к отправлению","Возьмите лёгкую кофту для поезда","Телефон или камера с зарядкой","Удобная обувь","Сообщите о багаже заранее"]},{"id":"nuithantai","en":"Nui Than Tai Hot Springs","ru":"Парк горячих источников Нуй Тхан Тай","shortEn":"Hot springs, jacuzzi, water park and premium buffet.","shortRu":"Горячие источники, джакузи, аквапарк и премиальный шведский стол.","prepareEn":["Swimwear","Towel or confirm availability","Flip-flops","Dry change of clothes","Sun protection"],"prepareRu":["Купальник","Полотенце или уточните его наличие","Шлёпанцы","Сухая сменная одежда","Защита от солнца"]},{"id":"traque","en":"Tra Que Farmer Day","ru":"День фермера в Тра Куэ","shortEn":"Farm life, herbal foot massage, cooking class and special lunch.","shortRu":"Ферма, травяной массаж ног, кулинарный мастер-класс и специальный обед.","prepareEn":["Light comfortable clothing","Sandals or easy-clean shoes","Tell us about allergies","Avoid a heavy meal before the class","Be ready for hands-on activities"],"prepareRu":["Удобная лёгкая одежда","Сандалии или обувь, которую легко очистить","Сообщите об аллергии","Не ешьте плотно перед мастер-классом","Готовьтесь немного поработать руками"]},{"id":"danang-city","en":"Da Nang, Han River & Marble Mountains","ru":"Дананг, река Хан и Мраморные горы","shortEn":"Marble Mountains, Lady Buddha, dinner, Han River cruise and Dragon show.","shortRu":"Мраморные горы, Леди Будда, ужин, круиз по реке Хан и шоу Дракона.","prepareEn":["Comfortable shoes","Appropriate clothing for the pagoda","Charged phone","Sunscreen","Confirm Dragon Bridge show days with us"],"prepareRu":["Удобная обувь","Одежда для посещения пагоды","Заряженный телефон","Солнцезащитный крем","Проверьте с нами дни шоу моста Дракона"]},{"id":"danang-food","en":"Da Nang Food & Dragon Bridge","ru":"Кулинарный Дананг и мост Дракона","shortEn":"6+ local dishes, Han River cruise and Dragon Bridge fire show.","shortRu":"6+ местных блюд, круиз по реке Хан и огненное шоу моста Дракона.","prepareEn":["Do not eat a heavy meal beforehand","Tell us about allergies","Tell us if you avoid pork","Comfortable shoes","Confirm the Dragon show day with us"],"prepareRu":["Не ешьте плотно перед туром","Сообщите об аллергиях","Сообщите, если не едите свинину","Удобная обувь","Проверьте с нами день шоу Дракона"]},{"id":"marble-sontra","en":"Marble Mountains, Son Tra & Dinner","ru":"Мраморные горы, Сон Тра и специальный ужин","shortEn":"Marble Mountains, Am Phu Cave, Lady Buddha and a relaxed special dinner.","shortRu":"Мраморные горы, пещера Ам Фу, Леди Будда и спокойный специальный ужин.","prepareEn":["Comfortable shoes","Appropriate pagoda clothing","Water","Sunscreen","Tell us if stairs are difficult"],"prepareRu":["Удобная обувь","Одежда для пагоды","Вода","Солнцезащитный крем","Сообщите, если тяжело подниматься по ступеням"]},{"id":"aphrodite","en":"Aphrodite S16 Sunset Cruise","ru":"Закатный круиз Aphrodite S16","shortEn":"Premium cruise, sunset, refined dinner and an elegant evening on board.","shortRu":"Премиальный круиз, закат, изысканный ужин и вечер на борту.","prepareEn":["Smart casual clothing","A light evening layer","Phone or camera","Tell us about dietary restrictions","Be ready on time for transfer"],"prepareRu":["Одежда smart casual","Лёгкая накидка на вечер","Телефон или камера","Сообщите о диетических ограничениях","Приходите вовремя к трансферу"]}];
+const tourGroups={"dn":["atv","haivan","rafting","nuithantai","danang-city","danang-food","marble-sontra","aphrodite"],"ha":["cham","hoian-night","food-hoian","memories","traque"],"hue":["hue-city","hue-train"]};
+function tourInquiry(j){
+ const d=tourDetails.find(x=>x.id===tourGroups[place]?.[j]);
+ if(!d)return;
+ const name=tr(d.ru,d.en);
+ route('tour',place,d.id);
 }
-function setLang(next){
-  lang=next;
-  document.documentElement.lang=next;
-  document.getElementById("ruBtn").classList.toggle("active",next==="ru");
-  document.getElementById("enBtn").classList.toggle("active",next==="en");
-  document.querySelectorAll("[data-i18n]").forEach(el=>{
-    const key=el.getAttribute("data-i18n");
-    if(i18n[next][key]) el.textContent=i18n[next][key];
-  });
-  renderFilters();renderTours();renderDao();renderRegions();
-  if(currentTour && document.getElementById("detail").classList.contains("active")) openTour(currentTour.id);
-}
-
-function renderFilters(){
-  document.getElementById("filters").innerHTML=filterDefs.map(f=>`<button class="segment ${activeFilter===f.key?'active':''}" onclick="setFilter('${f.key}')">${lang==='ru'?f.ru:f.en}</button>`).join("");
-}
-function setFilter(key){activeFilter=key;renderFilters();renderTours()}
-function renderTours(){
-  const list=tours.filter(t=>activeFilter==="all"||t.cat===activeFilter);
-  document.getElementById("tourList").innerHTML=list.map(t=>`
-  <article class="tourCard">
-    <div class="tourMedia" style="background-image:url('${t.img}')">
-      <div class="tourBadge">${lang==='ru'?t.badgeRu:t.badgeEn}</div>
-      <div class="tourTime">${t.time}</div>
-      <div class="tourHead">
-        <h3>${lang==='ru'?t.nameRu:t.nameEn}</h3>
-        <p>${(lang==='ru'?t.tagsRu:t.tagsEn).join(" • ")}</p>
-      </div>
-    </div>
-    <div class="tourBody">
-      <p>${lang==='ru'?t.shortRu:t.shortEn}</p>
-      <div class="tags">${(lang==='ru'?t.tagsRu:t.tagsEn).map(x=>`<span class="tag">${x}</span>`).join("")}</div>
-      <div class="priceRow">
-        <div class="price"><small>${lang==='ru'?'ВЗРОСЛЫЙ / ОТ':'ADULT / FROM'}</small>${t.price}</div>
-        <div class="child">${lang==='ru'?'Ребёнок / доп.':'Child / extra'}<br><b>${t.child}</b></div>
-      </div>
-      <div class="cardActions">
-        <button class="cardBtn view" onclick="openTour('${t.id}')">${lang==='ru'?'Посмотреть маршрут':'View route'}</button>
-        <button class="cardBtn ask" onclick="openDao('${t.id}')">${lang==='ru'?'Спросить помощника':'Ask the Assistant'}</button>
-      </div>
-    </div>
-  </article>`).join("");
-}
-
-function openTour(id){
-  const t=tours.find(x=>x.id===id); if(!t)return; currentTour=t;
-  document.getElementById("home").classList.add("hidden");
-  const detail=document.getElementById("detail");
-  detail.classList.add("active");
-  const title=lang==='ru'?t.nameRu:t.nameEn;
-  const timeline=lang==='ru'?t.timelineRu:t.timelineEn;
-  const included=lang==='ru'?t.includedRu:t.includedEn;
-  const deepLink=`${telegramBase}?start=tour_${t.id}`;
-  detail.innerHTML=`
-    <div class="detailTop">
-      <button class="back" onclick="goHome()">← ${lang==='ru'?'Назад':'Back'}</button>
-      <b>GoVietStay</b>
-    </div>
-    <div class="cover" style="background-image:url('${t.img}')">
-      <div class="coverInner">
-        <div class="tourBadge" style="position:static;display:inline-block;margin-bottom:12px">${lang==='ru'?t.badgeRu:t.badgeEn}</div>
-        <h2>${title}</h2>
-        <p>${t.time} • ${(lang==='ru'?t.tagsRu:t.tagsEn).join(" • ")}</p>
-        <div class="detailPrice">${t.price}</div>
-      </div>
-    </div>
-    <div class="box">
-      <h3>${lang==='ru'?'Почему этот маршрут?':'Why this route?'}</h3>
-      <p>${lang==='ru'?t.shortRu:t.shortEn}</p>
-    </div>
-    <div class="box">
-      <h3>${lang==='ru'?'Подробный маршрут':'Detailed route'}</h3>
-      <div class="timeline">${timeline.map(x=>`<div class="timelineItem"><div class="timelineTime">${x[0]}</div><div class="timelineText">${x[1]}</div></div>`).join("")}</div>
-    </div>
-    <div class="box">
-      <h3>${lang==='ru'?'Включено':'Included'}</h3>
-      <div class="list">${included.map(x=>`<div class="li"><i>✓</i><span>${x}</span></div>`).join("")}</div>
-    </div>
-    <div class="box">
-      <h3>${lang==='ru'?'Что подготовить перед поездкой':'What to prepare before the trip'}</h3>
-      <div class="tipList">${(lang==='ru'?t.prepareRu:t.prepareEn).map((x,i)=>`<div class="tipItem"><b>${i+1}.</b><span>${x}</span></div>`).join("")}</div>
-    </div>
-    <div class="box">
-      <h3>${lang==='ru'?'Что говорят гости':'What guests say'}</h3>
-      <div class="reviewShot">
-        <img src="${t.reviewImg}" alt="GoVietStay guest feedback">
-        <div class="reviewCaption">${lang==='ru'?t.reviewRu:t.reviewEn}</div>
-      </div>
-    </div>
-    <div class="box">
-      <div class="daoNote">
-        <b>${lang==='ru'?'Совет GoVietStay':'GoVietStay tip'}</b>
-        <p>${lang==='ru'?t.daoRu:t.daoEn}</p>
-      </div>
-    </div>
-    <div class="box">
-      <h3>${lang==='ru'?'Цена':'Price'}</h3>
-      <p><b style="font-size:24px;color:#e67600">${t.price}</b><br>${lang==='ru'?'Взрослый / ориентир по текущей групповой программе.':'Adult / reference based on the current group program.'}</p>
-      <p style="margin-top:10px">${lang==='ru'?'Ребёнок / дополнительный тариф:':'Child / additional fare:'} <b>${t.child}</b></p>
-    </div>
-    <div class="box">
-      <h3>GoVietStay Assistant</h3>
-      <p>${lang==='ru'?'Есть ребёнок, пожилой человек или гость, которому нужен спокойный темп? Нажмите ниже. Укажите название маршрута и ваши пожелания в сообщении.':'Traveling with a child, elderly guest or someone who needs a slower pace? Tap below. Include the route name and your preferences in your message.'}</p>
-      <div class="cardActions">
-        <a class="cardBtn ask" href="${deepLink}">${lang==='ru'?'Спросить помощника об этом туре':'Ask the Assistant about this tour'}</a>
-        <a class="cardBtn view" href="${whatsappBase}${encodeURIComponent((lang==='ru'?'Здравствуйте! Хочу узнать о туре: ':'Hello! I want details about: ')+title)}">${lang==='ru'?'💬 Забронировать':'💬 Book now'}</a>
-      </div>
-    </div>
-    <div class="bottom">
-      <div class="bottomPrice"><small>${lang==='ru'?'ОТ':'FROM'}</small>${t.price}</div>
-      <a class="book" href="${deepLink}">${lang==='ru'?'Спросить помощника':'Ask the Assistant'}</a>
-    </div>`;
-  window.scrollTo(0,0);
-}
-
-function goHome(){
-  document.getElementById("detail").classList.remove("active");
-  document.getElementById("home").classList.remove("hidden");
-  currentTour=null;window.scrollTo(0,0);
-}
-
-function toggleChat(){document.getElementById("chat").classList.toggle("active")}
-function openDao(context){
-  const c=tours.find(t=>t.id===context); currentTour=c||null;
-  document.getElementById("chat").classList.add("active"); renderDao();
-}
-function quickNeed(type){
-  if(type==="where"){document.getElementById("destinations").scrollIntoView({behavior:"smooth"});return;}
-  openDao("general");
-}
-function renderDao(){
-  const greeting=document.getElementById("daoGreeting");
-  const options=document.getElementById("daoOptions");
-  if(currentTour){
-    const title=lang==='ru'?currentTour.nameRu:currentTour.nameEn;
-    greeting.innerHTML=lang==='ru'
-      ?`Я GoVietStay Assistant<br><br>Вижу, вы смотрите <b>${title}</b>.<br>Скажите, пожалуйста, на какую дату вы планируете поездку?`
-      :`I’m GoVietStay Assistant<br><br>I can see you are viewing <b>${title}</b>.<br>What date are you planning to travel?`;
-    options.innerHTML=`<a class="chatOption" href="${telegramBase}?start=tour_${currentTour.id}">${lang==='ru'?'Продолжить в Telegram':'Continue in Telegram'}</a>
-    <a class="chatOption" href="${whatsappBase}${encodeURIComponent((lang==='ru'?'Здравствуйте! Я смотрю тур ':'Hello! I am viewing ')+(lang==='ru'?currentTour.nameRu:currentTour.nameEn))}">WhatsApp</a>`;
-  }else{
-    greeting.innerHTML=lang==='ru'
-      ?`Я GoVietStay Assistant<br><br>Помогу с вопросами о Дананге, Хойане, Хюэ, Фукуоке, Сайгоне и Муйне: транспорт, семейный отдых, деньги и местные советы.<br><br>Расскажите немного о вашей поездке.`
-      :`I’m GoVietStay Assistant<br><br>I can help with Da Nang, Hoi An, Hue, Phu Quoc, Saigon and Mui Ne: transport, family travel, money and local advice.<br><br>Tell me a little about your trip.`;
-    options.innerHTML=`
-      <a class="chatOption" href="${telegramBase}?start=first_vietnam">${lang==='ru'?'Я впервые во Вьетнаме':'First time in Vietnam'}</a>
-      <a class="chatOption" href="${telegramBase}?start=family">${lang==='ru'?'Я путешествую с семьёй':'I travel with family'}</a>
-      <a class="chatOption" href="${telegramBase}?start=elderly">${lang==='ru'?'Нужен спокойный маршрут':'I need a gentle route'}</a>
-      <a class="chatOption" href="${telegramBase}?start=transfer">${lang==='ru'?'Нужен трансфер':'I need a transfer'}</a>`;
-  }
-}
-
-document.getElementById("assistantLogo").src=document.querySelector(".brandLogo").src;
-renderFilters();renderTours();renderDao();renderRegions();
-</script>
-</body>
-</html>
+function makePlan(){const dest=$('dest').value,days=Number($('days').value),adults=Number($('adults').value),children=$('children').value.trim(),pace=$('pace').value;if(!Number.isInteger(days)||days<1||days>14||!Number.isInteger(adults)||adults<1||adults>30){$('planResult').textContent=tr('Проверьте число дней и взрослых.','Check days and adult count.');return;}const list=ideas[dest],selected=places.find(p=>p[0]===dest);const lines=Array.from({length:days},(_,i)=>i<list.length?tr(...list[i]):tr('Свободное время и отдых','Free time and rest'));const msg=tr('Черновик маршрута: ','Draft itinerary: ')+tr(selected[1],selected[2])+'\n'+lines.map((v,i)=>`${i+1}. ${v}`).join('\n')+'\n'+tr('Взрослые: ','Adults: ')+adults+'; '+tr('Дети: ','Children: ')+children+'; '+tr('Темп: ','Pace: ')+pace;$('planResult').innerHTML=`<div class="alert">${tr('Пример маршрута, без проверки наличия, времени в пути и ограничений по возрасту.','Example only; availability, travel time and age restrictions are not verified.')}</div>${lines.map((v,i)=>`<div class="day"><b>${tr('День','Day')} ${i+1}</b><p>${esc(v)}</p></div>`).join('')}<a class="secondary" href="${askLink(msg)}">${tr('Обсудить с командой','Discuss with our team')}</a>`;}
+let tg=null;
+const nativeCall=(fn)=>{try{return fn()}catch{return undefined}};
+function nativeFeedback(){if(tg)nativeCall(()=>tg.HapticFeedback.selectionChanged());}
+function syncTheme(){if(!tg)return;const root=document.documentElement;root.dataset.tgDark=tg.colorScheme==='dark'?'1':'0';nativeCall(()=>tg.setHeaderColor('bg_color'));nativeCall(()=>tg.setBackgroundColor('secondary_bg_color'));if(nativeCall(()=>tg.isVersionAtLeast('7.10')))nativeCall(()=>tg.setBottomBarColor('bottom_bar_bg_color'));}
+function syncNative(){if(!tg)return;const root=document.documentElement;const back=routeHistory.length>0;if(tg.BackButton){const ok=nativeCall(()=>{back?tg.BackButton.show():tg.BackButton.hide();return true});root.dataset.nativeBack=ok&&back?'1':'0';}if(tg.MainButton){const ok=nativeCall(()=>{if(tab==='planner'){tg.MainButton.setText(tr('Создать черновик','Create draft'));tg.MainButton.enable();tg.MainButton.show();}else tg.MainButton.hide();return true});root.dataset.nativeMain=ok&&tab==='planner'?'1':'0';}}
+function initNative(){const candidate=window.Telegram?.WebApp;if(!candidate||!candidate.platform||candidate.platform==='unknown')return;tg=candidate;document.documentElement.dataset.tg='1';syncTheme();nativeCall(()=>tg.onEvent('themeChanged',syncTheme));nativeCall(()=>tg.BackButton.onClick(backRoute));nativeCall(()=>tg.MainButton.onClick(()=>{if(tab==='planner')makePlan()}));nativeCall(()=>tg.ready());nativeCall(()=>tg.expand());syncNative();}
+// Official external links use Telegram's native handoff when available.
+document.addEventListener('click',event=>{const link=event.target.closest?.('a[href]');if(!tg||!link)return;const u=new URL(link.href,window.location.href);if(u.protocol!=='https:')return;const method=u.hostname==='t.me'?'openTelegramLink':'openLink';if(typeof tg[method]==='function'){const ok=nativeCall(()=>{tg[method](u.href);return true});if(ok)event.preventDefault();}});
+render();initNative();
+</script></body></html>
