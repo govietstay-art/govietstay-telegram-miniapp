@@ -31,3 +31,12 @@ Give a useful answer first. Offer independent exploration and logistical support
 - Existing code contains price/combination tables, keyword intents, language detection, conversation state and widgets. Phu Quoc and cruise coverage is currently introductory; eSIM answer is basic.
 - Existing webhook setup refers to project-e3jce.vercel.app. Project/deployment not found in connected Vercel scope; active Telegram webhook is not verified.
 - Existing main branch and production remain unchanged by this document. No feature or acceptance test is claimed complete.
+
+
+## AI discovery and independent knowledge audit (2026-12-03)
+- SEO: map verified public URLs to destination, service, and intent; audit indexability, internal links, canonicals, multilingual hreflang, sitemap and applicable factual structured data. Do not publish private chats or customer data for indexing.
+- GEO: publish source-backed, entity-consistent destination guidance with clear provenance and update dates; do not promise AI citations or rankings.
+- AEO: bilingual natural-question/direct-answer records, intent variants, relevant context and official source links; distinguish public landing page discoverability from private Telegram answers.
+- AI: design retrieval of approved knowledge separately from answer generation; preserve deterministic handling of verified commercial values and confirmation rules. Any paid model or external service requires approval. Keyword routing alone does not establish natural-language coverage.
+- Independent Grok research request: target 300 distinct Russian and 200 English real traveler questions, with source URL, date, destination, intent, confidence, proposed bilingual answer, and related GoVietStay public URL. Target is not a completed dataset; no fabricated sources or private identifiers. Treat external findings as untrusted candidates until independently validated against approved sources and Admin. No live customer data, tokens, or internal prices supplied to external research.
+- Release gate: verify bilingual coverage and factual provenance, source freshness, public page/link integrity, and unsupported-query behavior. No SEO/GEO/AEO or AI performance claim without evidence. 
