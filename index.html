@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#073f2f">
-<title>GoVietStay • Помощник по Вьетнаму</title>
+<title>GoVietStay Assistant • Trusted Local Support</title>
 <style>
 :root{
   --green:#073f2f;--green2:#0b6a4b;--mint:#eaf7f1;--gold:#f4a51c;
@@ -23,7 +23,7 @@ button{border:0}
   padding:13px 16px;background:rgba(6,53,39,.94);backdrop-filter:blur(18px);color:white;
   border-bottom:1px solid rgba(255,255,255,.08)
 }
-.brand{font-weight:900;letter-spacing:.2px}
+.brand{font-weight:900;letter-spacing:.2px;display:flex;gap:9px;align-items:center;min-width:0}.brandLogo{display:block;width:43px;height:43px;object-fit:contain;flex:0 0 43px;background:#fff;border-radius:50%;padding:2px}.brandText{min-width:0}.lang{flex-shrink:0}.assistantFloat img{width:31px;height:31px;object-fit:contain;border-radius:50%;background:white}.assistantFloat{flex-direction:column;gap:1px;font-size:9px!important}.regionGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}.regionCard{display:block;background:#fff;border:1px solid #dce9e1;border-radius:14px;padding:12px;color:var(--green);font-weight:800;line-height:1.4}.regionCard small{display:block;color:#52685e;font-size:11px;font-weight:500;margin-top:4px}.kicker{white-space:normal!important;line-height:1.5}
 .brand small{display:block;font-size:10px;font-weight:600;color:#bfe7d7;margin-top:2px}
 .lang{display:flex;gap:7px}
 .lang button{padding:7px 10px;border-radius:999px;background:#ffffff14;color:#fff;border:1px solid #ffffff2b;font-size:12px}
@@ -157,7 +157,415 @@ button{border:0}
 <body>
 <div class="app">
   <div class="top">
-    <div class="brand">🌿 GoVietStay<small data-i18n="topSub">Помощник по Центральному Вьетнаму</small></div>
+    <div class="brand"><img class="brandLogo" src="data:image/webp;base64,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
+8FaxUm2iac8jLAMV8RJPewkDBD0jTTzjT4IbJ/QHLd7NA2pncxk+/XhiKiwJ
+UJ74qTy3rFWf5HVM8gp/Ln6EVwLJ2RDGRQQuJIG44Y2WBzR3L2oPUIB4KyRb
+8szXQ5oFuSHkftGXXiui1671V5yahuqkCnfoaglv/INHk43OR28edPecPV80
+/rMb3efOoTLo2s8BfGtPN5k2ks3OyZ5p8dmhEErZo1PgyHzUB+9eCp2pEMMW
+HeDkqcr3qXpBQcpDirTmu5TKZRIN30wozbjGk5HuJAae53o0NA8FQNHJLv0m
+U6AQdX8aCMdGbvo3NWnrHgPgaD0Secv5IXzJHU2gSVCsdEX4w/lYX+tc+php
+EP0biW2ZRD8tvfwvN3rXGkkKOm1WW2IipBhoJjU82hhss4xJWgmJoq1SNA8z
+dgxt+sNwCGdR8waQHvws/J5lkz8ThXessdDz1/K5BXydMLz0ivswCkrimNq7
+R9O3CeehqJGSuQqWbbyGLOYRxjIhskAp/Z/dUhdNmd5r8vDX1qOOc/cEJ7Z/
+qdB8scN2ArtgErIgqnb/92rPoSmD2/7V1xVL+SuQqWcZEoG8cc09sEVHvEIB
+9xsDx63a1sVPB8o5ipDTrRvK4sfOburZf4/+g9xfrOX8lchUs4xJWcsVVEyD
++75Qq/H6lQvApg0lSizdYJaIdysVLOMSVyFSzjElchUtByYO/BB/8lYAAP7/
+EGgAKypaTPSK++Ncw39tI8z1iaB9n0kwed/O+B1JtfRRmqkj4SxFmSJRiCVY
+8ysMigHlb9TyyGaLMPqm977mDHqA8VvF4xKu6mhlUtJtK+nQxtrLvwIoUYTo
+gC+PWH2PbwLy7toMIJj8UCi5gKcJqh6FJv80/tqnvU3CntOso4pf35FCk6Ub
+gKdRJRAtMkw1GZtwCwlspiwAAAW4JveTuOQvbS8LMHjvkQdJWn33rAJcYUX1
+NMnc7SnOtYImud9YDJv5j6TpSVQi6XcPqPrJe7MsUzM5HKh3lCu1FOEVGpHd
+enct87ELI7ioYRqLOZdU3Mo4viZBD+DZWIje/QB5DaNYlFAoJhmvNLAHUYjw
+076NxNDvwTmKvL6alX4FkxVQbyC+IdHGduJPCKZfEwHLDgFOxV8usODj0tnQ
+SZ219EZDbpylzloqNdiL+y4yG0BQWJfwVDEbypIJ7xbJYBTGM8GjuhPWY1Gg
+O/rqfH9rKUhY9hyy6c4P70HgKfYW5KgyU+0h3xsdr11ep+UyOycqEwqFuk1R
+1L2atgujqaM/lg9kur2MjAsqsV03U935ScVEt3eFmXmYT208ogOkqnVMwi06
+5CuD+choNeiusOlFBnKzOevyKeIn6KXdfwJw8O0TGX0+Tbvms4AAD8vjy874
+dUYfUeZucxctY8t/8908Cs5fEu7MudJ3vu1qLfSQPXb0RNmkeEwWtiBTqv7B
+xPPWeAZOUbIDQmggHKRDGIq6uTjJ/+0GmLWexFGDwBhZqmG4SnyvJvFC7Ndd
+mzbwYyJdHyTm2IEXnahNhox9ynEIlAamE9fIZRzY59MQbA8A5c0oY1R4wHlm
+BdjsI6oXSkLb/UBlPAM//oceOYnFnLZyoEObAr6mTF3pNifG80704FkR6FVb
+PFwT80btm/y+wFzlIlyUjUx7c6Zduh7iEaoXexvoO8rQdZiguYIM9s5RwQeq
+5QorY+6afQVuhyAoEl1+TRf+AapdEoKrl3hQ7OjdwcG1rHCEw/Ve+zB7ld1f
+7wlYZakWKraQGAIM3ZOfeT4v96P1LE2rRp4xwGGpwG1XXrTJsi8wGVuQ+NAo
+XnTqBdBYbwvgNve8/hbulPraZlVYZYexQBMiaEK8t0QV7M/zB0HJH5dD3kGN
+UeLWw1eYNLdCBJpIu8Kau/p/SQWeIcQ/lPMqh5sAtH+F+AA4RmiuHcxN5JF3
+DvuwW8/dXbktTCUhJsZSHEYCkTZNaoX+Mb0XVmZPvn/5CMczAYUIwbGKk8xY
+Gkh97XCALjGpuQxNvpfhsZVDP8rIgAFkptsAA7qM0z2ya6VvY5nZpGgK3L4T
+0o8wahAqPIemyBKE/ONY0xAa8a9TB5f2eM25rmXepqzCtKFBZenaOTvkCrAX
+w/n3LoZE4MPUjqHPTpSYBG2xQt2aLfQ0Z2hjiCvba+7Vz9fp8dv06XBwoIoc
+WDpH6CgtUGZ/Og0jEp9DRlNUWqlEvcocBvhUhm6TIoATZLVlDSa4sDTSWVTQ
+Pg3IjHBl2KqrjZcLqT1/3Ag6EjpKpFLY3vvBNKtDLwqW86u6d9BLtOGCEK7i
+DCnVwYsRt54JEPOH29TvPDi+DhadcFMJnrFW0QkRpWlf5Y7m87Wzh3mBopLg
++SbUmAeeqjYVwVb8Pg+nBJuldxCWt3YufN8D85R8nQCvrQBp/HuoHiLLFTpB
+6LPZN3yca1gu5zVEe9nPegF2B1c5SzqvZnYQHqVNRHpPgaxE2V0B5abARNF6
+fy+pp3TIdp7ltwItEWVtFfQzx647CO0+q7fJWBLuHnRr//XhezWGINcZfd6p
+76D5bieL5CXSkbREUwGoc0w7iXhmf6WxhBbxb8S8HwMG9Arxrzg+SCep5WPN
+Gh7gN38/KIDxR5py5DvnN+45SBEfejVILUfVSRZz3/SsEvMZ7oZuEABpZntW
+5t7OYejdHGC2LyZEQ5kNICqf/E3EWyQ5nAub0wbEv8vjtdZvpZSLh3XCz6V2
+q+dwAPXMrwYGbVWA8Ik6L2BXefBlIKiQxMeuncb24AiqA9+QnEL5rMTL5LI/
+cKwEdKCFxzjYp2LP3l8loL3qhSqE/gW6YzgrfdIe0jttwPBLgexKkJbN2poI
++D1EDFX+5cJhI4hVjqN1qwc9YkY5jiI8CU7HsSa3+ZCqjT2iKDLC8IQwiUa+
+P40yplqy7/GMAP1Xs//BXjqvWCrp2y973IEdGEmgM9Ruaa7MbR58iEkrur3j
+yhlsIpgDqeqCh8IE7QzJQjcvorfXKm+4L7l3oDp7XmuV3NmCdxbvhsgye2Vx
+vtUYP6o91ZAKe1d/jKG1RtSZ8YMZ6gEWO1xQ8Ebf0E5DlKW4pnDOyDhhAXBG
+nUZ58nlNMz8HbMeezm9qUBog/bGmWJvRgCH0wwygW76jUsawhPOcN+44sZKd
+aNDFKirfwgwKzQi2jAfZl4RgiVxvztYVnm1PlHt73x6uPHrMoa49tVAUC1pw
+wTygOwfNI/5uq0UkTVHeILb5TYXVkOZSnJ+poaWK9MKlbzX0Vd0u0Yhnwb5F
+7LD5G8YMxqhg+r3BLyjgYS116JRXT4ODmxPmnmzMSjO7TUn6kIJGXxXCQzw+
+wxL03dswLS05VIvMvjgwhxlMXk8pL0pS6FtPkINiLvHh43rDXL9Es3vptFkg
+OrBpoecpPzYFDa8onikcp4f/bJi5gm4tArixVpuhD5QxHK4I7zVYa7anda+2
+HHnwznVIbJwp0NCwFIBZpIyorZF8HMLIDeAFJRD7Da+2TyxmxZCb+ZP53XdA
+9cfdzuuy3xULW3KsrkTXNPYMOp9dzVJoLSuWqReJWgb2jCn3fFA3z1hTxJUE
+I9/GVB2OM93SqLBh4MfkF60NcfGAluwpLYJSF05lzT18PgGIoMW8Hp6lsMDd
+BJjtNJCAbMnB8PjTP+bNTBieVoloJ00Gsj7kHT02APpyndJKl/rmBpw8e5gK
+JluF5/ZjyZEtH/mkqAdcsv+gPoaSBhn4yalx30q2kootqBKpujuXMpwpXBPr
++kC/Dze5NE8yvjLdtEoVFSUK0+7fsmgeD4vFsuA+djPcdohwwEZB5RMhIID0
+3M5fcw7a2ndraZtReU8qnFrAfJbUyWFwjPzV8XDCy58ZJbKb8UwlvenlQ8JN
+kOICouA7wqZjmbVdZrHQWH3elwDYdIm2izUEXiVWg1Y55xOhrcEk496VD4xV
+eufsNDVj3o6VPWhvKVy/xsW3EtePNXvaK/ISX46bMseI12fOwj+VNzm98wcP
+oj6lpQaEdHlQNOm4KGjNjBxPmsZA1cu89ZdB5ij7N/5D/5slcAZ0OmxM4O75
+vP0NjmnS5ANYizQL5rAt19l3cR4pZsQ7psaAZ5390s8l+nqVC2GyAb0GWfDS
+NaPxoUuEGywg27c4fRuTXkqqFDc1Vchh6lRTZky3qOLCqaRrooAyycMuZRQq
+ya/k/bG6U0bS4ADAfKcANruRi2mrB9P2I9sr3rVFubzFbBkFki8spU0unySP
+2V130ti/lEbfTowLBx9eZRhmiF/gNM5+lhGYZrq9KmAs+bR6AmKrjn2dOQtD
++HhLsWwvnaPHmXGXUQc+PgDM8FhUeU02FNqzuBezXirdcpfL0YfDCPNh2Los
+yTCoaJZp/vPIacsXEacUAjXECvz2eaLi7KEnmOWjwhbqRrRf2w2hCAy/y60J
+iF5LiPvrOB3rZTZAsYknpHdNIteYQEadar3GZbFftNPxoHWrvB1IqMuytlyh
+ZXnpYV49yeZIPzg7SjE+G6R20EOuDJDolAhVkp8EfuMBCw1WRdsOo/TZjraL
+7BT/8HIbPZIuu2o+QUXseKciURqZvcGZv9jUg71xGE5cH2J2FvB0koU2NfYL
+vgM4keXIVzWDAm9c/ior5gKX7jJEEf98bTKQKYUWopkZUbF1TvdxT2cpkV6z
+ooHVea/XJuhZmlUs4BDq9rK/FLBURk8NV+fyTGNa1EYRLS/ugH33O5vhacPt
+y2OPo42DQBOkls6+WaLD+ayDixUf4CkwVGYHrbmG/HRDSe7BoXWnHGGTi6vs
+HNxC+MEtxg+c34hZVE9nEpZJxJx4XRGuAFoE9DgY/4WYLQk5giZJOBDCapRi
+NEis0IlYjJZApBG6umkc3LqBkXD8qWqChaTC7uxnDQnhsMFM5Ol84HSv86i+
+/H93mAbPjnXK5Pf+FXlEQUq5hV7dzdBuMDUBIWgtHzbfn42PC7EXKGAEtLuE
+W01ZtcIgjS3nX4erpR016Gs3gDUPa1TjOLmwtsMA65UrExtZoF+ps0RvIPrr
+TTXZHvgv6E0qvsKeQ6Xct1VO1463LdlefIG6y+FmO4L2nRRabehT8fmflLWh
+4u+JVM1nRUsvfkZOMUVwuOP5kks2FhgRQiM4CvU+yQexXfJ7mXxR6f0miri3
+UjEr+XhSxBgFesi+oUB+a3zYs5ocDUUtdAJYBrUjHCjOhYUZDN8T0Wq8UU5A
+olzO+hk2Xik97UhI4uN5eWjCZsK/xD4mm0daU18l+5WLgOnChHv+cw1/kDRX
+Ap7Hde60iuFDZ+v4Il1PfLOkJ6rmW53BRwxIdWqtMGoJW9oxRAuMSBxOEoJv
+a6AslcUbJG1ouy5clvU0lBPpyQ0cgCQe9OfrPsGXk253AFe0rF8r+AKBGXIf
+8gH5YxgeZCv/sGWlo1V8fTy/YAXgVrg46CdPGEO/oSg+ZNkWehYf0F/YlnmC
+UW9matItPeGunBFsDnSf2zlOAvSnIpPbeHZEy/1mC3KYhmreHQusKMNtFIFC
+v9KGD64PKZQ8ODRRE+WwyyJdzb1mlovralTYzsvzMza9YjvBHBv6dXV4/FB9
+vZZ5XUiC9h28p6FZ2HPXGuD3fy3Xzzi+D6ZWyCtDlzgKJbzPgp8Is6eD0dJT
+dcUzUEMP9tHokcBsr2j02x4dPYgeQy+0s32c0TXgrz+WzrFo7VxQhdoR34Oj
+sMEnHYe0bII4kmO/DWiW9cpWUBFzmmO5oXoyh3Yh32hrTpfLNX40bD0HSA4M
+3zZ/1hbAHvXR66Ntwq6CVjL9BqpZqIR0H4VpHUhjYlytF+iBy86gATW6HgLH
+qFQJan94ppfODsJuPSyNl7zsSu/kYOn434PbzNZXSe2h9QkvIwntP0SosCc4
+HXAGfHREBP0+FjuFHmK25AqfhnT5K7TfpPkoXVtUKtFl0t60xkCRNF5Il1Vf
+iUo+8vVu610BEDhCU40+7KFYZMRWWpc8VbgxucCWTFKf9i1Y9i8uCYMNXV38
+2X0V8VN2FwlSlUt0Voy8DrHkLMdjoj3D5Kv4c7rgVsQEFuWKBjDxYWQfF6kr
+YpOQTFOUmms4RQeVCunoU2Qw1jkFDlxBER77SZnwpKlPM6w/QqXq6YWyYQyL
+BuWI8hN0NCBbx/VR4lfsRwOZFAabDjCDk2MKGgpHiwCf7va+wVT8pxIk1JAB
+APV1fFBN+F+Jzr1ao38B/8UOa5BI1YzVEZluxUnks9o3OdJFMO8mxkwGegZR
+epuiT+12s5Ib+SguVELobyXfk9Fl0352Hlz/tUeS4LUoIKQedm22fYKbYdoZ
+RnPOSlKiEKcPDLRuQfAgxfMHU4g9d+ZFM3KPVlrnXb122HOoejMQtrnwd2oU
+CRTqp/TXygyLP3kp/W27GDIU/y4/coKUwTkV/GUSrBPQ9QIh0DTl5Legv83j
+aZzdthZbv3srY5u2zKeqoY9IkhaKFL/Pnnu+vS+4KWHQfeFJJ6ipHfbME50+
+cG6VhObThl4t8HBn6sC1m0aBuX8bDmll+rDuMvF8uh47PiMRFlPMkk8gSg6t
+aHOREJlZ8RXp8a3XbknvcJmz7x2QZTP5u/pZ8Ny+f4t6O9m+SX2wXnMbmU5x
+2PaD2cmozyTOvcu3rxm4yqMDo86S9tBIhRvYlfRXPJX8bLy6ECcwGohYZES8
+243m6vbxvoh3oz6PkDWWHTO96qrd9WIOsehVNHL0wI3XAfyYNshrlyNU8Cr3
+89JYeSKE3ojOtyRbUAL5oxDhUe4w4JwoQRv9rGtFj2DEoJJvBwwos2QJgEy2
+hGVqS6xOR72Bxf+RIP0aOhZqWARbMibBa4ppYcSE/RbdeCsLhiTzL8bgjruX
+CeM7JO4412vAKBH2m+pJqGl4qL7Akz5Jxk++kTZ6Cb1ysWmDiogw+YcD1lSk
+ao98/JH8aXz/VNZRIqsu661Zu4oYrvW0p1InFeTWcbrmXwNYcvF2p41bnFR/
+yVEdUenqTzdP3XiDSV3f4JgPGLGJpzL93OIItbevBz0Kp74uzEbv+dHxhiIS
+muOHODAV1JP/XYAFdIgiZZBEbO65vxZpGTMMJbTyyowY/WoIWwbUjxuloX6X
+7aJR+8zQd5nux3kRYBANqc4HHUKZZt3xGF9k8W6T1jHfE7Cw+7v3o1h7UvGw
+uBGVccuijYg5tYdpDpWlOtMcO9LGMvugPf/KLwwp78gOMIsGkXE55f8lUwON
+JKFwLVAChj062y1labIiWzBdVEuFHoXb7/rWt6sfuU578e4/JvL7UFFK6xiU
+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
+YdlMsnFDU5BZIekZ8370QXsAAAAAAAAAAAAA
+" alt="GoVietStay logo"><div class="brandText">GoVietStay<small data-i18n="topSub">Надёжная поддержка во Вьетнаме</small></div></div>
     <div class="lang">
       <button id="ruBtn" class="active" onclick="setLang('ru')">RU</button>
       <button id="enBtn" onclick="setLang('en')">EN</button>
@@ -167,12 +575,12 @@ button{border:0}
   <main id="home">
     <section class="hero">
       <div class="heroInner">
-        <div class="kicker" data-i18n="kicker">🇻🇳 Дананг • Хойан • Хюэ</div>
+        <div class="kicker" data-i18n="kicker">Дананг • Хойан • Хюэ • Фукуок • Сайгон • Муйне</div>
         <h1>GoVietStay</h1>
-        <h2 data-i18n="heroTitle">Ваш местный помощник в Центральном Вьетнаме 🌿</h2>
-        <p data-i18n="heroText">Не знаете, куда поехать? Боитесь переплатить? Нужна помощь на русском языке? Расскажите нам о вашей поездке — мы поможем выбрать маршрут под вас.</p>
+        <h2 data-i18n="heroTitle">Ваш местный помощник во Вьетнаме</h2>
+        <p data-i18n="heroText">Бесплатные советы о Вьетнаме: куда поехать, как сэкономить, обменять деньги, найти транспорт и спланировать отдых с семьёй. Поможем с билетами, трансферами и индивидуальными поездками, если они вам нужны.</p>
         <div class="heroActions">
-          <button class="action primary" onclick="openDao('general')" data-i18n="askDao">🌿 Спросить Дао</button>
+          <button class="action primary" onclick="openDao('general')" data-i18n="askDao">Спросить помощника</button>
           <a class="action whatsapp" id="ruHelpBtn" href="https://wa.me/84937762607?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5%2C%20%D0%BC%D0%BD%D0%B5%20%D0%BD%D1%83%D0%B6%D0%BD%D0%B0%20%D0%BF%D0%BE%D0%BC%D0%BE%D1%89%D1%8C%20%D0%BF%D0%BE%20%D0%BF%D0%BE%D0%B5%D0%B7%D0%B4%D0%BA%D0%B5%20%D0%B2%D0%BE%20%D0%92%D1%8C%D0%B5%D1%82%D0%BD%D0%B0%D0%BC%D0%B5." data-i18n="ruHelp">💬 Помощь на русском</a>
         </div>
         <div class="needGrid">
@@ -190,14 +598,21 @@ button{border:0}
       <div class="subtitle" data-i18n="philosophyText">Семья, дети, пожилые гости, ограниченная подвижность, спокойный темп или максимум впечатлений — мы сначала понимаем вас.</div>
       <div class="quote">
         <b data-i18n="quote">«Маршрут должен подходить человеку, а не человек маршруту.»</b>
-        <span data-i18n="quoteSub">Поэтому Дао задаёт один вопрос за раз и помогает выбрать поездку без лишнего давления.</span>
+        <span data-i18n="quoteSub">Сначала полезная информация, затем — помощь с услугами по вашему желанию. Без давления и обязательной покупки тура.</span>
       </div>
     </section>
 
+    <section class="section soft" id="destinations">
+      <div class="eyebrow" data-i18n="regionEye">Куда поехать</div>
+      <div class="title" data-i18n="regionTitle">Выберите направление</div>
+      <div class="subtitle" data-i18n="regionSub">Идеи для самостоятельных поездок и местная поддержка.</div>
+      <div class="regionGrid" id="regionList"></div>
+    </section>
+
     <section class="section">
-      <div class="eyebrow" data-i18n="discoverEye">Откройте Центральный Вьетнам</div>
+      <div class="eyebrow" data-i18n="discoverEye">Впечатления Центрального Вьетнама</div>
       <div class="title" data-i18n="discoverTitle">Популярные впечатления</div>
-      <div class="subtitle" data-i18n="discoverSub">Реальные маршруты GoVietStay. Цены ниже взяты из ваших текущих программ и используются как ориентир для групповых туров.</div>
+      <div class="subtitle" data-i18n="discoverSub">Примеры маршрутов GoVietStay. Указанные цены предварительные; уточняйте актуальные условия перед бронированием.</div>
       <div class="segmentRow" id="filters"></div>
       <div class="tourGrid" id="tourList"></div>
     </section>
@@ -209,7 +624,7 @@ button{border:0}
         <div class="assist"><div class="assistIcon">🇻🇳</div><div><b data-i18n="assist1t">Я впервые во Вьетнаме</b><span data-i18n="assist1s">SIM, трансфер, деньги, связь, районы и первые шаги.</span></div></div>
         <div class="assist"><div class="assistIcon">👨‍👩‍👧</div><div><b data-i18n="assist2t">Путешествую с семьёй</b><span data-i18n="assist2s">Меньше спешки, больше комфорта и понятный ритм дня.</span></div></div>
         <div class="assist"><div class="assistIcon">👵</div><div><b data-i18n="assist3t">Путешествую с пожилыми</b><span data-i18n="assist3s">Короткие прогулки, отдых, машина рядом и гибкие остановки.</span></div></div>
-        <div class="assist"><div class="assistIcon">🌿</div><div><b data-i18n="assist4t">Не знаю, куда поехать</b><span data-i18n="assist4s">Дао уточнит пару деталей и предложит направление.</span></div></div>
+        <div class="assist"><div class="assistIcon">🌿</div><div><b data-i18n="assist4t">Не знаю, куда поехать</b><span data-i18n="assist4s">Помощник поможет сравнить направления и выбрать подходящий вариант.</span></div></div>
       </div>
     </section>
 
@@ -305,7 +720,7 @@ button{border:0}
         <footer class="footer">
       <strong>GoVietStay</strong>
       <span data-i18n="footer1">Надёжная местная поддержка</span><br>
-      Da Nang • Hoi An • Hue<br>
+      Da Nang • Hoi An • Hue • Phu Quoc • Saigon • Mui Ne<br>
       WhatsApp: +84 937 762 607<br>
       GoVietStay.com
     </footer>
@@ -314,11 +729,11 @@ button{border:0}
   <section id="detail" class="detail"></section>
 </div>
 
-<button class="dao" onclick="toggleChat()">Дао 🌿</button>
+<button class="dao assistantFloat" onclick="openDao('general')" aria-label="GoVietStay Assistant"><img alt="" src="" id="assistantLogo"><span>Assistant</span></button>
 
 <div id="chat" class="chat">
   <div class="chatHead">
-    <div><b>Дао 🌿</b><br><small data-i18n="daoOnline">Местный помощник • RU / EN</small></div>
+    <div><b>GoVietStay Assistant</b><br><small data-i18n="daoOnline">Местный помощник • RU / EN</small></div>
     <button onclick="toggleChat()" style="background:transparent;color:#fff;font-size:22px">×</button>
   </div>
   <div class="chatBody" id="chatBody">
@@ -336,33 +751,35 @@ let currentTour=null;
 
 const i18n={
 ru:{
-topSub:"Помощник по Центральному Вьетнаму",kicker:"🇻🇳 Дананг • Хойан • Хюэ",
-heroTitle:"Ваш местный помощник в Центральном Вьетнаме 🌿",
-heroText:"Не знаете, куда поехать? Боитесь переплатить? Нужна помощь на русском языке? Расскажите нам о вашей поездке — мы поможем выбрать маршрут под вас.",
-askDao:"🌿 Спросить Дао",ruHelp:"💬 Помощь на русском",need1:"🏝 Куда поехать?",need2:"🗺 Составить маршрут",need3:"🚗 Нужен трансфер",need4:"🆘 Мне нужна помощь сейчас",
+regionEye:"Куда поехать",regionTitle:"Выберите направление",regionSub:"Идеи для самостоятельных поездок и местная поддержка.",
+topSub:"Надёжная поддержка во Вьетнаме",kicker:"Дананг • Хойан • Хюэ • Фукуок • Сайгон • Муйне",
+heroTitle:"Ваш местный помощник во Вьетнаме",
+heroText:"Бесплатные советы о Вьетнаме: куда поехать, как сэкономить, обменять деньги, найти транспорт и спланировать отдых с семьёй. Поможем с билетами, трансферами и индивидуальными поездками, если они вам нужны.",
+askDao:"Спросить помощника",ruHelp:"💬 Помощь на русском",need1:"🏝 Куда поехать?",need2:"🗺 Составить маршрут",need3:"🚗 Нужен трансфер",need4:"🆘 Мне нужна помощь сейчас",
 philosophyEye:"Наш подход",philosophyTitle:"Маршрут строится вокруг человека",philosophyText:"Семья, дети, пожилые гости, ограниченная подвижность, спокойный темп или максимум впечатлений — мы сначала понимаем вас.",
-quote:"«Маршрут должен подходить человеку, а не человек маршруту.»",quoteSub:"Поэтому Дао задаёт один вопрос за раз и помогает выбрать поездку без лишнего давления.",
-discoverEye:"Откройте Центральный Вьетнам",discoverTitle:"Популярные впечатления",discoverSub:"Реальные маршруты GoVietStay. Цены указаны как ориентир по текущим программам.",
+quote:"«Маршрут должен подходить человеку, а не человек маршруту.»",quoteSub:"Сначала полезная информация, затем — помощь с услугами по вашему желанию. Без давления и обязательной покупки тура.",
+discoverEye:"Впечатления Центрального Вьетнама",discoverTitle:"Популярные впечатления",discoverSub:"Примеры маршрутов GoVietStay. Указанные цены предварительные; уточняйте актуальные условия перед бронированием.",
 helpEye:"Не только туры",helpTitle:"Чем мы можем помочь?",
 assist1t:"Я впервые во Вьетнаме",assist1s:"SIM, трансфер, деньги, связь, районы и первые шаги.",
 assist2t:"Путешествую с семьёй",assist2s:"Меньше спешки, больше комфорта и понятный ритм дня.",
 assist3t:"Путешествую с пожилыми",assist3s:"Короткие прогулки, отдых, машина рядом и гибкие остановки.",
-assist4t:"Не знаю, куда поехать",assist4s:"Дао уточнит пару деталей и предложит направление.",
+assist4t:"Не знаю, куда поехать",assist4s:"Помощник поможет сравнить направления и выбрать подходящий вариант.",
 proofEye:"Реальные гости",proofTitle:"Не реклама. Настоящие поездки.",proofSub:"Фотографии гостей, реальные сообщения и отзывы после путешествий с GoVietStay.",proofCard1:"Встречаем гостей и остаёмся рядом",proofCard2:"Настоящий день у моря",proofCard3:"Маршрут, полный улыбок",proofCard4:"Ужин, который гости запоминают",proofCard5:"Настоящий отзыв после поездки",proofCard6:"«Мы ещё хотим другие путешествия вместе с вами»",proofCard7:"«Всё прошло замечательно»",proofCard8:"Улыбайтесь. Вы уже в раю.",footer1:"Надёжная местная поддержка",daoOnline:"Местный помощник • RU / EN"
 },
 en:{
-topSub:"Central Vietnam Travel Assistant",kicker:"🇻🇳 Da Nang • Hoi An • Hue",
-heroTitle:"Your local helper in Central Vietnam 🌿",
-heroText:"Not sure where to go? Worried about overpaying? Need local support? Tell us about your trip and we will help you choose a route around you.",
-askDao:"🌿 Ask Dao",ruHelp:"💬 WhatsApp Support",need1:"🏝 Where should I go?",need2:"🗺 Build my route",need3:"🚗 I need a transfer",need4:"🆘 I need help now",
+regionEye:"Where to go",regionTitle:"Choose your destination",regionSub:"Independent travel ideas and local support.",
+topSub:"Trusted Local Support in Vietnam",kicker:"Da Nang • Hoi An • Hue • Phu Quoc • Saigon • Mui Ne",
+heroTitle:"Your local travel companion in Vietnam",
+heroText:"Free practical advice on Vietnam: where to go, how to save, exchange money, get around and plan a family holiday. We can help arrange tickets, transfers and private experiences when you need them.",
+askDao:"Ask the Assistant",ruHelp:"💬 WhatsApp Support",need1:"🏝 Where should I go?",need2:"🗺 Build my route",need3:"🚗 I need a transfer",need4:"🆘 I need help now",
 philosophyEye:"Our approach",philosophyTitle:"The route should fit the person",philosophyText:"Families, children, elderly guests, limited mobility, a gentle pace or maximum adventure — we first understand you.",
-quote:"“The route should fit the person, not the person fit the route.”",quoteSub:"That is why Dao asks one question at a time and helps without pressure.",
-discoverEye:"Discover Central Vietnam",discoverTitle:"Popular experiences",discoverSub:"Real GoVietStay routes. Prices are reference prices from the current programs.",
+quote:"“The route should fit the person, not the person fit the route.”",quoteSub:"Useful information first, optional services second. No pressure to buy a tour.",
+discoverEye:"Central Vietnam experiences",discoverTitle:"Popular experiences",discoverSub:"Example GoVietStay routes. Displayed prices are indicative; confirm current prices and conditions before booking.",
 helpEye:"More than tours",helpTitle:"How can we help?",
 assist1t:"It is my first time in Vietnam",assist1s:"SIM, transfer, money, communication, areas and first steps.",
 assist2t:"I travel with family",assist2s:"Less rushing, more comfort and a clear daily rhythm.",
 assist3t:"I travel with elderly guests",assist3s:"Short walks, rest, a car nearby and flexible stops.",
-assist4t:"I do not know where to go",assist4s:"Dao asks a few details and suggests a direction.",
+assist4t:"I do not know where to go",assist4s:"The Assistant helps you compare destinations and find a suitable option.",
 proofEye:"Real guests",proofTitle:"Not an ad. Real journeys.",proofSub:"Guest photos, real messages and reviews after traveling with GoVietStay.",proofCard1:"We meet our guests and stay close",proofCard2:"A real day by the sea",proofCard3:"A route full of smiles",proofCard4:"A dinner guests remember",proofCard5:"A real review after the journey",proofCard6:"“We want more trips with you”",proofCard7:"“Everything went wonderfully”",proofCard8:"Smile. You are already in paradise.",footer1:"Trusted local support",daoOnline:"Local travel helper • RU / EN"
 }};
 
@@ -389,6 +806,16 @@ const filterDefs=[
 {key:"adventure",ru:"Приключения",en:"Adventure"},{key:"food",ru:"Еда",en:"Food"},{key:"family",ru:"Спокойно",en:"Easy"}
 ];
 
+const regions=[
+{id:"danang",ru:"Дананг",en:"Da Nang",descRu:"Пляжи, Бана Хиллс, город",descEn:"Beaches, Ba Na Hills, city"},
+{id:"hoian",ru:"Хойан",en:"Hoi An",descRu:"Старый город, культура",descEn:"Old town, culture"},
+{id:"hue",ru:"Хюэ",en:"Hue",descRu:"История, императорский город",descEn:"History, imperial city"},
+{id:"phuquoc",ru:"Фукуок",en:"Phu Quoc",descRu:"Север, юг, семейный отдых",descEn:"North, south, family travel"},
+{id:"saigon",ru:"Сайгон (Хошимин)",en:"Saigon (Ho Chi Minh City)",descRu:"Город, личные маршруты",descEn:"City, tailored experiences"},
+{id:"muine",ru:"Муйне",en:"Mui Ne",descRu:"Пляжи, дюны, трансферы",descEn:"Beaches, dunes, transfers"}];
+function renderRegions(){
+ document.getElementById("regionList").innerHTML=regions.map(r=>`<a class="regionCard" href="${telegramBase}?start=${lang}_${r.id}">${r[lang]}<small>${lang==="ru"?r.descRu:r.descEn}</small></a>`).join("");
+}
 function setLang(next){
   lang=next;
   document.documentElement.lang=next;
@@ -398,7 +825,7 @@ function setLang(next){
     const key=el.getAttribute("data-i18n");
     if(i18n[next][key]) el.textContent=i18n[next][key];
   });
-  renderFilters();renderTours();renderDao();
+  renderFilters();renderTours();renderDao();renderRegions();
   if(currentTour && document.getElementById("detail").classList.contains("active")) openTour(currentTour.id);
 }
 
@@ -427,7 +854,7 @@ function renderTours(){
       </div>
       <div class="cardActions">
         <button class="cardBtn view" onclick="openTour('${t.id}')">${lang==='ru'?'Посмотреть маршрут':'View route'}</button>
-        <button class="cardBtn ask" onclick="openDao('${t.id}')">${lang==='ru'?'Спросить Дао':'Ask Dao'}</button>
+        <button class="cardBtn ask" onclick="openDao('${t.id}')">${lang==='ru'?'Спросить помощника':'Ask the Assistant'}</button>
       </div>
     </div>
   </article>`).join("");
@@ -480,7 +907,7 @@ function openTour(id){
     </div>
     <div class="box">
       <div class="daoNote">
-        <b>${lang==='ru'?'Дао советует 🌿':'Dao’s note 🌿'}</b>
+        <b>${lang==='ru'?'Совет GoVietStay':'GoVietStay tip'}</b>
         <p>${lang==='ru'?t.daoRu:t.daoEn}</p>
       </div>
     </div>
@@ -490,16 +917,16 @@ function openTour(id){
       <p style="margin-top:10px">${lang==='ru'?'Ребёнок / дополнительный тариф:':'Child / additional fare:'} <b>${t.child}</b></p>
     </div>
     <div class="box">
-      <h3>Дао 🌿</h3>
-      <p>${lang==='ru'?'Есть ребёнок, пожилой человек или гость, которому нужен спокойный темп? Нажмите ниже. Дао уже будет знать, какой маршрут вы смотрите.':'Traveling with a child, elderly guest or someone who needs a slower pace? Tap below. Dao will already know which route you are viewing.'}</p>
+      <h3>GoVietStay Assistant</h3>
+      <p>${lang==='ru'?'Есть ребёнок, пожилой человек или гость, которому нужен спокойный темп? Нажмите ниже. Укажите название маршрута и ваши пожелания в сообщении.':'Traveling with a child, elderly guest or someone who needs a slower pace? Tap below. Include the route name and your preferences in your message.'}</p>
       <div class="cardActions">
-        <a class="cardBtn ask" href="${deepLink}">${lang==='ru'?'🌿 Спросить Дао об этом туре':'🌿 Ask Dao about this tour'}</a>
+        <a class="cardBtn ask" href="${deepLink}">${lang==='ru'?'Спросить помощника об этом туре':'Ask the Assistant about this tour'}</a>
         <a class="cardBtn view" href="${whatsappBase}${encodeURIComponent((lang==='ru'?'Здравствуйте! Хочу узнать о туре: ':'Hello! I want details about: ')+title)}">${lang==='ru'?'💬 Забронировать':'💬 Book now'}</a>
       </div>
     </div>
     <div class="bottom">
       <div class="bottomPrice"><small>${lang==='ru'?'ОТ':'FROM'}</small>${t.price}</div>
-      <a class="book" href="${deepLink}">${lang==='ru'?'Спросить Дао':'Ask Dao'}</a>
+      <a class="book" href="${deepLink}">${lang==='ru'?'Спросить помощника':'Ask the Assistant'}</a>
     </div>`;
   window.scrollTo(0,0);
 }
@@ -512,12 +939,12 @@ function goHome(){
 
 function toggleChat(){document.getElementById("chat").classList.toggle("active")}
 function openDao(context){
-  const c=tours.find(t=>t.id===context); currentTour=c||currentTour;
+  const c=tours.find(t=>t.id===context); currentTour=c||null;
   document.getElementById("chat").classList.add("active"); renderDao();
 }
 function quickNeed(type){
-  const map={where:"general",route:"general",transfer:"transfer",now:"now"};
-  openDao(map[type]);
+  if(type==="where"){document.getElementById("destinations").scrollIntoView({behavior:"smooth"});return;}
+  openDao("general");
 }
 function renderDao(){
   const greeting=document.getElementById("daoGreeting");
@@ -525,14 +952,14 @@ function renderDao(){
   if(currentTour){
     const title=lang==='ru'?currentTour.nameRu:currentTour.nameEn;
     greeting.innerHTML=lang==='ru'
-      ?`Я Дао 🌿<br><br>Вижу, вы смотрите <b>${title}</b>.<br>Скажите, пожалуйста, на какую дату вы планируете поездку?`
-      :`I’m Dao 🌿<br><br>I can see you are viewing <b>${title}</b>.<br>What date are you planning to travel?`;
+      ?`Я GoVietStay Assistant<br><br>Вижу, вы смотрите <b>${title}</b>.<br>Скажите, пожалуйста, на какую дату вы планируете поездку?`
+      :`I’m GoVietStay Assistant<br><br>I can see you are viewing <b>${title}</b>.<br>What date are you planning to travel?`;
     options.innerHTML=`<a class="chatOption" href="${telegramBase}?start=tour_${currentTour.id}">${lang==='ru'?'Продолжить в Telegram':'Continue in Telegram'}</a>
     <a class="chatOption" href="${whatsappBase}${encodeURIComponent((lang==='ru'?'Здравствуйте! Я смотрю тур ':'Hello! I am viewing ')+(lang==='ru'?currentTour.nameRu:currentTour.nameEn))}">WhatsApp</a>`;
   }else{
     greeting.innerHTML=lang==='ru'
-      ?`Я Дао 🌿<br><br>Я лучше всего знаю Дананг, Хойан, Хюэ и поездки по Центральному Вьетнаму.<br><br>Расскажите немного о вашей поездке.`
-      :`I’m Dao 🌿<br><br>I know Da Nang, Hoi An, Hue and Central Vietnam travel best.<br><br>Tell me a little about your trip.`;
+      ?`Я GoVietStay Assistant<br><br>Помогу с вопросами о Дананге, Хойане, Хюэ, Фукуоке, Сайгоне и Муйне: транспорт, семейный отдых, деньги и местные советы.<br><br>Расскажите немного о вашей поездке.`
+      :`I’m GoVietStay Assistant<br><br>I can help with Da Nang, Hoi An, Hue, Phu Quoc, Saigon and Mui Ne: transport, family travel, money and local advice.<br><br>Tell me a little about your trip.`;
     options.innerHTML=`
       <a class="chatOption" href="${telegramBase}?start=first_vietnam">${lang==='ru'?'Я впервые во Вьетнаме':'First time in Vietnam'}</a>
       <a class="chatOption" href="${telegramBase}?start=family">${lang==='ru'?'Я путешествую с семьёй':'I travel with family'}</a>
@@ -541,7 +968,8 @@ function renderDao(){
   }
 }
 
-renderFilters();renderTours();renderDao();
+document.getElementById("assistantLogo").src=document.querySelector(".brandLogo").src;
+renderFilters();renderTours();renderDao();renderRegions();
 </script>
 </body>
 </html>
