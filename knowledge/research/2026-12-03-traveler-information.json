@@ -1,0 +1,928 @@
+{
+  "schema_version": 1,
+  "generated_on": "2026-12-03",
+  "notes": "Research batch for combined Grok review. Not loaded by Telegram production or staging runtime. All records remain candidates; source excerpts were checked, not full operational verification. Refresh dates are internal review deadlines, not event dates. No personal data or live payment claims.",
+  "records": [
+    {
+      "id": "pq-season-dec",
+      "destination": "phuquoc",
+      "intents": [
+        "planning"
+      ],
+      "title": {
+        "en": "Is December a good time for Phu Quoc?",
+        "ru": "Стоит ли ехать на Фукуок в декабре?"
+      },
+      "aliases": [
+        "декабрь на фукуоке",
+        "погода фукуок зимой",
+        "phu quoc december weather",
+        "Is December a good time for Phu Quoc?",
+        "Стоит ли ехать на Фукуок в декабре?"
+      ],
+      "answer": {
+        "en": "Phu Quoc normally enters its drier beach season in November–April. December is a popular travel period; reserve important accommodation and transport early, but check actual availability and the short-range weather forecast. A dry season is not a guarantee of sunshine or safe swimming every day.",
+        "ru": "На Фукуоке обычно более сухой пляжный сезон с ноября по апрель. На декабрь лучше заранее планировать жильё и транспорт. Уточняйте наличие мест и свежий прогноз: сухой сезон не гарантирует солнце и безопасное купание каждый день.",
+        "vi": "Phú Quốc thường có mùa khô từ tháng 11 đến tháng 4. Nên chuẩn bị phòng và phương tiện sớm, kiểm tra dự báo ngắn hạn; không bảo đảm nắng hay biển an toàn mỗi ngày."
+      },
+      "source_type": "external_research",
+      "source_urls": [
+        "https://vietnam.travel/place-to-go/mekong-delta/phu-quoc/"
+      ],
+      "source_checked_on": "2026-12-03",
+      "source_check_scope": "retrieved public source excerpts; full-page and local operational review pending",
+      "information_type": "seasonal",
+      "refresh_after": "2027-01-02",
+      "status": "candidate",
+      "visibility": "review_only",
+      "reviewed_on": null,
+      "requires_live_confirmation": true,
+      "public_url": null
+    },
+    {
+      "id": "pq-apec-host",
+      "destination": "phuquoc",
+      "intents": [
+        "informational"
+      ],
+      "title": {
+        "en": "Is Phu Quoc hosting APEC in 2027?",
+        "ru": "Где пройдёт саммит АТЭС в 2027 году?"
+      },
+      "aliases": [
+        "атэс 2027",
+        "апек фукуок",
+        "apec 2027 phu quoc",
+        "Is Phu Quoc hosting APEC in 2027?",
+        "Где пройдёт саммит АТЭС в 2027 году?"
+      ],
+      "answer": {
+        "en": "APEC confirmed Phu Quoc as the location of the 2027 leaders' meeting. Infrastructure preparations are underway. This is useful for planning, but the summit does not mean the entire island will be closed. Check official notices about access, traffic and flights before travel.",
+        "ru": "АТЭС подтвердил проведение встречи лидеров в 2027 году на Фукуоке. Идёт подготовка инфраструктуры. Это не означает закрытия всего острова. Перед поездкой проверяйте официальные сообщения о транспорте, доступе и рейсах.",
+        "vi": "APEC xác nhận Phú Quốc tổ chức hội nghị cấp cao năm 2027; đang chuẩn bị hạ tầng. Không mặc định đóng cửa toàn đảo; kiểm tra thông báo giao thông và chuyến bay."
+      },
+      "source_type": "external_research",
+      "source_urls": [
+        "https://apec.org/press/news-releases/2026/1121_AELM",
+        "https://baochinhphu.vn/tong-bi-thu-chu-tich-nuoc-to-lam-tham-kiem-tra-mot-so-cong-trinh-phuc-vu-hoi-nghi-cap-cao-apec-2027-102261129215018606.htm"
+      ],
+      "source_checked_on": "2026-12-03",
+      "source_check_scope": "retrieved public source excerpts; full-page and local operational review pending",
+      "information_type": "event",
+      "refresh_after": "2027-01-02",
+      "status": "candidate",
+      "visibility": "review_only",
+      "reviewed_on": null,
+      "requires_live_confirmation": true,
+      "public_url": null
+    },
+    {
+      "id": "pq-apec-dates",
+      "destination": "phuquoc",
+      "intents": [
+        "planning"
+      ],
+      "title": {
+        "en": "When is APEC 2027 in Phu Quoc?",
+        "ru": "Когда пройдёт АТЭС на Фукуоке?"
+      },
+      "aliases": [
+        "даты атэс",
+        "когда апек",
+        "apec 2027 dates",
+        "When is APEC 2027 in Phu Quoc?",
+        "Когда пройдёт АТЭС на Фукуоке?"
+      ],
+      "answer": {
+        "en": "A local government update reports a tentative leaders' week of 5–11 November 2027. The dates are provisional, not a confirmed tourist restriction schedule. If your trip overlaps, consider refundable bookings and recheck official announcements before paying.",
+        "ru": "По сообщению местных властей, предварительные даты недели лидеров АТЭС — 5–11 ноября 2027 года. Это не окончательный график ограничений для туристов. При совпадении дат выбирайте гибкие условия бронирования и проверяйте официальные сообщения.",
+        "vi": "Địa phương công bố dự kiến 5–11/11/2027; chưa phải lịch hạn chế du lịch chính thức. Nếu trùng kỳ, ưu tiên đặt linh hoạt và kiểm tra thông báo."
+      },
+      "source_type": "external_research",
+      "source_urls": [
+        "https://phuquoc.angiang.gov.vn/phu-quoc-san-sang-chao-don-apec-2027",
+        "https://apec.org/press/news-releases/2026/1121_AELM"
+      ],
+      "source_checked_on": "2026-12-03",
+      "source_check_scope": "retrieved public source excerpts; full-page and local operational review pending",
+      "information_type": "event_tentative",
+      "refresh_after": "2026-12-17",
+      "status": "candidate",
+      "visibility": "review_only",
+      "reviewed_on": null,
+      "requires_live_confirmation": true,
+      "public_url": null
+    },
+    {
+      "id": "pq-apec-trip",
+      "destination": "phuquoc",
+      "intents": [
+        "planning"
+      ],
+      "title": {
+        "en": "Should I avoid Phu Quoc during APEC?",
+        "ru": "Стоит ли избегать Фукуока во время АТЭС?"
+      },
+      "aliases": [
+        "фукуок во время атэс",
+        "apec travel disruption",
+        "apec tourism restrictions",
+        "Should I avoid Phu Quoc during APEC?",
+        "Стоит ли избегать Фукуока во время АТЭС?"
+      ],
+      "answer": {
+        "en": "There is no basis to advise all visitors to avoid the island. For dates around the meeting, confirm hotel access, airport arrangements and transfers; allow extra time and use flexible reservations where possible. Do not assume specific roads or beaches are closed without an official notice.",
+        "ru": "Нет оснований советовать всем туристам отказаться от поездки. На даты саммита уточните доступ к отелю, работу аэропорта и трансферы, оставьте запас времени и выбирайте гибкие бронирования. Не считайте дороги или пляжи закрытыми без официального сообщения.",
+        "vi": "Không có cơ sở khuyên tất cả khách tránh đảo. Gần hội nghị cần kiểm tra lối vào khách sạn, sân bay, xe và chừa thời gian; không suy đoán đóng đường."
+      },
+      "source_type": "external_research",
+      "source_urls": [
+        "https://apec.org/press/news-releases/2026/1121_AELM",
+        "https://baochinhphu.vn/tong-bi-thu-chu-tich-nuoc-to-lam-tham-kiem-tra-mot-so-cong-trinh-phuc-vu-hoi-nghi-cap-cao-apec-2027-102261129215018606.htm"
+      ],
+      "source_checked_on": "2026-12-03",
+      "source_check_scope": "retrieved public source excerpts; full-page and local operational review pending",
+      "information_type": "event",
+      "refresh_after": "2027-01-02",
+      "status": "candidate",
+      "visibility": "review_only",
+      "reviewed_on": null,
+      "requires_live_confirmation": true,
+      "public_url": null
+    },
+    {
+      "id": "pq-budget",
+      "destination": "phuquoc",
+      "intents": [
+        "comparison"
+      ],
+      "title": {
+        "en": "What can I do in Phu Quoc without buying a tour?",
+        "ru": "Что посмотреть на Фукуоке бесплатно или недорого?"
+      },
+      "aliases": [
+        "фукуок бесплатно",
+        "бесплатные места фукуок",
+        "free things to do phu quoc",
+        "What can I do in Phu Quoc without buying a tour?",
+        "Что посмотреть на Фукуоке бесплатно или недорого?"
+      ],
+      "answer": {
+        "en": "Walk along accessible public coastal areas, explore the streets around Duong Dong and the night market, enjoy sunsets and visit local cultural sites such as Dinh Cau. Walking is the low-cost option; confirm access or entry charges at each site and budget separately for transport, food, parking and beach facilities.",
+        "ru": "Прогуляйтесь по доступным общественным участкам побережья, улицам Зыонгдонга и ночному рынку, полюбуйтесь закатом и посетите местные культурные места, например Динь Кау. Уточняйте правила доступа и возможную плату; транспорт, еда, парковка и пляжные услуги оплачиваются отдельно.",
+        "vi": "Dạo bờ biển công cộng có lối vào, Dương Đông, chợ đêm, ngắm hoàng hôn và Dinh Cậu. Kiểm tra phí/lối vào, chi phí xe, ăn uống và tiện ích."
+      },
+      "source_type": "external_research",
+      "source_urls": [
+        "https://vietnam.travel/place-to-go/mekong-delta/phu-quoc/",
+        "https://vietnam.travel/things-to-do/explore-phu-quoc-by-night/",
+        "https://vietnam.travel/things-to-do/phu-quoc-nature/"
+      ],
+      "source_checked_on": "2026-12-03",
+      "source_check_scope": "retrieved public source excerpts; full-page and local operational review pending",
+      "information_type": "evergreen",
+      "refresh_after": "2027-04-02",
+      "status": "candidate",
+      "visibility": "review_only",
+      "reviewed_on": null,
+      "requires_live_confirmation": true,
+      "public_url": null
+    },
+    {
+      "id": "pq-starfish",
+      "destination": "phuquoc",
+      "intents": [
+        "safety"
+      ],
+      "title": {
+        "en": "Can I touch starfish at Rach Vem?",
+        "ru": "Можно ли брать морских звёзд в Ратьвеме?"
+      },
+      "aliases": [
+        "морские звезды фукуок",
+        "starfish beach",
+        "ратьвем",
+        "Can I touch starfish at Rach Vem?",
+        "Можно ли брать морских звёзд в Ратьвеме?"
+      ],
+      "answer": {
+        "en": "Observe starfish in the water without touching, lifting or disturbing them. Sightings and water clarity vary naturally. Check access and sea conditions before visiting Rach Vem, and do not pay anyone who promises a guaranteed wildlife encounter.",
+        "ru": "Наблюдайте за морскими звёздами в воде, не трогая и не поднимая их. Их количество и прозрачность воды меняются. Перед посещением Ратьвема уточните доступ и состояние моря; никто не может гарантировать встречу с дикой природой.",
+        "vi": "Quan sát sao biển dưới nước, không chạm hay nhấc lên. Kiểm tra lối vào và biển; không bảo đảm gặp sao biển."
+      },
+      "source_type": "external_research",
+      "source_urls": [
+        "https://vietnam.travel/things-to-do/phu-quoc-nature/",
+        "https://vietnam.travel/things-to-do/explore-phu-quoc-island-3-days-2-nights/"
+      ],
+      "source_checked_on": "2026-12-03",
+      "source_check_scope": "retrieved public source excerpts; full-page and local operational review pending",
+      "information_type": "evergreen",
+      "refresh_after": "2027-04-02",
+      "status": "candidate",
+      "visibility": "review_only",
+      "reviewed_on": null,
+      "requires_live_confirmation": true,
+      "public_url": null
+    },
+    {
+      "id": "pq-local-food",
+      "destination": "phuquoc",
+      "intents": [
+        "informational"
+      ],
+      "title": {
+        "en": "What local foods and products should I try?",
+        "ru": "Что попробовать из местной еды на Фукуоке?"
+      },
+      "aliases": [
+        "еда фукуок",
+        "ночной рынок фукуок",
+        "phu quoc local food",
+        "What local foods and products should I try?",
+        "Что попробовать из местной еды на Фукуоке?"
+      ],
+      "answer": {
+        "en": "Try local seafood, pepper and fish-sauce products; browse the night market independently. Ask about the price and portion before ordering, especially for seafood sold by weight. If you have dietary restrictions, explain them clearly before choosing a dish.",
+        "ru": "Попробуйте местные морепродукты, перец и продукты с рыбным соусом; ночной рынок можно посетить самостоятельно. Уточните цену и порцию до заказа, особенно при продаже на вес. При пищевых ограничениях заранее объясните их продавцу.",
+        "vi": "Thử hải sản, tiêu, nước mắm; có thể tự dạo chợ đêm. Hỏi giá và khẩu phần trước khi gọi, nhất là hải sản tính cân."
+      },
+      "source_type": "external_research",
+      "source_urls": [
+        "https://vietnam.travel/things-to-do/explore-phu-quoc-by-night/",
+        "https://vietnam.travel/things-to-do/phu-quoc-nature/"
+      ],
+      "source_checked_on": "2026-12-03",
+      "source_check_scope": "retrieved public source excerpts; full-page and local operational review pending",
+      "information_type": "evergreen",
+      "refresh_after": "2027-04-02",
+      "status": "candidate",
+      "visibility": "review_only",
+      "reviewed_on": null,
+      "requires_live_confirmation": true,
+      "public_url": null
+    },
+    {
+      "id": "pq-island-transport",
+      "destination": "phuquoc",
+      "intents": [
+        "logistical"
+      ],
+      "title": {
+        "en": "How can I reach Phu Quoc without a tour?",
+        "ru": "Как добраться до Фукуока самостоятельно?"
+      },
+      "aliases": [
+        "как добраться до фукуока",
+        "паром фукуок",
+        "ferry to phu quoc",
+        "How can I reach Phu Quoc without a tour?",
+        "Как добраться до Фукуока самостоятельно?"
+      ],
+      "answer": {
+        "en": "Phu Quoc has an international airport and ferry connections from the mainland ports of Ha Tien and Rach Gia. Compare the full door-to-door journey, ferry operating notices and baggage rules. Do not assume a ferry or direct flight operates on a specific day without checking the operator.",
+        "ru": "На Фукуок можно добраться самолётом или паромом из Хатьена и Ратьзя. Сравните полное время в пути, правила багажа и уведомления перевозчиков. Проверяйте расписание на конкретную дату: рейсы могут меняться.",
+        "vi": "Có thể đến Phú Quốc bằng máy bay hoặc phà/tàu từ Hà Tiên, Rạch Giá. So sánh toàn hành trình và kiểm tra lịch hãng, hành lý."
+      },
+      "source_type": "external_research",
+      "source_urls": [
+        "https://vietnam.travel/place-to-go/mekong-delta/phu-quoc/"
+      ],
+      "source_checked_on": "2026-12-03",
+      "source_check_scope": "retrieved public source excerpts; full-page and local operational review pending",
+      "information_type": "schedule_sensitive",
+      "refresh_after": "2027-01-02",
+      "status": "candidate",
+      "visibility": "review_only",
+      "reviewed_on": null,
+      "requires_live_confirmation": true,
+      "public_url": null
+    },
+    {
+      "id": "dn-dec-weather",
+      "destination": "danang",
+      "intents": [
+        "planning"
+      ],
+      "title": {
+        "en": "Can I have a beach holiday in Da Nang in December?",
+        "ru": "Можно ли купаться в Дананге в декабре?"
+      },
+      "aliases": [
+        "дананг декабрь погода",
+        "купаться в дананге зимой",
+        "da nang december swimming",
+        "Can I have a beach holiday in Da Nang in December?",
+        "Можно ли купаться в Дананге в декабре?"
+      ],
+      "answer": {
+        "en": "December is still within the wetter part of Da Nang's typical seasonal cycle. Keep indoor or cultural alternatives, and check daily rain, wave conditions and beach warning flags. Swimming is a day-by-day decision rather than a promise based on the calendar.",
+        "ru": "Декабрь ещё относится к более влажному периоду в Дананге. Подготовьте запасной план с культурными объектами или помещениями. Ежедневно проверяйте дождь, волны и предупреждающие флаги; возможность купания зависит от условий конкретного дня.",
+        "vi": "Tháng 12 vẫn thuộc giai đoạn mưa. Chuẩn bị phương án trong nhà/văn hóa; kiểm tra mưa, sóng, cờ cảnh báo mỗi ngày."
+      },
+      "source_type": "external_research",
+      "source_urls": [
+        "https://vietnam.travel/things-to-do/da-nang-travel-guides/",
+        "https://www.nchmf.gov.vn/kttv/vi-VN/1/ban-tin-du-bao-canh-bao-khi-hau-thoi-han-mua-tren-pham-vi-toan-quoc-tu-thang-12-2026-5-2027-post55231.html"
+      ],
+      "source_checked_on": "2026-12-03",
+      "source_check_scope": "retrieved public source excerpts; full-page and local operational review pending",
+      "information_type": "seasonal",
+      "refresh_after": "2026-12-24",
+      "status": "candidate",
+      "visibility": "review_only",
+      "reviewed_on": null,
+      "requires_live_confirmation": true,
+      "public_url": null
+    },
+    {
+      "id": "dn-early-heat-2027",
+      "destination": "danang",
+      "intents": [
+        "planning"
+      ],
+      "title": {
+        "en": "Could the hot season start early in Da Nang in 2027?",
+        "ru": "Начнётся ли жара в Дананге раньше в 2027 году?"
+      },
+      "aliases": [
+        "раннее лето дананг 2027",
+        "жара дананг 2027",
+        "da nang early summer 2027",
+        "Could the hot season start early in Da Nang in 2027?",
+        "Начнётся ли жара в Дананге раньше в 2027 году?"
+      ],
+      "answer": {
+        "en": "The national seasonal outlook for December 2026–May 2027 indicates above-average temperatures nationally and expanding heat in central Vietnam during April–May. This supports preparing for warmer conditions, not predicting an exact start of summer in Da Nang. Consult new forecasts closer to the travel date.",
+        "ru": "Сезонный прогноз Вьетнама на декабрь 2026 — май 2027 года указывает на повышенный температурный фон и распространение жары в центральной части страны в апреле–мае. Это повод готовиться к теплу, но не точная дата начала лета в Дананге. Уточняйте прогноз ближе к поездке.",
+        "vi": "Dự báo mùa 12/2026–5/2027 cho thấy nền nhiệt cao hơn trung bình, nắng nóng mở rộng tại Trung Bộ vào tháng 4–5. Chưa thể xác định ngày bắt đầu hè ở Đà Nẵng."
+      },
+      "source_type": "external_research",
+      "source_urls": [
+        "https://www.nchmf.gov.vn/kttv/vi-VN/1/ban-tin-du-bao-canh-bao-khi-hau-thoi-han-mua-tren-pham-vi-toan-quoc-tu-thang-12-2026-5-2027-post55231.html",
+        "https://vnmha.mae.gov.vn/du-bao-xu-the-thoi-tiet-ca-nuoc-trong-thang-122026-va-nhung-thang-dau-nam-2027-19339.htm"
+      ],
+      "source_checked_on": "2026-12-03",
+      "source_check_scope": "retrieved public source excerpts; full-page and local operational review pending",
+      "information_type": "forecast",
+      "refresh_after": "2026-12-24",
+      "status": "candidate",
+      "visibility": "review_only",
+      "reviewed_on": null,
+      "requires_live_confirmation": true,
+      "public_url": null
+    },
+    {
+      "id": "dn-free-walk",
+      "destination": "danang",
+      "intents": [
+        "comparison"
+      ],
+      "title": {
+        "en": "What can I see for free in Da Nang?",
+        "ru": "Что посмотреть в Дананге бесплатно?"
+      },
+      "aliases": [
+        "дананг бесплатно",
+        "бесплатные места дананг",
+        "free things to do da nang",
+        "What can I see for free in Da Nang?",
+        "Что посмотреть в Дананге бесплатно?"
+      ],
+      "answer": {
+        "en": "Start with a walk on public stretches of My Khe beach and the Han River waterfront, then view Dragon Bridge and Love Bridge from public spaces. These walks do not require a guided tour. Paid facilities, parking and separately ticketed attractions are not included. Confirm event schedules locally.",
+        "ru": "Начните с прогулки по общедоступным участкам пляжа Микхе и набережной реки Хан, затем посмотрите Мост Дракона и Мост любви с общественных площадок. Гид не нужен. Парковка, платные услуги и отдельные достопримечательности оплачиваются отдельно; расписание событий уточняйте.",
+        "vi": "Dạo bãi biển Mỹ Khê, bờ sông Hàn, xem cầu Rồng, cầu Tình Yêu từ không gian công cộng. Không cần tour; tiện ích và vé riêng có thể mất phí."
+      },
+      "source_type": "external_research",
+      "source_urls": [
+        "https://vietnam.travel/place-to-go/south-central-coast-central-highlands/da-nang/",
+        "https://vietnam.travel/things-to-do/must-do-da-nang-an-insider-list/",
+        "https://danangfantasticity.com/en/discovery/plan-your-da-nang-journey-2026-updated-admission-prices-for-attractions-and-tourist-sites"
+      ],
+      "source_checked_on": "2026-12-03",
+      "source_check_scope": "retrieved public source excerpts; full-page and local operational review pending",
+      "information_type": "evergreen",
+      "refresh_after": "2027-03-03",
+      "status": "candidate",
+      "visibility": "review_only",
+      "reviewed_on": null,
+      "requires_live_confirmation": true,
+      "public_url": null
+    },
+    {
+      "id": "dn-pagoda",
+      "destination": "danang",
+      "intents": [
+        "informational"
+      ],
+      "title": {
+        "en": "Can I visit the Lady Buddha pagoda independently?",
+        "ru": "Можно ли самостоятельно посетить пагоду Линь Унг?"
+      },
+      "aliases": [
+        "линь унг",
+        "леди будда дананг",
+        "lady buddha pagoda",
+        "Can I visit the Lady Buddha pagoda independently?",
+        "Можно ли самостоятельно посетить пагоду Линь Унг?"
+      ],
+      "answer": {
+        "en": "Linh Ung Pagoda on Son Tra is a cultural and religious visit you can plan independently. Cover shoulders and knees, respect worshippers and check current access rules and transport arrangements before travelling up the peninsula. Do not assume all services or parking are free.",
+        "ru": "Пагоду Линь Унг на полуострове Шонча можно посетить самостоятельно. Закройте плечи и колени, уважайте верующих. Заранее уточните доступ и транспорт; не считайте все услуги и парковку бесплатными.",
+        "vi": "Có thể tự đi chùa Linh Ứng Sơn Trà; mặc kín vai/gối, tôn trọng người lễ, kiểm tra lối vào và xe; không mặc định mọi dịch vụ miễn phí."
+      },
+      "source_type": "external_research",
+      "source_urls": [
+        "https://danangfantasticity.com/en/natural/linh-ung-pagoda",
+        "https://vietnam.travel/things-to-do/how-travel-responsibly-vietnam/"
+      ],
+      "source_checked_on": "2026-12-03",
+      "source_check_scope": "retrieved public source excerpts; full-page and local operational review pending",
+      "information_type": "evergreen",
+      "refresh_after": "2027-04-02",
+      "status": "candidate",
+      "visibility": "review_only",
+      "reviewed_on": null,
+      "requires_live_confirmation": true,
+      "public_url": null
+    },
+    {
+      "id": "money-exchange",
+      "destination": "general",
+      "intents": [
+        "logistical"
+      ],
+      "title": {
+        "en": "Where should I exchange money in Vietnam?",
+        "ru": "Где лучше менять валюту во Вьетнаме?"
+      },
+      "aliases": [
+        "где обменять деньги",
+        "обмен рублей донги",
+        "currency exchange vietnam",
+        "Where should I exchange money in Vietnam?",
+        "Где лучше менять валюту во Вьетнаме?"
+      ],
+      "answer": {
+        "en": "Use a bank or an authorized exchange counter. Compare the actual amount of VND you receive after fees, check the notes and retain the receipt. Ask whether the counter accepts your particular currency before visiting; do not rely on an unofficial exchange offer or a fixed rate quoted in chat.",
+        "ru": "Обменивайте деньги в банке или официальном обменном пункте. Сравните сумму в донгах после комиссий, пересчитайте купюры и сохраните чек. Заранее уточните, принимают ли вашу валюту. Не полагайтесь на неофициальный обмен или старый курс в чате.",
+        "vi": "Đổi tiền tại ngân hàng hoặc điểm được cấp phép; so số VND thực nhận sau phí, đếm tiền, giữ biên nhận. Hỏi trước có nhận đồng tiền của mình không."
+      },
+      "source_type": "external_research",
+      "source_urls": [
+        "https://vietnam.travel/things-to-do/currency-and-payments-vietnam/"
+      ],
+      "source_checked_on": "2026-12-03",
+      "source_check_scope": "retrieved public source excerpts; full-page and local operational review pending",
+      "information_type": "rate_sensitive",
+      "refresh_after": "2027-01-02",
+      "status": "candidate",
+      "visibility": "review_only",
+      "reviewed_on": null,
+      "requires_live_confirmation": true,
+      "public_url": null
+    },
+    {
+      "id": "money-atm",
+      "destination": "general",
+      "intents": [
+        "logistical"
+      ],
+      "title": {
+        "en": "Will my Russian card work at an ATM in Vietnam?",
+        "ru": "Работают ли российские карты в банкоматах Вьетнама?"
+      },
+      "aliases": [
+        "российская карта вьетнам",
+        "банкомат российская карта",
+        "russian card atm vietnam",
+        "Will my Russian card work at an ATM in Vietnam?",
+        "Работают ли российские карты в банкоматах Вьетнама?"
+      ],
+      "answer": {
+        "en": "Acceptance depends on the issuing bank, card network, ATM operator and current restrictions. Confirm directly with your bank before travelling and bring a lawful backup payment method. Check withdrawal fees, exchange terms and limits at the ATM; no Russian card or bank is guaranteed to work.",
+        "ru": "Возможность снятия зависит от банка-эмитента, платёжной системы, банкомата и действующих ограничений. Уточните у своего банка до поездки и подготовьте законный запасной способ оплаты. Проверяйте комиссии, курс и лимиты. Работа любой российской карты не гарантируется.",
+        "vi": "Khả năng dùng thẻ tùy ngân hàng phát hành, mạng thẻ, ATM và hạn chế hiện hành. Hỏi ngân hàng trước, chuẩn bị cách thanh toán hợp pháp dự phòng; kiểm tra phí và hạn mức."
+      },
+      "source_type": "external_research",
+      "source_urls": [
+        "https://vietnam.travel/things-to-do/currency-and-payments-vietnam/"
+      ],
+      "source_checked_on": "2026-12-03",
+      "source_check_scope": "retrieved public source excerpts; full-page and local operational review pending",
+      "information_type": "rate_sensitive",
+      "refresh_after": "2027-01-02",
+      "status": "candidate",
+      "visibility": "review_only",
+      "reviewed_on": null,
+      "requires_live_confirmation": true,
+      "public_url": null
+    },
+    {
+      "id": "money-rub-payment",
+      "destination": "general",
+      "intents": [
+        "commercial"
+      ],
+      "title": {
+        "en": "Can I pay GoVietStay in rubles through a Russian bank?",
+        "ru": "Можно ли оплатить GoVietStay рублями через российский банк?"
+      },
+      "aliases": [
+        "оплата рублями",
+        "оплата российским банком",
+        "pay rubles govietstay",
+        "Can I pay GoVietStay in rubles through a Russian bank?",
+        "Можно ли оплатить GoVietStay рублями через российский банк?"
+      ],
+      "answer": {
+        "en": "Ask GoVietStay to confirm the payment options for your bank and booking. RUB payment and the supported bank list are not yet verified in this dataset. Use only official booking and payment instructions. Never share a banking password, card security code or one-time code.",
+        "ru": "Попросите GoVietStay уточнить доступный способ оплаты для вашего банка и заказа. Оплата в рублях и список банков пока не подтверждены в этой базе. Используйте только официальные инструкции по оплате. Не передавайте банковские пароли, коды безопасности карты и одноразовые коды.",
+        "vi": "Yêu cầu GoVietStay xác nhận cách thanh toán theo ngân hàng và booking. Chưa xác minh thanh toán RUB và danh sách ngân hàng trong kho này. Chỉ dùng hướng dẫn chính thức; không chia sẻ mật khẩu, mã thẻ, OTP."
+      },
+      "source_type": "external_research",
+      "source_urls": [
+        "https://vietnam.travel/things-to-do/currency-and-payments-vietnam/"
+      ],
+      "source_checked_on": "2026-12-03",
+      "source_check_scope": "retrieved public source excerpts; full-page and local operational review pending",
+      "information_type": "provider_sensitive",
+      "refresh_after": "2026-12-17",
+      "status": "candidate",
+      "visibility": "review_only",
+      "reviewed_on": null,
+      "requires_live_confirmation": true,
+      "public_url": null
+    },
+    {
+      "id": "flight-booking",
+      "destination": "general",
+      "intents": [
+        "logistical"
+      ],
+      "title": {
+        "en": "How can I book domestic flights in Vietnam myself?",
+        "ru": "Как самостоятельно купить билеты на внутренние рейсы во Вьетнаме?"
+      },
+      "aliases": [
+        "внутренние авиабилеты вьетнам",
+        "купить билет самолет вьетнам",
+        "book domestic flights vietnam",
+        "How can I book domestic flights in Vietnam myself?",
+        "Как самостоятельно купить билеты на внутренние рейсы во Вьетнаме?"
+      ],
+      "answer": {
+        "en": "Compare flights on the airlines' official websites or trusted booking channels. Enter names exactly as shown in the travel documents; compare total cost, luggage, change/refund rules and airport. Confirm the operating airline and actual schedule before paying. Flight fares and seat availability require a live check.",
+        "ru": "Сравните рейсы на официальных сайтах авиакомпаний или надёжных площадках. Введите имя точно как в документе. Сравните полную стоимость, багаж, условия обмена и возврата, аэропорт и фактического перевозчика. Цена и наличие мест проверяются на момент покупки.",
+        "vi": "So sánh trên website hãng hoặc kênh uy tín; nhập tên đúng giấy tờ, kiểm tra tổng giá, hành lý, đổi/hủy, sân bay và hãng khai thác; cần kiểm tra giá/chỗ trực tiếp."
+      },
+      "source_type": "external_research",
+      "source_urls": [
+        "https://vietnam.travel/plan-your-trip/transport-within-vietnam/",
+        "https://www.vietnamairlines.com/sa/en/buy-tickets-other-products/fare-conditions/fare-types/fare-DOM-eco",
+        "https://www.vietnamairlines.com/vn/en/travel-information/DOT/"
+      ],
+      "source_checked_on": "2026-12-03",
+      "source_check_scope": "retrieved public source excerpts; full-page and local operational review pending",
+      "information_type": "schedule_sensitive",
+      "refresh_after": "2027-01-02",
+      "status": "candidate",
+      "visibility": "review_only",
+      "reviewed_on": null,
+      "requires_live_confirmation": true,
+      "public_url": null
+    },
+    {
+      "id": "flight-documents",
+      "destination": "general",
+      "intents": [
+        "logistical"
+      ],
+      "title": {
+        "en": "What documents do foreign visitors need for Vietnamese domestic flights?",
+        "ru": "Какие документы нужны иностранцам для внутренних рейсов во Вьетнаме?"
+      },
+      "aliases": [
+        "документы внутренний рейс",
+        "паспорт внутренний перелет",
+        "domestic flight foreign passport",
+        "What documents do foreign visitors need for Vietnamese domestic flights?",
+        "Какие документы нужны иностранцам для внутренних рейсов во Вьетнаме?"
+      ],
+      "answer": {
+        "en": "Carry the original valid passport or accepted travel document and any required evidence of lawful stay. Check the airline's current rules, including separate requirements for children and exceptional cases such as a lost passport. A booking confirmation alone is not an identity document.",
+        "ru": "Возьмите оригинал действующего паспорта или допустимого проездного документа и документы, подтверждающие законность пребывания, когда это требуется. Проверьте актуальные правила авиакомпании, особенно для детей и при утрате паспорта. Одного подтверждения брони недостаточно.",
+        "vi": "Mang hộ chiếu gốc còn hiệu lực hoặc giấy tờ được chấp nhận, giấy tờ cư trú khi cần; kiểm tra quy định hãng với trẻ em và trường hợp mất hộ chiếu."
+      },
+      "source_type": "external_research",
+      "source_urls": [
+        "https://www.vietnamairlines.com/ph/en/travel-information/travel-advice/for-Vietnam-domestic-flights",
+        "https://www.vietnamairlines.com/us/en/travel-information/check-in/online-check-in"
+      ],
+      "source_checked_on": "2026-12-03",
+      "source_check_scope": "retrieved public source excerpts; full-page and local operational review pending",
+      "information_type": "rules_sensitive",
+      "refresh_after": "2027-01-02",
+      "status": "candidate",
+      "visibility": "review_only",
+      "reviewed_on": null,
+      "requires_live_confirmation": true,
+      "public_url": null
+    },
+    {
+      "id": "flight-luggage",
+      "destination": "general",
+      "intents": [
+        "logistical"
+      ],
+      "title": {
+        "en": "Is checked baggage included in a domestic flight ticket?",
+        "ru": "Включён ли багаж во внутренний авиабилет?"
+      },
+      "aliases": [
+        "багаж внутренний рейс",
+        "ручная кладь вьетнам",
+        "domestic flight baggage",
+        "Is checked baggage included in a domestic flight ticket?",
+        "Включён ли багаж во внутренний авиабилет?"
+      ],
+      "answer": {
+        "en": "Baggage depends on the airline, fare family, route and sometimes aircraft. Check carry-on and checked allowances on the actual ticket and operating carrier's site. Compare the full price after adding baggage; never assume the cheapest fare includes a suitcase.",
+        "ru": "Нормы багажа зависят от авиакомпании, тарифа, маршрута и иногда самолёта. Проверьте ручную кладь и сдаваемый багаж в билете и на сайте перевозчика. Сравните итоговую цену с багажом; самый дешёвый тариф может не включать чемодан.",
+        "vi": "Hành lý tùy hãng, hạng vé, chặng và đôi khi máy bay; xem vé thực tế và website hãng; so tổng giá có hành lý."
+      },
+      "source_type": "external_research",
+      "source_urls": [
+        "https://www.vietnamairlines.com/vn/en/travel-information/DOT/",
+        "https://www.vietnamairlines.com/sa/en/buy-tickets-other-products/fare-conditions/fare-types/fare-DOM-eco"
+      ],
+      "source_checked_on": "2026-12-03",
+      "source_check_scope": "retrieved public source excerpts; full-page and local operational review pending",
+      "information_type": "rules_sensitive",
+      "refresh_after": "2027-01-02",
+      "status": "candidate",
+      "visibility": "review_only",
+      "reviewed_on": null,
+      "requires_live_confirmation": true,
+      "public_url": null
+    },
+    {
+      "id": "flight-connections",
+      "destination": "general",
+      "intents": [
+        "planning"
+      ],
+      "title": {
+        "en": "How should I plan a domestic flight after arriving internationally?",
+        "ru": "Как спланировать пересадку с международного на внутренний рейс?"
+      },
+      "aliases": [
+        "пересадка внутренний рейс",
+        "стыковка рейсов вьетнам",
+        "international domestic connection",
+        "How should I plan a domestic flight after arriving internationally?",
+        "Как спланировать пересадку с международного на внутренний рейс?"
+      ],
+      "answer": {
+        "en": "Confirm airport and terminal for both flights. Allow time for border procedures, baggage collection and recheck if required, terminal transfer and the domestic check-in deadline. Separate tickets may not protect the onward flight if the first is delayed. Ask the operating airlines about the actual connection requirements.",
+        "ru": "Проверьте аэропорт и терминал обоих рейсов. Оставьте время на пограничный контроль, получение и повторную сдачу багажа при необходимости, переход между терминалами и регистрацию. Отдельные билеты могут не защищать второй рейс при задержке первого. Уточните условия у перевозчиков.",
+        "vi": "Kiểm tra sân bay/nhà ga, chừa thời gian nhập cảnh, lấy và gửi lại hành lý nếu cần, di chuyển nhà ga, giờ đóng quầy. Vé rời có rủi ro lỡ chuyến."
+      },
+      "source_type": "external_research",
+      "source_urls": [
+        "https://vietnam.travel/things-to-do/travellers-guide-vietnams-airports/",
+        "https://www.vietnamairlines.com/us/en/travel-information/check-in/online-check-in"
+      ],
+      "source_checked_on": "2026-12-03",
+      "source_check_scope": "retrieved public source excerpts; full-page and local operational review pending",
+      "information_type": "evergreen",
+      "refresh_after": "2027-03-03",
+      "status": "candidate",
+      "visibility": "review_only",
+      "reviewed_on": null,
+      "requires_live_confirmation": true,
+      "public_url": null
+    },
+    {
+      "id": "ru-visa-exemption",
+      "destination": "general",
+      "intents": [
+        "safety"
+      ],
+      "title": {
+        "en": "Do Russian citizens need a visa to visit Vietnam?",
+        "ru": "Нужна ли россиянам виза во Вьетнам?"
+      },
+      "aliases": [
+        "виза для россиян",
+        "45 дней без визы",
+        "russian passport visa vietnam",
+        "Do Russian citizens need a visa to visit Vietnam?",
+        "Нужна ли россиянам виза во Вьетнам?"
+      ],
+      "answer": {
+        "en": "Under the published visa-waiver policy effective 15 March 2025 through 14 March 2028, Russian citizens may stay up to 45 days visa-free if they meet entry requirements. Other nationalities have their own rules. Verify current immigration requirements for the passport and full itinerary; admission is decided by the authorities.",
+        "ru": "По опубликованному режиму с 15 марта 2025 по 14 марта 2028 года граждане России могут находиться во Вьетнаме без визы до 45 дней при соблюдении условий въезда. Для других граждан правила отличаются. Проверьте актуальные требования по паспорту и маршруту; решение о въезде принимают власти.",
+        "vi": "Theo chính sách công bố hiệu lực 15/3/2025–14/3/2028, công dân Nga được miễn thị thực tối đa 45 ngày nếu đủ điều kiện. Quốc tịch khác có quy định riêng; kiểm tra theo hộ chiếu và hành trình."
+      },
+      "source_type": "external_research",
+      "source_urls": [
+        "https://vietnam.travel/things-to-do/viet-nam-waives-visas-citizens-12-countries/"
+      ],
+      "source_checked_on": "2026-12-03",
+      "source_check_scope": "retrieved public source excerpts; full-page and local operational review pending",
+      "information_type": "rules_sensitive",
+      "refresh_after": "2027-01-02",
+      "status": "candidate",
+      "visibility": "review_only",
+      "reviewed_on": null,
+      "requires_live_confirmation": true,
+      "public_url": null
+    },
+    {
+      "id": "pq-visa-exemption",
+      "destination": "phuquoc",
+      "intents": [
+        "safety"
+      ],
+      "title": {
+        "en": "Is Phu Quoc visa-free for 30 days? Can I visit the mainland?",
+        "ru": "Можно ли с безвизового Фукуока поехать на материк?"
+      },
+      "aliases": [
+        "фукуок 30 дней без визы",
+        "с фукуока на материк виза",
+        "phu quoc visa mainland",
+        "Is Phu Quoc visa-free for 30 days? Can I visit the mainland?",
+        "Можно ли с безвизового Фукуока поехать на материк?"
+      ],
+      "answer": {
+        "en": "The special 30-day island visa exemption has route and stay conditions. It is not a blanket permission to visit mainland Vietnam. Russian citizens may independently qualify under the general visa waiver. Check nationality, arrival routing, intended mainland travel and current immigration rules before relying on either exemption.",
+        "ru": "Особый 30-дневный безвизовый режим Фукуока имеет условия по маршруту и пребыванию. Он сам по себе не даёт общего права выезда на материк. Граждане России могут отдельно подпадать под общий безвизовый режим. До поездки проверьте гражданство, маршрут и действующие правила.",
+        "vi": "Miễn thị thực riêng Phú Quốc 30 ngày có điều kiện tuyến đến và lưu trú, không tự động cho phép đi đất liền. Công dân Nga có thể thuộc diện miễn chung; xác minh hộ chiếu, hành trình và quy định."
+      },
+      "source_type": "external_research",
+      "source_urls": [
+        "https://vietnam.travel/plan-your-trip/visa-requirements/",
+        "https://vietnam.travel/things-to-do/viet-nam-waives-visas-citizens-12-countries/"
+      ],
+      "source_checked_on": "2026-12-03",
+      "source_check_scope": "retrieved public source excerpts; full-page and local operational review pending",
+      "information_type": "rules_sensitive",
+      "refresh_after": "2027-01-02",
+      "status": "candidate",
+      "visibility": "review_only",
+      "reviewed_on": null,
+      "requires_live_confirmation": true,
+      "public_url": null
+    },
+    {
+      "id": "vn-public-transport",
+      "destination": "general",
+      "intents": [
+        "comparison"
+      ],
+      "title": {
+        "en": "Can I travel Vietnam by train or bus instead of a private tour?",
+        "ru": "Можно ли путешествовать по Вьетнаму поездом и автобусом без тура?"
+      },
+      "aliases": [
+        "поезд автобус вьетнам",
+        "самостоятельный транспорт вьетнам",
+        "vietnam train bus travel",
+        "Can I travel Vietnam by train or bus instead of a private tour?",
+        "Можно ли путешествовать по Вьетнаму поездом и автобусом без тура?"
+      ],
+      "answer": {
+        "en": "Yes. Compare trains, intercity buses and domestic flights for your route. Trains can be useful for scenic or overnight journeys; buses serve many routes. Book through reliable channels and verify station, departure time, luggage, seat or berth type and cancellation conditions. A private tour is optional.",
+        "ru": "Да. Сравните поезда, междугородние автобусы и внутренние рейсы. Поезд удобен для некоторых живописных или ночных маршрутов, автобусы охватывают много направлений. Проверяйте вокзал, время, багаж, тип места и условия отмены. Покупать частный тур необязательно.",
+        "vi": "Có thể so tàu hỏa, xe khách, máy bay; kiểm tra ga/bến, giờ, hành lý, loại ghế/giường, điều kiện hủy. Không bắt buộc mua tour."
+      },
+      "source_type": "external_research",
+      "source_urls": [
+        "https://vietnam.travel/plan-your-trip/transport-within-vietnam/"
+      ],
+      "source_checked_on": "2026-12-03",
+      "source_check_scope": "retrieved public source excerpts; full-page and local operational review pending",
+      "information_type": "schedule_sensitive",
+      "refresh_after": "2027-01-17",
+      "status": "candidate",
+      "visibility": "review_only",
+      "reviewed_on": null,
+      "requires_live_confirmation": true,
+      "public_url": null
+    },
+    {
+      "id": "vn-avoid-scams",
+      "destination": "general",
+      "intents": [
+        "safety"
+      ],
+      "title": {
+        "en": "How can I avoid tourist scams and taxi overcharging?",
+        "ru": "Как избежать обмана туристов и завышенных цен на такси?"
+      },
+      "aliases": [
+        "обман туристов вьетнам",
+        "такси завышенная цена",
+        "vietnam tourist scams",
+        "How can I avoid tourist scams and taxi overcharging?",
+        "Как избежать обмана туристов и завышенных цен на такси?"
+      ],
+      "answer": {
+        "en": "Use reputable transport and booking channels, confirm the fare or metered terms before travelling, and compare unclear charges before accepting them. Keep valuables secure and do not hand over banking credentials or one-time codes. If a deal looks suspicious, pause the transaction and ask a trusted local contact for help.",
+        "ru": "Пользуйтесь надёжными перевозчиками и площадками, уточняйте цену или условия счётчика до поездки, проверяйте непонятные доплаты. Берегите ценные вещи, не передавайте банковские данные и одноразовые коды. При сомнениях откажитесь от оплаты до проверки.",
+        "vi": "Dùng kênh xe/đặt dịch vụ uy tín, hỏi giá trước, kiểm tra phụ phí, giữ tài sản, không cung cấp thông tin ngân hàng hay OTP; dừng giao dịch nghi ngờ."
+      },
+      "source_type": "external_research",
+      "source_urls": [
+        "https://vietnam.travel/plan-your-trip/health-safety/"
+      ],
+      "source_checked_on": "2026-12-03",
+      "source_check_scope": "retrieved public source excerpts; full-page and local operational review pending",
+      "information_type": "evergreen",
+      "refresh_after": "2027-03-03",
+      "status": "candidate",
+      "visibility": "review_only",
+      "reviewed_on": null,
+      "requires_live_confirmation": true,
+      "public_url": null
+    },
+    {
+      "id": "vn-local-etiquette",
+      "destination": "general",
+      "intents": [
+        "informational"
+      ],
+      "title": {
+        "en": "What etiquette should I know in Vietnam?",
+        "ru": "Какие правила поведения важно знать во Вьетнаме?"
+      },
+      "aliases": [
+        "этикет вьетнам",
+        "чаевые вьетнам",
+        "vietnam etiquette tipping",
+        "What etiquette should I know in Vietnam?",
+        "Какие правила поведения важно знать во Вьетнаме?"
+      ],
+      "answer": {
+        "en": "Dress respectfully at religious sites, ask permission before photographing people closely, avoid loud confrontations and respect local worship. Tipping is generally optional; give a tip if you appreciate the service rather than because you believe it is mandatory.",
+        "ru": "В религиозных местах одевайтесь скромно, спрашивайте разрешение на портретные фотографии, избегайте громких конфликтов и уважайте богослужения. Чаевые обычно добровольны: оставляйте их по желанию.",
+        "vi": "Mặc kín đáo nơi thờ tự, xin phép khi chụp cận mặt, tránh tranh cãi lớn, tôn trọng nghi lễ. Tiền tip thường tự nguyện."
+      },
+      "source_type": "external_research",
+      "source_urls": [
+        "https://vietnam.travel/things-to-do/vietnamese-etiquette-travellers/",
+        "https://vietnam.travel/things-to-do/how-travel-responsibly-vietnam/"
+      ],
+      "source_checked_on": "2026-12-03",
+      "source_check_scope": "retrieved public source excerpts; full-page and local operational review pending",
+      "information_type": "evergreen",
+      "refresh_after": "2027-06-01",
+      "status": "candidate",
+      "visibility": "review_only",
+      "reviewed_on": null,
+      "requires_live_confirmation": true,
+      "public_url": null
+    },
+    {
+      "id": "vn-food-water",
+      "destination": "general",
+      "intents": [
+        "safety"
+      ],
+      "title": {
+        "en": "What should I know about drinking water and street food?",
+        "ru": "Можно ли пить воду из-под крана и есть уличную еду?"
+      },
+      "aliases": [
+        "вода из под крана вьетнам",
+        "уличная еда безопасность",
+        "vietnam drinking water street food",
+        "What should I know about drinking water and street food?",
+        "Можно ли пить воду из-под крана и есть уличную еду?"
+      ],
+      "answer": {
+        "en": "Choose bottled or properly filtered drinking water, and busy food vendors with good hygiene and freshly prepared dishes. Stay hydrated in hot weather. If you have allergies, ask about ingredients and cross-contact; do not treat a general vegetarian label as an allergy guarantee.",
+        "ru": "Пейте бутилированную или надлежащим образом фильтрованную воду, выбирайте оживлённые точки с хорошей гигиеной и свежеприготовленной едой. Пейте достаточно воды в жару. При аллергии уточняйте состав и возможный контакт с аллергенами; надпись «вегетарианское» не гарантирует их отсутствие.",
+        "vi": "Uống nước đóng chai/lọc phù hợp, chọn hàng ăn vệ sinh, đông khách, món mới chế biến. Uống đủ nước khi nóng; nếu dị ứng, hỏi thành phần và nhiễm chéo."
+      },
+      "source_type": "external_research",
+      "source_urls": [
+        "https://vietnam.travel/plan-your-trip/health-safety/",
+        "https://vietnam.travel/faqs/",
+        "https://vietnam.travel/things-to-do/beginners-guide-vietnamese-street-food/"
+      ],
+      "source_checked_on": "2026-12-03",
+      "source_check_scope": "retrieved public source excerpts; full-page and local operational review pending",
+      "information_type": "evergreen",
+      "refresh_after": "2027-03-03",
+      "status": "candidate",
+      "visibility": "review_only",
+      "reviewed_on": null,
+      "requires_live_confirmation": true,
+      "public_url": null
+    }
+  ]
+}
