@@ -1,0 +1,354 @@
+{
+  "schema_version": 1,
+  "notes": "Initial guidance derived from owner instructions and recovered bot. Public URLs are references, not a live link audit. No final prices or availability claims. External Grok records must enter as candidates and receive review.",
+  "records": [
+    {
+      "id": "pq-north",
+      "destination": "phuquoc",
+      "title": {
+        "en": "North island attractions",
+        "ru": "Север Фукуока"
+      },
+      "aliases": [
+        "vinwonders",
+        "safari",
+        "grand world",
+        "north island",
+        "север фукуока",
+        "сафари",
+        "гранд ворлд",
+        "север острова"
+      ],
+      "answer": {
+        "en": "For northern Phu Quoc, consider Safari, VinWonders and Grand World. Choose the attractions that suit your group rather than trying to fit everything into one day. We can arrange transport and tickets; prices and availability need confirmation.",
+        "ru": "На севере Фукуока можно посетить Safari, VinWonders и Grand World. Выберите места по интересам вашей группы, не обязательно всё за один день. Поможем с трансфером и билетами; цены и наличие уточняются.",
+        "vi": "Bắc đảo có Safari, VinWonders và Grand World. Có thể hỗ trợ xe và vé, cần xác nhận giá và tình trạng dịch vụ."
+      },
+      "status": "approved_guidance",
+      "source_type": "owner_scope_and_existing_bot",
+      "reviewed_on": "2026-12-03",
+      "public_url": "https://www.govietstay.com/ru/phu-quoc",
+      "requires_live_confirmation": true,
+      "visibility": "public_guidance"
+    },
+    {
+      "id": "pq-south",
+      "destination": "phuquoc",
+      "title": {
+        "en": "South island attractions",
+        "ru": "Юг Фукуока"
+      },
+      "aliases": [
+        "hon thom",
+        "sunset town",
+        "south island",
+        "хон тхом",
+        "сансет таун",
+        "юг фукуока",
+        "юг острова",
+        "hòn thơm"
+      ],
+      "answer": {
+        "en": "Southern Phu Quoc offers Hon Thom cable car, Sunset Town and island excursions. Independent visits with transport and tickets are an option; boat trips depend on operating conditions. Confirm tickets and schedule for your date.",
+        "ru": "На юге Фукуока — канатная дорога Хон Тхом, Sunset Town и морские экскурсии. Можно поехать самостоятельно с трансфером и билетами; морские поездки зависят от условий. Билеты и расписание уточняются на вашу дату.",
+        "vi": "Nam đảo có Hòn Thơm, Sunset Town và tour đảo. Có thể tự khám phá với xe và vé, tour biển cần xác nhận điều kiện hoạt động."
+      },
+      "status": "approved_guidance",
+      "source_type": "owner_scope_and_existing_bot",
+      "reviewed_on": "2026-12-03",
+      "public_url": "https://www.govietstay.com/ru/phu-quoc",
+      "requires_live_confirmation": true,
+      "visibility": "public_guidance"
+    },
+    {
+      "id": "pq-stay",
+      "destination": "phuquoc",
+      "title": {
+        "en": "Long stay and accommodation",
+        "ru": "Долгосрочное жильё"
+      },
+      "aliases": [
+        "long stay",
+        "long term rental",
+        "monthly rental",
+        "rent apartment",
+        "аренда жилья",
+        "на месяц",
+        "долгосрочная аренда",
+        "снять квартиру",
+        "снять жилье",
+        "thuê dài hạn"
+      ],
+      "answer": {
+        "en": "For longer stays, share the dates, number of guests, budget and preferred area. Accommodation availability and rates vary, particularly in high season. We can check suitable options but cannot promise a room before confirmation.",
+        "ru": "Для длительного проживания укажите даты, число гостей, бюджет и предпочтительный район. Цены и наличие жилья меняются, особенно в высокий сезон. Поможем уточнить варианты, но не гарантируем жильё без подтверждения.",
+        "vi": "Thuê dài hạn cần ngày ở, số người, ngân sách và khu vực. Giá và phòng trống cần xác nhận."
+      },
+      "status": "approved_guidance",
+      "source_type": "owner_scope_and_existing_bot",
+      "reviewed_on": "2026-12-03",
+      "public_url": "https://www.govietstay.com/ru/phu-quoc",
+      "requires_live_confirmation": true,
+      "visibility": "public_guidance"
+    },
+    {
+      "id": "private-tour",
+      "destination": "general",
+      "title": {
+        "en": "Private travel support",
+        "ru": "Индивидуальные экскурсии"
+      },
+      "aliases": [
+        "private tour",
+        "custom itinerary",
+        "private guide",
+        "индивидуальная экскурсия",
+        "индивидуальный тур",
+        "частный тур",
+        "личный гид",
+        "tour riêng"
+      ],
+      "answer": {
+        "en": "GoVietStay can arrange a tailored private experience, or just transport and tickets if you prefer exploring independently. For a quote, we need your destination, dates, party size and any special requirements. A guide's language and availability must be confirmed.",
+        "ru": "GoVietStay поможет организовать индивидуальную поездку или только трансфер и билеты, если вы предпочитаете путешествовать самостоятельно. Для расчёта нужны направление, даты, число гостей и особые пожелания. Язык и наличие гида уточняются.",
+        "vi": "Có thể thiết kế tour riêng hoặc chỉ hỗ trợ xe và vé để khách tự khám phá. Báo giá theo điểm đến, ngày, số khách và yêu cầu."
+      },
+      "status": "approved_guidance",
+      "source_type": "owner_scope_and_existing_bot",
+      "reviewed_on": "2026-12-03",
+      "public_url": "https://govietstay.com",
+      "requires_live_confirmation": true,
+      "visibility": "public_guidance"
+    },
+    {
+      "id": "esim",
+      "destination": "general",
+      "title": {
+        "en": "Free and paid eSIM",
+        "ru": "Бесплатная и платная eSIM"
+      },
+      "aliases": [
+        "esim",
+        "e-sim",
+        "free sim",
+        "free esim",
+        "бесплатная сим",
+        "бесплатная esim",
+        "сим карта",
+        "интернет в поездке"
+      ],
+      "answer": {
+        "en": "GoVietStay offers complimentary eSIM support for eligible travelers; the team must confirm eligibility, data allowance and availability. Paid options can also be considered. Check whether your exact phone model supports eSIM and is carrier-unlocked before installation. Never share activation codes publicly.",
+        "ru": "GoVietStay предлагает бесплатную eSIM для подходящих путешественников; условия, объём трафика и наличие уточняет команда. Можно рассмотреть платные варианты. Перед установкой проверьте поддержку eSIM вашей моделью телефона и отсутствие блокировки оператора. Не публикуйте код активации.",
+        "vi": "GoVietStay hỗ trợ eSIM miễn phí tùy điều kiện và tình trạng cung cấp; có thể cân nhắc gói trả phí. Kiểm tra model điện thoại hỗ trợ eSIM và không khóa mạng; không công khai mã kích hoạt."
+      },
+      "status": "approved_guidance",
+      "source_type": "owner_scope_and_existing_bot",
+      "reviewed_on": "2026-12-03",
+      "public_url": "https://govietstay.com",
+      "requires_live_confirmation": true,
+      "visibility": "public_guidance"
+    },
+    {
+      "id": "transfer",
+      "destination": "general",
+      "title": {
+        "en": "Private car and transfer",
+        "ru": "Трансфер и частный автомобиль"
+      },
+      "aliases": [
+        "private car",
+        "airport transfer",
+        "car with driver",
+        "limousine",
+        "трансфер",
+        "машина с водителем",
+        "частный автомобиль",
+        "лимузин",
+        "xe riêng",
+        "đón sân bay"
+      ],
+      "answer": {
+        "en": "For a transfer, the quote depends on pickup and destination, date and time, passengers, luggage and vehicle requirements. A private car can be arranged without a tour guide. Confirm pickup arrangements before paying.",
+        "ru": "Стоимость трансфера зависит от места отправления и назначения, даты и времени, числа пассажиров, багажа и типа автомобиля. Можно заказать машину без гида. Уточните условия встречи до оплаты.",
+        "vi": "Giá xe phụ thuộc điểm đón/trả, ngày giờ, số khách, hành lý và loại xe. Có thể đặt xe không kèm hướng dẫn viên."
+      },
+      "status": "approved_guidance",
+      "source_type": "owner_scope_and_existing_bot",
+      "reviewed_on": "2026-12-03",
+      "public_url": "https://govietstay.com",
+      "requires_live_confirmation": true,
+      "visibility": "public_guidance"
+    },
+    {
+      "id": "cruise",
+      "destination": "cruise",
+      "title": {
+        "en": "Shore excursion arrangements",
+        "ru": "Экскурсии для круизных пассажиров"
+      },
+      "aliases": [
+        "shore excursion",
+        "cruise port",
+        "all aboard",
+        "cruise ship",
+        "круизный лайнер",
+        "круизный порт",
+        "экскурсия с лайнера",
+        "круиз",
+        "tàu biển"
+      ],
+      "answer": {
+        "en": "We support shore excursion requests for Chan May, Tien Sa, Phu My, Phuoc An and Ha Long. Please provide the ship, actual port, arrival date, all-aboard deadline and party size when requesting a quote. Pickup access and return timing must be verified with the port and itinerary; no unconditional return guarantee.",
+        "ru": "Помогаем с береговыми экскурсиями из портов Чан Май, Тьен Са, Фуми, Фыок Ан и Халонг. Для расчёта укажите лайнер, фактический порт, дату захода, крайнее время возвращения на борт и число гостей. Место встречи и время возврата нужно согласовать.",
+        "vi": "Hỗ trợ yêu cầu tour tàu biển tại Chân Mây, Tiên Sa, Phú Mỹ, Phước An, Hạ Long. Cần tên tàu, cảng, ngày, giờ lên tàu lại, số khách và xác minh điểm đón."
+      },
+      "status": "approved_guidance",
+      "source_type": "owner_scope_and_existing_bot",
+      "reviewed_on": "2026-12-03",
+      "public_url": "https://govietstay.com",
+      "requires_live_confirmation": true,
+      "visibility": "public_guidance"
+    },
+    {
+      "id": "phumy",
+      "destination": "cruise",
+      "title": {
+        "en": "Phu My and Phuoc An ports",
+        "ru": "Порты Фуми и Фыок Ан"
+      },
+      "aliases": [
+        "phu my",
+        "phuoc an",
+        "фуми",
+        "фу ми",
+        "фыок ан",
+        "phú mỹ",
+        "phước an"
+      ],
+      "answer": {
+        "en": "For Phu My or Phuoc An, confirm the actual port and ship schedule first. A tailored shore excursion or transfer toward Ho Chi Minh City or Vung Tau can be considered according to the time available. These ports are not interchangeable; access and pickup require confirmation.",
+        "ru": "Для Фуми или Фыок Ан сначала уточните фактический порт и расписание лайнера. В зависимости от времени можно рассмотреть индивидуальную экскурсию или трансфер в Хошимин или Вунгтау. Порты не взаимозаменяемы; место встречи нужно подтвердить.",
+        "vi": "Xác nhận đúng cảng Phú Mỹ hoặc Phước An và giờ tàu. Có thể cân nhắc tour riêng hoặc xe đi Sài Gòn/Vũng Tàu tùy thời gian."
+      },
+      "status": "approved_guidance",
+      "source_type": "owner_scope_and_existing_bot",
+      "reviewed_on": "2026-12-03",
+      "public_url": "https://govietstay.com",
+      "requires_live_confirmation": true,
+      "visibility": "public_guidance"
+    },
+    {
+      "id": "longthanh",
+      "destination": "longthanh",
+      "title": {
+        "en": "Long Thanh travel logistics",
+        "ru": "Логистика Лонгтханя"
+      },
+      "aliases": [
+        "long thanh",
+        "лонгтхань",
+        "лонг тхань",
+        "long thành"
+      ],
+      "answer": {
+        "en": "For Long Thanh travel planning, verify your actual airport and flight details before arranging a transfer. We can discuss private transport and nearby experiences such as Ho Tram, Long Khanh or Ho Chi Minh City according to your available time. Airport operations and specific transport availability require current confirmation.",
+        "ru": "При планировании поездки через Лонгтхань сначала проверьте фактический аэропорт и данные рейса. Можно обсудить трансфер и поездки в Хочам, Лонгкхань или Хошимин с учётом времени. Работу аэропорта и доступность транспорта нужно уточнять.",
+        "vi": "Cần xác minh sân bay thực tế và chuyến bay trước khi đặt xe. Có thể cân nhắc Hồ Tràm, Long Khánh, Sài Gòn tùy thời gian."
+      },
+      "status": "approved_guidance",
+      "source_type": "owner_scope_and_existing_bot",
+      "reviewed_on": "2026-12-03",
+      "public_url": "https://longthanh.govietstay.com",
+      "requires_live_confirmation": true,
+      "visibility": "public_guidance"
+    },
+    {
+      "id": "saigon",
+      "destination": "saigon",
+      "title": {
+        "en": "Ho Chi Minh City private experiences",
+        "ru": "Индивидуальные поездки в Хошимине"
+      },
+      "aliases": [
+        "saigon",
+        "ho chi minh",
+        "hcmc",
+        "хошимин",
+        "сайгон",
+        "sài gòn",
+        "hồ chí minh"
+      ],
+      "answer": {
+        "en": "GoVietStay focuses on tailored local support in Ho Chi Minh City: private experiences, flexible sightseeing and transport rather than forcing a fixed group package. Tell us your available time and interests if you want a personalised plan. Service availability must be confirmed.",
+        "ru": "В Хошимине GoVietStay ориентируется на индивидуальную местную помощь: гибкие экскурсии и транспорт вместо обязательного группового тура. Для персонального маршрута укажите свободное время и интересы. Наличие услуг уточняется.",
+        "vi": "Tư vấn Sài Gòn theo nhu cầu cá nhân, xe riêng và trải nghiệm địa phương; không ép tour cố định. Dịch vụ cần xác nhận."
+      },
+      "status": "approved_guidance",
+      "source_type": "owner_scope_and_existing_bot",
+      "reviewed_on": "2026-12-03",
+      "public_url": "https://govietstay.com",
+      "requires_live_confirmation": true,
+      "visibility": "public_guidance"
+    },
+    {
+      "id": "muine",
+      "destination": "muine",
+      "title": {
+        "en": "Mui Ne travel planning",
+        "ru": "Поездки в Муйне"
+      },
+      "aliases": [
+        "mui ne",
+        "muine",
+        "муйне",
+        "муй не",
+        "mũi né",
+        "phan thiet",
+        "фантьет"
+      ],
+      "answer": {
+        "en": "For Mui Ne, we can discuss beach stays, sand-dune visits and private transfers. Choose the itinerary around your interests, accommodation and travel time. Current transport schedules, attraction access and prices need confirmation.",
+        "ru": "В Муйне можно обсудить пляжный отдых, посещение песчаных дюн и индивидуальные трансферы. Маршрут подбирается по интересам, месту проживания и времени. Расписание, доступ и цены уточняются.",
+        "vi": "Có thể tư vấn nghỉ biển, đồi cát và xe riêng tại Mũi Né. Xác nhận lịch xe, điểm tham quan và giá trước khi đặt."
+      },
+      "status": "approved_guidance",
+      "source_type": "owner_scope_and_existing_bot",
+      "reviewed_on": "2026-12-03",
+      "public_url": "https://govietstay.com",
+      "requires_live_confirmation": true,
+      "visibility": "public_guidance"
+    },
+    {
+      "id": "deposit",
+      "destination": "general",
+      "title": {
+        "en": "Booking and deposit policy",
+        "ru": "Бронирование и предоплата"
+      },
+      "aliases": [
+        "deposit",
+        "advance payment",
+        "refund",
+        "cancellation",
+        "предоплата",
+        "возврат",
+        "отмена",
+        "задаток",
+        "đặt cọc",
+        "hoàn tiền"
+      ],
+      "answer": {
+        "en": "The usual GoVietStay deposit is 30% after the price and availability are confirmed. Cancellation and refund conditions depend on the confirmed service. Do not pay until you receive official booking instructions; a chat estimate is not a confirmed reservation.",
+        "ru": "Обычно предоплата GoVietStay составляет 30% после подтверждения цены и наличия. Условия отмены и возврата зависят от подтверждённой услуги. Не оплачивайте до получения официальных инструкций; расчёт в чате не является подтверждённым бронированием.",
+        "vi": "Thông thường cọc 30% sau khi xác nhận giá và tình trạng dịch vụ. Điều kiện hủy/hoàn tiền theo booking; không thanh toán khi chưa có xác nhận chính thức."
+      },
+      "status": "approved_guidance",
+      "source_type": "owner_scope_and_existing_bot",
+      "reviewed_on": "2026-12-03",
+      "public_url": "https://govietstay.com",
+      "requires_live_confirmation": true,
+      "visibility": "public_guidance"
+    }
+  ]
+}
