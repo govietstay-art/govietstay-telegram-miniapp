@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { understand } from "../knowledge/nlu.mjs";
 import { validateDataset } from "../knowledge/engine.mjs";
 import { searchConcepts, composeGrounded } from "../knowledge/concepts.mjs";
+import { validateGroundedAnswer } from "../knowledge/answer-validation.mjs";
 let KNOWLEDGE_RECORDS = [];
 try {
   const data = JSON.parse(readFileSync(new URL("../knowledge/seed.json", import.meta.url), "utf8"));
@@ -2087,8 +2088,18 @@ export default async function handler(req, res) {
       const hits = searchConcepts(KNOWLEDGE_RECORDS,rawText,{lang,destination:context.location,destinations:nlu.destinations,limit:2});
       const grounded = composeGrounded(hits);
       if (grounded) {
-        result = answer(grounded.text,null,{},true);
-        action = hits.some(h=>h.match==="concept") ? "knowledge_concept_retrieval" : "knowledge_retrieval";
+        const verified = validateGroundedAnswer(grounded,KNOWLEDGE_RECORDS,{lang});
+        if (verified.ok) {
+          result = answer(grounded.text,null,{},true);
+          action = hits.some(h=>h.match==="concept") ? "knowledge_concept_retrieval" : "knowledge_retrieval";
+        } else {
+          result = answer({
+            en:"I can't verify that information at the moment. Our team can help confirm the details.",
+            ru:"Сейчас я не могу подтвердить эту информацию. Наша команда поможет уточнить детали.",
+            vi:"Hiện tôi chưa xác minh được thông tin này. Đội ngũ GoVietStay có thể hỗ trợ kiểm tra chi tiết."
+          }[lang],null,{},true);
+          action = "knowledge_validation_blocked";
+        }
       }
     }
 
