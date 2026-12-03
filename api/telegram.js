@@ -11,6 +11,7 @@ const BOT_USERNAME = "govietstay_travel_bot";
 
 const CONTEXT_TTL = 6 * 60 * 60 * 1000;
 const DEFAULT_LANGUAGE = "ru";
+const WEBHOOK_SECRET = process.env.TELEGRAM_WEBHOOK_SECRET;
 
 const conversations =
   globalThis.__DAO_BRAIN_V7_CONVERSATIONS__ || new Map();
@@ -29,9 +30,9 @@ const PRICE_BOOK = {
     currency: "VND",
     unit: "person",
     notes: {
-      vi: "Giá tour từ 1.550.000 VND/người. Vé cáp treo lẻ: người lớn 930.000 VND; trẻ em/người cao tuổi 750.000 VND. Gói cáp treo + buffet: người lớn 1.150.000 VND.",
-      en: "Tour price starts from 1,550,000 VND per person. Cable-car ticket only: adult 930,000 VND; child/senior 750,000 VND. Cable car + buffet: adult 1,150,000 VND.",
-      ru: "Стоимость тура — от 1 550 000 VND с человека. Только канатная дорога: взрослый 930 000 VND; ребёнок/пожилой гость 750 000 VND. Канатная дорога + шведский стол: взрослый 1 150 000 VND.",
+      vi: "Giá tour từ 1.550.000 VND/người. Vé cáp treo lẻ: người lớn 980.000 VND; trẻ em cao từ 1m đến dưới 1,4m: 780.000 VND. Gói cáp treo + buffet: người lớn 1.280.000 VND, trẻ em 980.000 VND. Giá tham khảo, cần xác nhận theo ngày đi.",
+      en: "Tour price starts from 1,550,000 VND per person. Cable-car ticket only: adult 980,000 VND; child 1m to under 1.4m: 780,000 VND. Cable car + buffet: adult 1,280,000 VND, child 980,000 VND. Reference prices; confirm for your travel date.",
+      ru: "Стоимость тура — от 1 550 000 VND с человека. Только канатная дорога: взрослый 980 000 VND; ребёнок ростом от 1 м до 1,4 м (не включительно): 780 000 VND. Канатная дорога + шведский стол: взрослый 1 280 000 VND, ребёнок 980 000 VND. Цены ориентировочные, уточняются на дату поездки.",
     },
   },
 
@@ -248,18 +249,15 @@ function comboPriceAnswer(comboId, lang, guestCount = null) {
 
   if (!combo) return null;
 
-  const total = guestCount
-    ? combo.pricePerPerson * guestCount
-    : null;
+  // A party may include children or different inclusions; never produce an exact total from headcount alone.
 
   const lines = {
     vi: [
       `🌿 ${combo.names.vi}`,
       combo.summary.vi,
       "",
-      `• Giá combo: ${formatVND(combo.pricePerPerson)}/người`,
+      `• Giá combo tham khảo: ${formatVND(combo.pricePerPerson)}/người`,
       `• Tiết kiệm: ${formatVND(combo.savingPerPerson)}/người`,
-      guestCount ? `• ${guestCount} khách: ${formatVND(total)}` : null,
       "",
       "Giá áp dụng với hướng dẫn viên tiếng Anh. Hướng dẫn viên tiếng Nga: vui lòng liên hệ GoVietStay để xác nhận.",
       combo.weatherDependent
@@ -270,9 +268,8 @@ function comboPriceAnswer(comboId, lang, guestCount = null) {
       `🌿 ${combo.names.en}`,
       combo.summary.en,
       "",
-      `• Combo price: ${formatVND(combo.pricePerPerson)} per person`,
+      `• Indicative combo price: ${formatVND(combo.pricePerPerson)} per person`,
       `• Saving: ${formatVND(combo.savingPerPerson)} per person`,
-      guestCount ? `• ${guestCount} guests: ${formatVND(total)}` : null,
       "",
       "The listed price applies with an English-speaking guide. For a Russian-speaking guide, please contact GoVietStay for confirmation.",
       combo.weatherDependent
@@ -283,9 +280,8 @@ function comboPriceAnswer(comboId, lang, guestCount = null) {
       `🌿 ${combo.names.ru}`,
       combo.summary.ru,
       "",
-      `• Цена комбо: ${formatVND(combo.pricePerPerson)} с человека`,
+      `• Ориентировочная цена комбо: ${formatVND(combo.pricePerPerson)} с человека`,
       `• Экономия: ${formatVND(combo.savingPerPerson)} с человека`,
-      guestCount ? `• ${guestCount} гостей: ${formatVND(total)}` : null,
       "",
       "Указанная цена действует с англоговорящим гидом. Русскоговорящий гид — по запросу, стоимость подтверждает GoVietStay.",
       combo.weatherDependent
@@ -339,7 +335,7 @@ function comboRecommendationAnswer(lang) {
 function buildWhatsAppUrl(context, lang) {
   const labels = {
     vi: {
-      title: "Yêu cầu từ Đào",
+      title: "Yêu cầu từ GoVietStay Assistant",
       service: "Dịch vụ",
       date: "Ngày",
       guests: "Số khách",
@@ -348,7 +344,7 @@ function buildWhatsAppUrl(context, lang) {
       language: "Ngôn ngữ"
     },
     en: {
-      title: "Request from Đào",
+      title: "Request from GoVietStay Assistant",
       service: "Service",
       date: "Date",
       guests: "Guests",
@@ -357,7 +353,7 @@ function buildWhatsAppUrl(context, lang) {
       language: "Language"
     },
     ru: {
-      title: "Запрос от Дао",
+      title: "Запрос от GoVietStay Assistant",
       service: "Услуга",
       date: "Дата",
       guests: "Гостей",
@@ -466,6 +462,7 @@ function locationName(location, lang) {
     danang: { vi: "Đà Nẵng", en: "Da Nang", ru: "Дананг" },
     hoian: { vi: "Hội An", en: "Hoi An", ru: "Хойан" },
     hue: { vi: "Huế", en: "Hue", ru: "Хюэ" },
+    phuquoc: { vi: "Phú Quốc", en: "Phu Quoc", ru: "Фукуок" },
   };
 
   return names[location]?.[lang] || location;
@@ -607,7 +604,7 @@ const T = {
   welcome: {
     vi: (name) => `🌿 Xin chào ${name}!
 
-Tôi là Đào — trợ lý địa phương của GoVietStay tại Việt Nam 🇻🇳
+Tôi là GoVietStay Assistant — trợ lý địa phương của GoVietStay tại Việt Nam 🇻🇳
 
 Tôi hỗ trợ khách bằng tiếng Việt, English và Русский tại Đà Nẵng, Hội An, Huế và miền Trung Việt Nam.
 
@@ -619,9 +616,9 @@ Hãy gửi câu hỏi của bạn nhé 🌿`,
 
     en: (name) => `🌿 Hello ${name}!
 
-I’m Đào — GoVietStay’s local travel assistant in Vietnam 🇻🇳
+I’m GoVietStay Assistant — GoVietStay’s local travel assistant in Vietnam 🇻🇳
 
-I can support travelers in Vietnamese, English, and Russian across Da Nang, Hoi An, Hue, and Central Vietnam.
+I can support travelers in Vietnamese, English, and Russian across Da Nang, Hoi An, Hue, Phu Quoc and cruise ports.
 
 You can ask about Cham Island, Ba Na Hills, Hoi An, Hue, airport transfers, visas, SIM cards, food, or trips with children and elderly family members.
 
@@ -631,9 +628,9 @@ Just send me your question 🌿`,
 
     ru: (name) => `🌿 Здравствуйте, ${name}!
 
-Я Дао — местный помощник GoVietStay во Вьетнаме 🇻🇳
+Я GoVietStay Assistant — местный помощник GoVietStay во Вьетнаме 🇻🇳
 
-Я помогаю путешественникам на русском, английском и вьетнамском языках в Дананге, Хойане, Хюэ и Центральном Вьетнаме.
+Я помогаю путешественникам на русском, английском и вьетнамском языках в Дананге, Хойане, Хюэ, на Фукуоке и в круизных портах.
 
 Можно спросить меня о Чамских островах, Бана Хиллс, Хойане, Хюэ, трансфере, визе, SIM-карте, еде или поездке с детьми и пожилыми родственниками.
 
@@ -779,6 +776,7 @@ function setTopic(context, topic) {
 ========================================================= */
 
 function detectLocation(text) {
+  if (includesAny(text, ["phú quốc", "phu quoc", "phuquoc", "фукуок"])) return "phuquoc";
   if (includesAny(text, ["đà nẵng", "da nang", "дананг", "дананге"])) {
     return "danang";
   }
@@ -853,7 +851,7 @@ function parseTravelDate(text) {
 
   if (year < 100) year += 2000;
 
-  if (day < 1 || day > 31 || month < 1 || month > 12) {
+  if (day < 1 || day > 31 || month < 1 || month > 12 || new Date(Date.UTC(year, month - 1, day)).getUTCDate() !== day) {
     return null;
   }
 
@@ -906,6 +904,9 @@ function enrichContext(text, context) {
 ========================================================= */
 
 const INTENTS = [
+  { id: "phuquoc", words: ["phú quốc", "phu quoc", "phuquoc", "фукуок", "hon thom", "hòn thơm", "хон тхом", "vinwonders", "safari", "sunset town", "гранд ворлд", "grand world"] },
+  { id: "cruise", words: ["cruise", "shore excursion", "cruise port", "chan may", "chân mây", "phu my", "phú mỹ", "phuoc an", "phước an", "tien sa", "tiên sa", "круиз", "фу ми", "чан май"] },
+  { id: "policy", words: ["deposit", "cancellation", "refund", "payment", "đặt cọc", "hoàn tiền", "hủy tour", "thanh toán", "предоплата", "отмена", "возврат", "оплата"] },
   {
     id: "bana",
     words: [
@@ -1060,6 +1061,7 @@ function detectIntent(text) {
 }
 
 function topicForPrice(context) {
+  if (["phuquoc", "cruise"].includes(context.activeTopic)) return context.activeTopic;
   if (PRICE_BOOK[context.activeTopic]) return context.activeTopic;
   if (PRICE_BOOK[context.lastIntent]) return context.lastIntent;
   if (PRICE_BOOK[context.preferredTour]) return context.preferredTour;
@@ -1098,7 +1100,7 @@ function shouldReply(message, text, intent, context) {
     return true;
   }
 
-  return Boolean(intent && isQuestion(text));
+  return false;
 }
 
 /* =========================================================
@@ -1107,9 +1109,9 @@ function shouldReply(message, text, intent, context) {
 
 function buttons(lang, context = null) {
   const labels = {
-    vi: ["🇻🇳 Mở trợ lý Đào", "💬 Liên hệ GoVietStay"],
-    en: ["🇻🇳 Open Đào Assistant", "💬 Contact GoVietStay"],
-    ru: ["🇻🇳 Открыть помощника Đào", "💬 Связаться с GoVietStay"],
+    vi: ["🇻🇳 Mở trợ lý GoVietStay Assistant", "💬 Liên hệ GoVietStay"],
+    en: ["🇻🇳 Open GoVietStay Assistant Assistant", "💬 Contact GoVietStay"],
+    ru: ["🇻🇳 Открыть помощника GoVietStay Assistant", "💬 Связаться с GoVietStay"],
   };
 
   return {
@@ -1135,6 +1137,7 @@ function answer(text, question = null, data = {}, showButtons = false) {
 }
 
 function priceAnswer(topic, lang) {
+  if (["phuquoc", "cruise"].includes(topic)) return answer({vi:"Giá phụ thuộc ngày đi, số khách và dịch vụ. Đội ngũ GoVietStay cần xác nhận trước khi báo giá.", en:"Price depends on travel date, group size and service. Our team must confirm it before quoting.", ru:"Цена зависит от даты, числа гостей и услуги. Команда GoVietStay уточнит стоимость."}[lang] + "\n\n" + T.askDate[lang], "travel_date", {topic, bookingFlow:true}, true);
   const item = PRICE_BOOK[topic];
 
   if (!item) {
@@ -1149,9 +1152,9 @@ function priceAnswer(topic, lang) {
     `${item.notes[lang]}
 
 ${{
-  vi: "Để tính tổng chính xác, bạn đi bao nhiêu người?",
-  en: "To calculate the exact total, how many people are traveling?",
-  ru: "Чтобы рассчитать точную сумму, сколько человек будет?",
+  vi: "Để xác nhận giá và tình trạng dịch vụ, bạn đi bao nhiêu người?",
+  en: "To help confirm price and availability, how many people are traveling?",
+  ru: "Чтобы уточнить цену и наличие мест, сколько человек будет?",
 }[lang]}`,
     "guest_count",
     { topic, pricingFlow: true },
@@ -1162,6 +1165,18 @@ ${{
 function topicAnswer(topic, context, lang) {
   setTopic(context, topic);
 
+  if (topic === "phuquoc" || topic === "cruise") {
+    const notes = topic === "phuquoc" ? {
+      vi: "Phú Quốc có Bắc đảo (Safari, VinWonders, Grand World) và Nam đảo (Hòn Thơm, Sunset Town, tour đảo). Khách có thể tự khám phá với xe và vé; gia đình có trẻ em có thể chọn tour riêng. Giá và tình trạng phòng, vé, tour cần xác nhận theo ngày. Xem: https://www.govietstay.com/ru/phu-quoc",
+      en: "Phu Quoc offers northern attractions (Safari, VinWonders, Grand World) and southern attractions (Hon Thom cable car, Sunset Town, island tours). Independent travelers can arrange transport and tickets; families may prefer a private tour. Prices and availability require confirmation for your date. Guide: https://www.govietstay.com/ru/phu-quoc",
+      ru: "На Фукуоке можно посетить север (Safari, VinWonders, Grand World) и юг острова (канатная дорога Хон Тхом, Sunset Town, морские экскурсии). Можно путешествовать самостоятельно с трансфером и билетами; семьям с детьми подойдёт индивидуальная экскурсия. Цены и наличие мест уточняются на дату. Гид: https://www.govietstay.com/ru/phu-quoc"
+    } : {
+      vi: "GoVietStay hỗ trợ khách tàu biển tại Chân Mây, Tiên Sa, Phú Mỹ, Phước An và Hạ Long. Cần xác nhận tên tàu, ngày cập cảng, cảng, giờ lên tàu lại và số khách trước khi báo giá. Không cam kết điểm đón hoặc giờ về khi chưa kiểm tra.",
+      en: "GoVietStay supports cruise travelers at Chan May, Tien Sa, Phu My, Phuoc An and Ha Long. Please provide your ship, port, arrival date, all-aboard time and party size. Pickup and return timing must be confirmed before booking.",
+      ru: "GoVietStay помогает круизным туристам в портах Чан Май, Тьен Са, Фуми, Фыок Ан и Халонг. Укажите название лайнера, порт, дату захода, время возвращения на борт и число гостей. Место встречи и время возвращения подтверждаются до бронирования."
+    };
+    return answer(notes[lang] + "\n\n" + T.askDate[lang], "travel_date", { topic, bookingFlow: true }, true);
+  }
   if (topic === "bana") {
     return answer({
       vi: `Bà Nà Hills phù hợp để tham quan Cầu Vàng, đi cáp treo và tận hưởng không khí trên núi 🌉
@@ -1252,6 +1267,11 @@ ${PRICE_BOOK.hoian.notes.ru}
 }
 
 function generalIntentAnswer(intent, context, lang) {
+  if (intent === "policy") return answer({
+    vi: "Thông thường GoVietStay yêu cầu cọc 30% sau khi xác nhận giá và tình trạng dịch vụ. Điều kiện hủy, hoàn tiền và phương thức thanh toán phụ thuộc dịch vụ và xác nhận đặt chỗ. Không chuyển tiền khi chưa có xác nhận chính thức.",
+    en: "GoVietStay normally requests a 30% deposit after price and availability are confirmed. Cancellation, refund and payment terms depend on the service and booking confirmation. Please do not pay before official confirmation.",
+    ru: "Обычно GoVietStay принимает предоплату 30% после подтверждения цены и наличия мест. Условия оплаты, отмены и возврата зависят от услуги и подтверждения бронирования. Не оплачивайте без официального подтверждения."
+  }[lang], null, {}, true);
   if (intent === "combo") {
     if (context.activeCombo) {
       return comboPriceAnswer(context.activeCombo, lang, context.guestCount);
@@ -1260,7 +1280,7 @@ function generalIntentAnswer(intent, context, lang) {
     return comboRecommendationAnswer(lang);
   }
 
-  if (["bana", "cham", "hoian", "hue", "airport", "visa"].includes(intent)) {
+  if (["bana", "cham", "hoian", "hue", "airport", "visa", "phuquoc", "cruise"].includes(intent)) {
     return topicAnswer(intent, context, lang);
   }
 
@@ -1569,7 +1589,7 @@ function handlePending(text, context, lang) {
   if (q === "price_topic" || q === "booking_topic") {
     const intent = detectIntent(text);
 
-    if (["bana", "cham", "hoian", "hue", "airport", "visa"].includes(intent)) {
+    if (["bana", "cham", "hoian", "hue", "airport", "visa", "phuquoc", "cruise"].includes(intent)) {
       setTopic(context, intent);
 
       return q === "price_topic"
@@ -1667,8 +1687,11 @@ function localizedTopic(topic, lang) {
     cham: { vi: "Cù Lao Chàm", en: "Cham Island", ru: "Чамские острова" },
     hoian: { vi: "Hội An", en: "Hoi An", ru: "Хойан" },
     hue: { vi: "Huế", en: "Hue", ru: "Хюэ" },
+    phuquoc: { vi: "Phú Quốc", en: "Phu Quoc", ru: "Фукуок" },
     airport: { vi: "Đón sân bay", en: "Airport transfer", ru: "Трансфер" },
     visa: { vi: "Visa", en: "Visa", ru: "Виза" },
+    phuquoc: { vi: "Phú Quốc", en: "Phu Quoc", ru: "Фукуок" },
+    cruise: { vi: "Khách tàu biển", en: "Cruise shore excursions", ru: "Круизные экскурсии" },
   };
 
   return names[topic]?.[lang] || topic || "GoVietStay";
@@ -1743,7 +1766,7 @@ function shouldInterruptPending(intent, text, context) {
   const oldTopic = context.pendingData?.topic || context.activeTopic;
 
   if (
-    ["bana", "cham", "hoian", "hue", "airport", "visa"].includes(intent) &&
+    ["bana", "cham", "hoian", "hue", "airport", "visa", "phuquoc", "cruise"].includes(intent) &&
     intent !== oldTopic
   ) {
     return true;
@@ -1772,7 +1795,7 @@ export default async function handler(req, res) {
   if (req.method === "GET") {
     return res.status(200).json({
       ok: true,
-      bot: "Dao Brain V7 Safe",
+      bot: "GoVietStay Assistant V8",
       brand: "GoVietStay",
       languages: ["vi", "en", "ru"],
       language_detection: true,
@@ -1792,7 +1815,8 @@ export default async function handler(req, res) {
   }
 
   try {
-    const update = req.body;
+    if (WEBHOOK_SECRET && req.headers?.["x-telegram-bot-api-secret-token"] !== WEBHOOK_SECRET) return res.status(403).json({ok:false,error:"Forbidden"});
+    const update = req.body || {};
     const message = update.message;
 
     if (!message || message.from?.is_bot) {
@@ -1801,14 +1825,17 @@ export default async function handler(req, res) {
 
     const chatId = message.chat.id;
     const rawText = message.text || "";
+    if (message.chat?.type !== "private" && !rawText.toLowerCase().includes(`@${BOT_USERNAME}`) && !wasReplyToDao(message)) return res.status(200).json({ok:true,action:"group_silent"});
 
     if (!rawText) {
       return res.status(200).json({ ok: true });
     }
 
-    const text = normalize(rawText);
+    const source = rawText.match(/^\/start(?:@govietstay_travel_bot)?\s+([A-Za-z0-9_-]{1,64})\s*$/i)?.[1];
+    const text = normalize(source ? "/start" : rawText);
     const firstName = message.from?.first_name || "friend";
     const context = getContext(message);
+    if (source) context.source = source;
 
     const lang = detectLanguage(
       rawText,
@@ -1869,9 +1896,9 @@ export default async function handler(req, res) {
       saveContext(message, context);
 
       const greetingText = {
-        vi: `👋 Xin chào ${firstName}! Tôi là Đào, trợ lý du lịch của GoVietStay. Tôi có thể giúp bạn về tour, Cù Lao Chàm, Bà Nà Hills, Hội An, Huế, đón sân bay và visa.`,
-        en: `👋 Hello ${firstName}! I’m Đào, GoVietStay’s travel assistant. I can help with tours, Cham Island, Ba Na Hills, Hoi An, Hue, airport transfers, and visas.`,
-        ru: `👋 Здравствуйте, ${firstName}! Я Дао, туристический помощник GoVietStay. Я могу помочь с экскурсиями, островом Чам, Бана Хиллс, Хойаном, Хюэ, трансфером и визой.`
+        vi: `👋 Xin chào ${firstName}! Tôi là GoVietStay Assistant, trợ lý du lịch của GoVietStay. Tôi có thể giúp bạn về tour, Cù Lao Chàm, Bà Nà Hills, Hội An, Huế, đón sân bay và visa.`,
+        en: `👋 Hello ${firstName}! I’m GoVietStay Assistant, GoVietStay’s travel assistant. I can help with tours, Cham Island, Ba Na Hills, Hoi An, Hue, airport transfers, and visas.`,
+        ru: `👋 Здравствуйте, ${firstName}! Я GoVietStay Assistant, туристический помощник GoVietStay. Я могу помочь с экскурсиями, островом Чам, Бана Хиллс, Хойаном, Хюэ, трансфером и визой.`
       }[lang];
 
       await sendMessage(chatId, greetingText, {
@@ -1888,6 +1915,7 @@ export default async function handler(req, res) {
     }
 
     if (text === "/pin" || text.startsWith("/pin@")) {
+      if (message.chat?.type !== "private") return res.status(200).json({ok:true,action:"pin_disabled_in_groups"});
       const reply = message.reply_to_message;
 
       if (!reply) {
@@ -1905,9 +1933,9 @@ export default async function handler(req, res) {
 
       const pinText = pinResult.ok
         ? {
-            vi: "📌 Đào đã ghim tin nhắn.",
-            en: "📌 Đào pinned the message.",
-            ru: "📌 Дао закрепила сообщение.",
+            vi: "📌 GoVietStay Assistant đã ghim tin nhắn.",
+            en: "📌 GoVietStay Assistant pinned the message.",
+            ru: "📌 GoVietStay Assistant закрепила сообщение.",
           }[lang]
         : {
             vi: "Không thể ghim. Hãy kiểm tra quyền quản trị của bot.",
@@ -1959,7 +1987,7 @@ export default async function handler(req, res) {
     if (!result && intent) {
       context.lastIntent = intent;
 
-      if (["bana", "cham", "hoian", "hue", "airport", "visa"].includes(intent)) {
+      if (["bana", "cham", "hoian", "hue", "airport", "visa", "phuquoc", "cruise"].includes(intent)) {
         setTopic(context, intent);
       }
 
@@ -1985,7 +2013,7 @@ export default async function handler(req, res) {
 
     return res.status(200).json({
       ok: true,
-      bot: "Dao Brain V7 Safe",
+      bot: "GoVietStay Assistant V8",
       action,
       language: lang,
       intent: intent || "fallback",
@@ -2001,7 +2029,7 @@ export default async function handler(req, res) {
       },
     });
   } catch (error) {
-    console.error("Dao Brain V7 Safe webhook error:", error);
+    console.error("GoVietStay Assistant V8 webhook error:", error);
 
     return res.status(200).json({
       ok: false,
