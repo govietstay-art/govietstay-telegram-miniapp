@@ -3,6 +3,7 @@ import { understand } from "../knowledge/nlu.mjs";
 import { safetyKind, safetyReply } from "../knowledge/safety.mjs";
 import { buildItinerary } from "../knowledge/itinerary.mjs";
 import { isRubPaymentQuestion, paymentGuidance } from "../knowledge/payment-guidance.mjs";
+import { parseFxQuestion, getReferenceRate, formatFxReply } from "../knowledge/fx.mjs";
 import { validateDataset } from "../knowledge/engine.mjs";
 import { searchConcepts, composeGrounded } from "../knowledge/concepts.mjs";
 import { validateGroundedAnswer } from "../knowledge/answer-validation.mjs";
@@ -1908,6 +1909,13 @@ export default async function handler(req, res) {
       const guidance = paymentGuidance(lang);
       await sendMessage(chatId,guidance.text,{reply_to_message_id:message.message_id,allow_sending_without_reply:true});
       return res.status(200).json({ok:true,action:"admin_rub_payment_guidance",language:lang});
+    }
+
+    const fxRequest = parseFxQuestion(rawText);
+    if (message.chat?.type === "private" && fxRequest) {
+      const rate = await getReferenceRate();
+      await sendMessage(chatId,formatFxReply(fxRequest,rate,lang),{reply_to_message_id:message.message_id,allow_sending_without_reply:true});
+      return res.status(200).json({ok:true,action:rate?"fx_reference":"fx_unavailable",language:lang});
     }
 
     const explicitLanguageSwitch = detectExplicitLanguageSwitch(rawText);
