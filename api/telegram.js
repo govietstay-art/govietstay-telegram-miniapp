@@ -1919,6 +1919,9 @@ export default async function handler(req, res) {
       } else if (nlu.date && nlu.date >= new Date(Date.now()+7*3600000).toISOString().slice(0,10)) {
         context.travelDate = nlu.date;
         context.travelDateRaw = nlu.date;
+      } else {
+        context.travelDate = previousDate;
+        context.travelDateRaw = previousDateRaw;
       }
     }
 
@@ -2090,8 +2093,16 @@ export default async function handler(req, res) {
     }
 
     if (!result && context.pendingQuestion) {
-      if (context.pendingQuestion === "travel_date" && nlu.date && nlu.dateRole !== "arrival" && nlu.date >= new Date(Date.now()+7*3600000).toISOString().slice(0,10)) {
-        result = handlePending(nlu.date.split("-").reverse().join("/"), context, lang);
+      if (context.pendingQuestion === "travel_date" && message.chat?.type === "private") {
+        if (nlu.date && nlu.dateRole !== "arrival" && nlu.dateRole !== "range" && nlu.date >= new Date(Date.now()+7*3600000).toISOString().slice(0,10)) {
+          result = handlePending(nlu.date.split("-").reverse().join("/"), context, lang);
+        } else {
+          result = answer({
+            en:"Please specify the actual service date (for example, 20 December or YYYY-MM-DD), rather than just your arrival date or a date range.",
+            ru:"Укажите конкретную дату услуги (например, 20 декабря или ГГГГ-ММ-ДД), а не только дату прилёта или период пребывания.",
+            vi:"Vui lòng cho biết ngày sử dụng dịch vụ cụ thể (ví dụ 20/12), không chỉ ngày đến hoặc khoảng thời gian lưu trú."
+          }[lang],"travel_date",context.pendingData || {});
+        }
       } else if (context.pendingQuestion === "guest_count" && nlu.party.total !== null) {
         result = handlePending(String(nlu.party.total), context, lang);
       } else {
