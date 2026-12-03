@@ -152,6 +152,7 @@ button{border:0}
 .daoNote p{font-size:13px;line-height:1.6;color:#665b49}
 
 @media(min-width:461px){body{padding:0 0 40px}}
+.fxCard{display:grid;gap:9px;background:#fff;border:1px solid #dce9e1;padding:16px;border-radius:16px;margin-top:12px}.fxCard label{font-size:13px;font-weight:700;color:var(--green)}.fxCard input,.fxCard select{font:inherit;color:var(--ink);padding:10px;border:1px solid #dce9e1;border-radius:8px;width:100%;background:#fff}.fxCard button{background:var(--green);color:#fff;padding:12px;border-radius:10px;font-weight:800}.fxCard output{font-size:25px;font-weight:900;color:var(--green);overflow-wrap:anywhere}.fxCard small,.fxCard #fxStatus{font-size:12px;color:#52685e}.fxCard a{font-size:12px;text-decoration:underline;color:var(--green)}
 </style>
 </head>
 <body>
@@ -602,6 +603,22 @@ YdlMsnFDU5BZIekZ8370QXsAAAAAAAAAAAAA
       </div>
     </section>
 
+    <section class="section soft" id="utilities">
+      <div class="eyebrow" data-i18n="utilitiesEye">Полезные инструменты</div>
+      <div class="title" data-i18n="utilitiesTitle">Конвертер RUB / VND</div>
+      <div class="subtitle" data-i18n="utilitiesSub">Справочный курс Банка России, не банковское предложение.</div>
+      <div class="fxCard">
+        <label for="fxAmount" data-i18n="fxAmountLabel">Сумма</label>
+        <input id="fxAmount" type="number" min="0.01" max="1000000000000" step="any" value="10000" inputmode="decimal">
+        <label for="fxDirection" data-i18n="fxDirectionLabel">Направление</label>
+        <select id="fxDirection"><option value="RUB">RUB → VND</option><option value="VND">VND → RUB</option></select>
+        <button id="fxRefresh" type="button" data-i18n="fxRefreshLabel">Получить курс</button>
+        <div id="fxStatus" role="status" aria-live="polite"></div>
+        <output id="fxResult" for="fxAmount fxDirection"></output>
+        <small data-i18n="fxDisclaimer">Комиссии и итоговый курс зависят от банка. Это не сумма для оплаты бронирования.</small>
+        <a href="https://www.cbr.ru/eng/currency_base/daily/" target="_blank" rel="noopener noreferrer" data-i18n="fxSourceLabel">Официальный источник</a>
+      </div>
+    </section>
     <section class="section soft" id="destinations">
       <div class="eyebrow" data-i18n="regionEye">Куда поехать</div>
       <div class="title" data-i18n="regionTitle">Выберите направление</div>
@@ -751,6 +768,7 @@ let currentTour=null;
 
 const i18n={
 ru:{
+utilitiesEye:"Полезные инструменты",utilitiesTitle:"Конвертер RUB / VND",utilitiesSub:"Справочный курс Банка России, не банковское предложение.",fxAmountLabel:"Сумма",fxDirectionLabel:"Направление",fxRefreshLabel:"Получить курс",fxDisclaimer:"Комиссии и итоговый курс зависят от банка. Это не сумма для оплаты бронирования.",fxSourceLabel:"Официальный источник",
 regionEye:"Куда поехать",regionTitle:"Выберите направление",regionSub:"Идеи для самостоятельных поездок и местная поддержка.",
 topSub:"Надёжная поддержка во Вьетнаме",kicker:"Дананг • Хойан • Хюэ • Фукуок • Сайгон • Муйне",
 heroTitle:"Ваш местный помощник во Вьетнаме",
@@ -767,6 +785,7 @@ assist4t:"Не знаю, куда поехать",assist4s:"Помощник п�
 proofEye:"Реальные гости",proofTitle:"Не реклама. Настоящие поездки.",proofSub:"Фотографии гостей, реальные сообщения и отзывы после путешествий с GoVietStay.",proofCard1:"Встречаем гостей и остаёмся рядом",proofCard2:"Настоящий день у моря",proofCard3:"Маршрут, полный улыбок",proofCard4:"Ужин, который гости запоминают",proofCard5:"Настоящий отзыв после поездки",proofCard6:"«Мы ещё хотим другие путешествия вместе с вами»",proofCard7:"«Всё прошло замечательно»",proofCard8:"Улыбайтесь. Вы уже в раю.",footer1:"Надёжная местная поддержка",daoOnline:"Местный помощник • RU / EN"
 },
 en:{
+utilitiesEye:"Travel tools",utilitiesTitle:"RUB / VND converter",utilitiesSub:"Bank of Russia reference rate, not a bank offer.",fxAmountLabel:"Amount",fxDirectionLabel:"Direction",fxRefreshLabel:"Get reference rate",fxDisclaimer:"Fees and actual bank rates may differ. This is not a booking payment quote.",fxSourceLabel:"Official source",
 regionEye:"Where to go",regionTitle:"Choose your destination",regionSub:"Independent travel ideas and local support.",
 topSub:"Trusted Local Support in Vietnam",kicker:"Da Nang • Hoi An • Hue • Phu Quoc • Saigon • Mui Ne",
 heroTitle:"Your local travel companion in Vietnam",
@@ -816,6 +835,32 @@ const regions=[
 function renderRegions(){
  document.getElementById("regionList").innerHTML=regions.map(r=>`<a class="regionCard" href="${telegramBase}?start=${lang}_${r.id}">${r[lang]}<small>${lang==="ru"?r.descRu:r.descEn}</small></a>`).join("");
 }
+let fxRate=null,fxState="idle",fxLoading=false;
+function renderFx(){
+ const status=document.getElementById("fxStatus"),output=document.getElementById("fxResult");
+ const messages={ru:{idle:"Нажмите кнопку, чтобы получить курс.",loading:"Загрузка курса…",error:"Курс сейчас недоступен. Используйте официальный источник.",invalid:"Введите положительную сумму.",date:"Дата курса: "},en:{idle:"Press the button to retrieve the rate.",loading:"Loading reference rate…",error:"Reference rate unavailable. Check the official source.",invalid:"Enter a positive amount.",date:"Rate date: "}}[lang];
+ output.textContent="";
+ if(fxState!=="ready"||!fxRate){status.textContent=messages[fxState]||messages.idle;return;}
+ const amount=Number(document.getElementById("fxAmount").value),from=document.getElementById("fxDirection").value;
+ if(!Number.isFinite(amount)||amount<=0||amount>1e12){status.textContent=messages.invalid;return;}
+ const value=from==="RUB"?amount*fxRate.vndPerRub:amount/fxRate.vndPerRub;
+ status.textContent=messages.date+fxRate.date;
+ output.textContent="≈ "+new Intl.NumberFormat(lang==="ru"?"ru-RU":"en-US",{maximumFractionDigits:from==="RUB"?0:2}).format(value)+" "+(from==="RUB"?"VND":"RUB");
+}
+async function refreshFx(){
+ if(fxLoading)return;
+ fxLoading=true;fxRate=null;fxState="loading";renderFx();
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),6000);
+ try{
+  const response=await fetch("/api/rates",{cache:"no-store",signal:controller.signal});
+  if(!response.ok)throw Error("unavailable");
+  const r=await response.json();
+  if(r.ok!==true||r.type!=="reference_only"||!Number.isFinite(r.vndPerRub)||r.vndPerRub<=0||!/^\d{2}\.\d{2}\.\d{4}$/.test(r.date))throw Error("invalid rate");
+  const [d,m,y]=r.date.split(".").map(Number),stamp=Date.UTC(y,m-1,d),date=new Date(stamp);
+  if(date.getUTCDate()!==d||date.getUTCMonth()!==m-1||date.getUTCFullYear()!==y||stamp>Date.now()+86400000||Date.now()-stamp>4*86400000)throw Error("stale rate");
+  fxRate=r;fxState="ready";
+ }catch{fxRate=null;fxState="error";}finally{clearTimeout(timer);fxLoading=false;renderFx();}
+}
 function setLang(next){
   lang=next;
   document.documentElement.lang=next;
@@ -825,7 +870,7 @@ function setLang(next){
     const key=el.getAttribute("data-i18n");
     if(i18n[next][key]) el.textContent=i18n[next][key];
   });
-  renderFilters();renderTours();renderDao();renderRegions();
+  renderFilters();renderTours();renderDao();renderRegions();renderFx();
   if(currentTour && document.getElementById("detail").classList.contains("active")) openTour(currentTour.id);
 }
 
@@ -969,6 +1014,10 @@ function renderDao(){
 }
 
 document.getElementById("assistantLogo").src=document.querySelector(".brandLogo").src;
+document.getElementById("fxRefresh").addEventListener("click",refreshFx);
+document.getElementById("fxAmount").addEventListener("input",renderFx);
+document.getElementById("fxDirection").addEventListener("change",renderFx);
+renderFx();
 renderFilters();renderTours();renderDao();renderRegions();
 </script>
 </body>
