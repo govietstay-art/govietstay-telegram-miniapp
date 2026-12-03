@@ -25,7 +25,7 @@ const SERVICES={
  visa:/\b(?:visa|evisa|passport)\b|виз[ауые]|паспорт|thị thực|hộ chiếu/iu,
  price:/\b(?:price|cost|how much|quote)\b|сколько стоит|стоимост|цен[аыу]|bao nhiêu|báo giá/iu
 };
-const NUMS={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,"один":1,"одна":1,"два":2,"две":2,"двое":2,"три":3,"трое":3,"четыре":4,"четверо":4,"пять":5,"шесть":6,"семь":7,"восемь":8,"девять":9,"десять":10,"мột":1,"hai":2,"ba":3,"bốn":4,"năm":5,"sáu":6,"bảy":7,"tám":8,"chín":9,"mười":10};
+const NUMS={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,"один":1,"одна":1,"два":2,"две":2,"двое":2,"три":3,"трое":3,"четыре":4,"четверо":4,"пять":5,"шесть":6,"семь":7,"восемь":8,"девять":9,"десять":10,"một":1,"hai":2,"ba":3,"bốn":4,"năm":5,"sáu":6,"bảy":7,"tám":8,"chín":9,"mười":10};
 const NUM="(?:\\d{1,2}|"+Object.keys(NUMS).join("|")+")";
 const quantity=s=>/^\d+$/.test(s)?Number(s):NUMS[s];
 function countFor(t,unit){const m=t.match(new RegExp("(?:^|[^\\p{L}\\p{N}])("+NUM+")\\s*(?:"+unit+")(?!\\p{L})","iu"));const n=m?quantity(m[1].toLowerCase()):null;return n!==null&&n>=0&&n<=50?n:null;}
@@ -53,7 +53,9 @@ export function understand(raw,{today=new Date(Date.now()+7*3600000).toISOString
  const destinations=Object.entries(DESTINATIONS).filter(([,r])=>r.test(t)).map(([k])=>k);
  const services=Object.entries(SERVICES).filter(([,r])=>r.test(t)).map(([k])=>k);
  const adults=countFor(t,"adults?|grown.?ups?|взросл(?:ый|ых|ые|ого)|người lớn");
- const children=countFor(t,"children|child|kids?|реб[её]н(?:ок|ка|ку)|детей|дети|ребят|trẻ em|bé");
+ let children=countFor(t,"children|child|kids?|реб[её]н(?:ок|ка|ку)|детей|дети|ребят|trẻ em|bé");
+ // Infer one child only from an explicit singular conjunction, not an age or generic plural mention.
+ if(children===null&&/(?:\band (?:a|one) child\b|и\s+ребенок(?!\p{L})|và\s+một\s+(?:bé|trẻ em))/iu.test(t))children=1;
  let total=countFor(t,"people|persons?|guests?|человек(?:а)?|гост(?:ей|я)|người|khách");
  if(adults!==null&&children!==null)total=adults+children;
  if(total===null){const n=t.match(new RegExp("(?:^|\\s)(?:we are|there are|нас|chúng tôi có)\\s+("+NUM+")(?![\\p{L}\\p{N}])","iu"));if(n)total=quantity(n[1]);}
