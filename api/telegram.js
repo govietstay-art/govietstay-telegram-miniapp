@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { understand } from "../knowledge/nlu.mjs";
 import { retrieveKnowledge, validateDataset } from "../knowledge/engine.mjs";
 let KNOWLEDGE_RECORDS = [];
 try {
@@ -590,7 +591,7 @@ function detectExplicitLanguageSwitch(rawText) {
   };
 
   for (const [lang, phrases] of Object.entries(commands)) {
-    if (phrases.some((phrase) => text === phrase || text.includes(phrase))) {
+    if (phrases.some((phrase) => text === phrase)) {
       return lang;
     }
   }
@@ -1849,6 +1850,7 @@ export default async function handler(req, res) {
       widget_command: "/bana",
       knowledge_records: KNOWLEDGE_RECORDS.length,
       knowledge_engine: "approved_lexical_v1",
+      natural_language_engine: "deterministic_multilingual_v1",
       memory_storage: "volatile",
     });
   }
@@ -1891,9 +1893,34 @@ export default async function handler(req, res) {
     );
 
     const explicitLanguageSwitch = detectExplicitLanguageSwitch(rawText);
-
+    const nlu = understand(rawText,{language:lang});
     context.language = lang;
+    const previousDate = context.travelDate;
+    const previousDateRaw = context.travelDateRaw;
     enrichContext(text, context);
+    if (message.chat?.type === "private" && !text.startsWith("/")) {
+      if (nlu.destinations.length === 1) context.location = nlu.destinations[0];
+      if (nlu.party.total !== null) context.guestCount = nlu.party.total;
+      if (nlu.party.adults !== null) context.adultCount = nlu.party.adults;
+      if (nlu.party.children !== null) {
+        context.childCount = nlu.party.children;
+        context.children = nlu.party.children > 0;
+        if (!context.children) context.childAges = [];
+      }
+      if (nlu.party.childAges.length) { context.children = true; context.childAges = nlu.party.childAges; }
+      if (nlu.travelStyle) context.travelStyle = nlu.travelStyle;
+      if (nlu.dateRole === "arrival") {
+        context.arrivalDate = nlu.date;
+        context.travelDate = previousDate;
+        context.travelDateRaw = previousDateRaw;
+      } else if (nlu.dateRole === "range") {
+        context.travelDate = previousDate;
+        context.travelDateRaw = previousDateRaw;
+      } else if (nlu.date && nlu.date >= new Date(Date.now()+7*3600000).toISOString().slice(0,10)) {
+        context.travelDate = nlu.date;
+        context.travelDateRaw = nlu.date;
+      }
+    }
 
     if (message.chat?.type === "private" && (text === "/bana" || text.startsWith("/bana@") || /^(?:(?:ru|en|vi)_)?bana_widget$/.test(source || ""))) {
       clearPending(context);
@@ -2041,7 +2068,18 @@ export default async function handler(req, res) {
     const mayRetrieve = message.chat?.type === "private" && !criticalQuery && !detectedCombo &&
       !["medicine","visa","elderly","children","weather","booking"].includes(intent) &&
       (!context.pendingQuestion || explicitNewQuery);
-    if (mayRetrieve) {
+    if (message.chat?.type === "private" && !criticalQuery && !detectedCombo && nlu.intent === "advice" && context.location === "phuquoc" && context.travelStyle === "independent" && !["medicine","visa","weather"].includes(intent)) {
+      const tips = {
+        en: "For independent travel in Phu Quoc, I would plan the north and south on different days. North: Safari, VinWonders or Grand World. South: Hon Thom cable car and Sunset Town. You can choose the attractions, with transport and ticket assistance from GoVietStay rather than a group tour. Ticket prices and boat schedules require confirmation for your dates.",
+        ru: "Для самостоятельной поездки по Фукуоку рекомендую выделить разные дни на север и юг острова. Север: Safari, VinWonders или Grand World. Юг: канатная дорога Хон Тхом и Sunset Town. Вы можете выбрать места сами, а GoVietStay поможет с машиной и билетами без группового тура. Цены и расписание морских поездок нужно уточнять на ваши даты.",
+        vi: "Nếu tự khám phá Phú Quốc, nên dành các ngày riêng cho Bắc đảo và Nam đảo. Bắc đảo: Safari, VinWonders hoặc Grand World. Nam đảo: cáp treo Hòn Thơm và Sunset Town. GoVietStay hỗ trợ xe và vé, không cần mua tour ghép. Giá vé và lịch tàu cần xác nhận theo ngày."
+      };
+      const family = context.children ? {en:" With children, allow extra rest time and avoid packing too many activities into one day.",ru:" С детьми лучше предусмотреть время для отдыха и не перегружать день экскурсиями.",vi:" Nếu có trẻ em, nên chừa thời gian nghỉ và không xếp quá nhiều điểm trong ngày."}[lang] : "";
+      setTopic(context,"phuquoc");
+      result = answer(tips[lang] + family + "\n\nhttps://www.govietstay.com/ru/phu-quoc",null,{},true);
+      action = "nlu_personalized_guidance";
+    }
+    if (!result && mayRetrieve) {
       const hits = retrieveKnowledge(KNOWLEDGE_RECORDS,rawText,{lang,destination:context.location,limit:2});
       if (hits.length) {
         const pieces = hits.map(hit => hit.answer);
@@ -2052,7 +2090,13 @@ export default async function handler(req, res) {
     }
 
     if (!result && context.pendingQuestion) {
-      result = handlePending(text, context, lang);
+      if (context.pendingQuestion === "travel_date" && nlu.date && nlu.dateRole !== "arrival" && nlu.date >= new Date(Date.now()+7*3600000).toISOString().slice(0,10)) {
+        result = handlePending(nlu.date.split("-").reverse().join("/"), context, lang);
+      } else if (context.pendingQuestion === "guest_count" && nlu.party.total !== null) {
+        result = handlePending(String(nlu.party.total), context, lang);
+      } else {
+        result = handlePending(text, context, lang);
+      }
       if (result) action = "pending_followup";
     }
 
