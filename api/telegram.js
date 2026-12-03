@@ -1,3 +1,12 @@
+import { readFileSync } from "node:fs";
+import { retrieveKnowledge, validateDataset } from "../knowledge/engine.mjs";
+let KNOWLEDGE_RECORDS = [];
+try {
+  const data = JSON.parse(readFileSync(new URL("../knowledge/seed.json", import.meta.url), "utf8"));
+  if (validateDataset(data.records).length === 0) KNOWLEDGE_RECORDS = data.records;
+  else console.error("Knowledge dataset validation failed");
+} catch (_) { console.error("Knowledge dataset unavailable"); }
+
 const BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN;
 
 if (!BOT_TOKEN) {
@@ -1838,6 +1847,8 @@ export default async function handler(req, res) {
       memory_hours: 6,
       ai_api_cost: 0,
       widget_command: "/bana",
+      knowledge_records: KNOWLEDGE_RECORDS.length,
+      knowledge_engine: "approved_lexical_v1",
       memory_storage: "volatile",
     });
   }
@@ -2023,7 +2034,24 @@ export default async function handler(req, res) {
     let result = null;
     let action = "fallback";
 
-    if (context.pendingQuestion) {
+    // Only use approved travel guidance in private chats, never as a booking
+    // confirmation. Preserve the legacy collection flow for short follow-ups.
+    const criticalQuery = /(?:emergency|ambulance|hospital|police|urgent medical|visa|passport|полици|скорая|больниц|паспорт|виз[ауые]|cấp cứu|bệnh viện|hộ chiếu|thị thực)/iu.test(rawText);
+    const explicitNewQuery = /[?？]/.test(rawText) || /^(?:what|how|where|can|do|is|are|which|сколько|как|где|можно|что|какой|когда|bao nhiêu|ở đâu|có thể|tôi muốn)\s/iu.test(rawText);
+    const mayRetrieve = message.chat?.type === "private" && !criticalQuery && !detectedCombo &&
+      !["medicine","visa","elderly","children","weather","booking"].includes(intent) &&
+      (!context.pendingQuestion || explicitNewQuery);
+    if (mayRetrieve) {
+      const hits = retrieveKnowledge(KNOWLEDGE_RECORDS,rawText,{lang,destination:context.location,limit:2});
+      if (hits.length) {
+        const pieces = hits.map(hit => hit.answer);
+        const links = [...new Set(hits.map(hit=>hit.public_url).filter(Boolean))];
+        result = answer(pieces.join("\n\n") + (links.length ? "\n\n"+links.join("\n") : ""),null,{},true);
+        action = "knowledge_retrieval";
+      }
+    }
+
+    if (!result && context.pendingQuestion) {
       result = handlePending(text, context, lang);
       if (result) action = "pending_followup";
     }
@@ -2040,7 +2068,11 @@ export default async function handler(req, res) {
     }
 
     if (!result) {
-      result = fallback(context, lang);
+      result = answer({
+        en:"I don't have verified information for that specific question yet. Please tell us the destination and what you need, or use the contact button for personal assistance.",
+        ru:"У меня пока нет проверенной информации по этому вопросу. Уточните направление и ваш запрос или воспользуйтесь кнопкой связи с командой.",
+        vi:"Tôi chưa có thông tin đã kiểm chứng cho câu hỏi này. Bạn có thể cho biết điểm đến và nhu cầu hoặc dùng nút liên hệ để được hỗ trợ trực tiếp."
+      }[lang],null,{},true);
     }
 
     calculateLeadScore(context, intent);
