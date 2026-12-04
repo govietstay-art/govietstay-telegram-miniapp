@@ -2,7 +2,7 @@
 function priorityReply(raw,ctx,lang){
  const q=String(raw||"").normalize("NFKC").toLowerCase().replace(/ё/g,"е");
  const t=(r,e,v)=>({ru:r,en:e,vi:v||e}[lang]||e);
- const medical=/(скор[аоу]|скоро[йю]|температур[ауы]|рвот|тошн|больниц|врач|доктор|укус|медуз|авари|кровотеч|потерял сознание|сильная боль|не дыш|fever|vomit|ambulance|need (a )?doctor|medical emergency|hospital|jellyfish|motorbike accident|bike accident|chest pain|can't breathe|unconscious|bleeding|cấp cứu|sốt cao|tai nạn|khó thở)/i.test(q);
+ const medical=/(скор(?:ая|ой|ую|ую медицинскую)\s+помощ|вызвать скорую|номер скорой|температур[ауы]|рвот|тошн|больниц|врач|доктор|укус|медуз|авари|кровотеч|потерял сознание|сильная боль|не дыш|fever|vomit|ambulance|need (a )?doctor|medical emergency|hospital|jellyfish|motorbike accident|bike accident|chest pain|can't breathe|unconscious|bleeding|cấp cứu|sốt cao|tai nạn|khó thở)/i.test(q);
  const area=q.match(/hoi an|хойан|hội an|da nang|danang|дананг|đà nẵng|phu quoc|фукуок|phú quốc|nha trang|нячанг|hanoi|ханой|ho chi minh|saigon|сайгон|хошимин|hue|хюэ/i)?.[0];
  const follow=ctx.pendingQuestion==="medical_area"&&!!area;
  if(medical||follow){
@@ -18,7 +18,8 @@ function priorityReply(raw,ctx,lang){
  if(/жив[оы][йм].*человек|менеджер|оператор|сотрудник|реальн.*человек|real person|human|talk to (a |the )?(manager|staff|person)|speak to (a |the )?(manager|staff|person)|nhân viên|người thật/i.test(q))return {action:"priority_human",text:t("Конечно. Свяжитесь с командой GoVietStay напрямую через WhatsApp: https://wa.me/84937762607. Укажите вопрос и номер брони, если есть. Время ответа зависит от доступности команды; при экстренной ситуации звоните 112/115.","Of course. Contact the GoVietStay team directly on WhatsApp: https://wa.me/84937762607. Include your question and booking reference if available. Response time depends on staff availability; in an emergency call 112/115.","Bạn có thể liên hệ trực tiếp nhân viên qua https://wa.me/84937762607. Thời gian phản hồi tùy tình trạng nhân viên; khẩn cấp gọi 112/115.")};
  const nations=[[/росси[яиюй]|россиян|russian|russia|người nga/i,"ru"],[/казахстан|казах|kazakh/i,"kz"],[/беларус|белорус|belarus/i,"by"],[/узбекистан|узбек|uzbek/i,"uz"],[/кыргыз|киргиз|kyrgyz/i,"kg"]];
  const nation=nations.find(x=>x[0].test(q))?.[1];
- const visa=/(виз[ауые]|безвиз|e.?visa|visa|thị thực)/i.test(q);
+ const card=/(?:visa|виза)\s*(?:card|карт[а-я]*)|(?:card|карт[а-я]*)\s*(?:visa|виза)|mastercard|visa payment|visa debit|visa credit/i.test(q);
+ const visa=!card&&/(виз[ауые]|безвиз|e.?visa|\bvisa\b|thị thực)/i.test(q);
  if(visa||(ctx.pendingQuestion==="visa_nationality"&&nation)){
   const country=nation||((ctx.activeTopic==="visa"||ctx.pendingQuestion==="visa_nationality")?ctx.visaNation:null);
   const fees=t("Если нужна электронная виза, государственный сбор — 25 USD (однократная) / 50 USD (многократная). Подать самостоятельно: https://evisa.gov.vn. Услуги GoVietStay не обязательны; актуальную цену уточняйте на https://www.govietstay.com/visa.","If an e-visa is needed, the government fee is USD 25 single-entry / USD 50 multiple-entry. Apply yourself at https://evisa.gov.vn. GoVietStay assistance is optional; see https://www.govietstay.com/visa for current service terms.","Nếu cần eVisa, lệ phí nhà nước 25 USD một lần / 50 USD nhiều lần; tự nộp tại https://evisa.gov.vn. Dịch vụ hỗ trợ là tùy chọn.");
