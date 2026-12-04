@@ -98,7 +98,7 @@ const COMBO_BOOK = {
   combo1: {
     id: "combo1",
     code: "COMBO 1",
-    duration: { days: 2, nights: 1 },
+    duration: { days: 2, nights: 0 },
     pricePerPerson: 2660000,
     individualTotal: 2800000,
     savingPerPerson: 140000,
@@ -115,9 +115,9 @@ const COMBO_BOOK = {
       ru: "Комбо 1 – Классический Дананг"
     },
     summary: {
-      vi: "2 ngày 1 đêm: Bà Nà Hills & Cầu Vàng; Rừng dừa thuyền thúng + Phố cổ Hội An.",
-      en: "2 days / 1 night: Ba Na Hills & Golden Bridge; Coconut Forest basket boat + Hoi An Ancient Town.",
-      ru: "2 дня / 1 ночь: Бана Хиллс и Золотой мост; кокосовый лес, лодки-корзины и Старый город Хойана."
+      vi: "2 ngày tham quan: Bà Nà Hills & Cầu Vàng; Rừng dừa thuyền thúng + Phố cổ Hội An.",
+      en: "2 excursion days: Ba Na Hills & Golden Bridge; Coconut Forest basket boat + Hoi An Ancient Town.",
+      ru: "2 экскурсионных дня: Бана Хиллс и Золотой мост; кокосовый лес, лодки-корзины и Старый город Хойана."
     },
     bestFor: {
       vi: ["Khách lần đầu", "Gia đình", "Cặp đôi", "Nhóm bạn", "Lưu trú 3–4 ngày"],
@@ -129,7 +129,7 @@ const COMBO_BOOK = {
   combo2: {
     id: "combo2",
     code: "COMBO 2",
-    duration: { days: 2, nights: 1 },
+    duration: { days: 2, nights: 0 },
     pricePerPerson: 2090000,
     individualTotal: 2200000,
     savingPerPerson: 110000,
@@ -146,9 +146,9 @@ const COMBO_BOOK = {
       ru: "Комбо 2 – Море и наследие"
     },
     summary: {
-      vi: "2 ngày 1 đêm: Cù Lao Chàm lặn ngắm san hô; Rừng dừa thuyền thúng + Phố cổ Hội An.",
-      en: "2 days / 1 night: Cham Island snorkeling; Coconut Forest basket boat + Hoi An Ancient Town.",
-      ru: "2 дня / 1 ночь: остров Чам и снорклинг; кокосовый лес, лодки-корзины и Старый город Хойана."
+      vi: "2 ngày tham quan: Cù Lao Chàm lặn ngắm san hô; Rừng dừa thuyền thúng + Phố cổ Hội An.",
+      en: "2 excursion days: Cham Island snorkeling; Coconut Forest basket boat + Hoi An Ancient Town.",
+      ru: "2 экскурсионных дня: остров Чам и снорклинг; кокосовый лес, лодки-корзины и Старый город Хойана."
     },
     bestFor: {
       vi: ["Khách Nga", "Người trẻ", "Cặp đôi", "Gia đình có trẻ em", "Khách chỉ có 2 ngày"],
@@ -161,7 +161,7 @@ const COMBO_BOOK = {
   combo3: {
     id: "combo3",
     code: "COMBO 3",
-    duration: { days: 3, nights: 2 },
+    duration: { days: 3, nights: 0 },
     pricePerPerson: 3500000,
     individualTotal: 3750000,
     savingPerPerson: 250000,
@@ -179,9 +179,9 @@ const COMBO_BOOK = {
       ru: "Комбо 3 – Топ 3 Центрального Вьетнама"
     },
     summary: {
-      vi: "3 ngày 2 đêm: Bà Nà Hills; Cù Lao Chàm; Rừng dừa thuyền thúng + Phố cổ Hội An.",
-      en: "3 days / 2 nights: Ba Na Hills; Cham Island; Coconut Forest basket boat + Hoi An Ancient Town.",
-      ru: "3 дня / 2 ночи: Бана Хиллс; остров Чам; кокосовый лес, лодки-корзины и Старый город Хойана."
+      vi: "3 ngày tham quan: Bà Nà Hills; Cù Lao Chàm; Rừng dừa thuyền thúng + Phố cổ Hội An.",
+      en: "3 excursion days: Ba Na Hills; Cham Island; Coconut Forest basket boat + Hoi An Ancient Town.",
+      ru: "3 экскурсионных дня: Бана Хиллс; остров Чам; кокосовый лес, лодки-корзины и Старый город Хойана."
     },
     bestFor: {
       vi: ["Khách lần đầu", "Gia đình", "Cặp đôi", "Khách Nga", "Lưu trú 4–6 ngày"],
@@ -194,7 +194,7 @@ const COMBO_BOOK = {
   combo4: {
     id: "combo4",
     code: "COMBO 4",
-    duration: { days: 3, nights: 2 },
+    duration: { days: 3, nights: 0 },
     pricePerPerson: 3995000,
     individualTotal: 4250000,
     savingPerPerson: 255000,
@@ -214,9 +214,9 @@ const COMBO_BOOK = {
       ru: "Комбо 4 – Культурное путешествие по Центральному Вьетнаму"
     },
     summary: {
-      vi: "3 ngày 2 đêm: Bà Nà Hills; Rừng dừa + Hội An; Cố đô Huế.",
-      en: "3 days / 2 nights: Ba Na Hills; Coconut Forest + Hoi An; Hue Imperial City.",
-      ru: "3 дня / 2 ночи: Бана Хиллс; кокосовый лес + Хойан; Императорский город Хюэ."
+      vi: "3 ngày tham quan: Bà Nà Hills; Rừng dừa + Hội An; Cố đô Huế.",
+      en: "3 excursion days: Ba Na Hills; Coconut Forest + Hoi An; Hue Imperial City.",
+      ru: "3 экскурсионных дня: Бана Хиллс; кокосовый лес + Хойан; Императорский город Хюэ."
     },
     bestFor: {
       vi: ["Khách châu Âu", "Người lớn tuổi", "Gia đình", "Người yêu lịch sử", "Lưu trú 4–6 ngày"],
@@ -261,7 +261,7 @@ function comboPriceAnswer(comboId, lang, guestCount = null) {
       `• Giá combo tham khảo: ${formatVND(combo.pricePerPerson)}/người`,
       `• Tiết kiệm: ${formatVND(combo.savingPerPerson)}/người`,
       "",
-      "Giá áp dụng với hướng dẫn viên tiếng Anh. Hướng dẫn viên tiếng Nga: vui lòng liên hệ GoVietStay để xác nhận.",
+      "Giá không bao gồm lưu trú; áp dụng với hướng dẫn viên tiếng Anh. Hướng dẫn viên tiếng Nga: vui lòng liên hệ GoVietStay để xác nhận.",
       combo.weatherDependent
         ? "Lưu ý: phần Cù Lao Chàm phụ thuộc tình trạng biển và quyết định của cảng."
         : null
@@ -273,7 +273,7 @@ function comboPriceAnswer(comboId, lang, guestCount = null) {
       `• Indicative combo price: ${formatVND(combo.pricePerPerson)} per person`,
       `• Saving: ${formatVND(combo.savingPerPerson)} per person`,
       "",
-      "The listed price applies with an English-speaking guide. For a Russian-speaking guide, please contact GoVietStay for confirmation.",
+      "Accommodation is excluded; the listed price applies with an English-speaking guide. For a Russian-speaking guide, please contact GoVietStay for confirmation.",
       combo.weatherDependent
         ? "Note: the Cham Island day depends on sea conditions and port approval."
         : null
@@ -285,7 +285,7 @@ function comboPriceAnswer(comboId, lang, guestCount = null) {
       `• Ориентировочная цена комбо: ${formatVND(combo.pricePerPerson)} с человека`,
       `• Экономия: ${formatVND(combo.savingPerPerson)} с человека`,
       "",
-      "Указанная цена действует с англоговорящим гидом. Русскоговорящий гид — по запросу, стоимость подтверждает GoVietStay.",
+      "Проживание не включено; указанная цена действует с англоговорящим гидом. Русскоговорящий гид — по запросу, стоимость подтверждает GoVietStay.",
       combo.weatherDependent
         ? "Важно: день на острове Чам зависит от состояния моря и разрешения порта."
         : null
@@ -1892,6 +1892,17 @@ export default async function handler(req, res) {
       saveContext(message, context);
       const action = await sendBanaEstimate(chatId, lang, context);
       return res.status(200).json({ ok: true, action, language: lang });
+    }
+
+    const startCombo = source?.match(/^(?:(?:ru|en|vi)_)?(combo[1-4])$/)?.[1];
+    if (message.chat?.type === "private" && startCombo) {
+      clearPending(context);
+      context.activeCombo = startCombo;
+      const result = comboPriceAnswer(startCombo, lang);
+      applyAnswer(context, result);
+      saveContext(message, context);
+      await sendMessage(chatId, result.text, {reply_markup: buttons(lang, context)});
+      return res.status(200).json({ok:true,action:"combo_deeplink",language:lang});
     }
 
     if (explicitLanguageSwitch) {
