@@ -1,3 +1,4 @@
+import "../knowledge.js";
 const BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN;
 
 if (!BOT_TOKEN) {
@@ -1832,6 +1833,7 @@ export default async function handler(req, res) {
       brand: "GoVietStay",
       languages: ["vi", "en", "ru"],
       language_detection: true,
+      knowledge_guides: globalThis.GVS_KNOWLEDGE?.guides.length || 0,
       price_book: true,
       combo_book: true,
       combos: 4,
@@ -2026,6 +2028,19 @@ export default async function handler(req, res) {
     if (context.pendingQuestion) {
       result = handlePending(text, context, lang);
       if (result) action = "pending_followup";
+    }
+
+    if (!result && !context.pendingQuestion && !detectedCombo && !["price","booking","book","contact"].includes(intent) && !text.startsWith("/")) {
+      const guide = globalThis.GVS_KNOWLEDGE?.lookup(rawText, lang);
+      if (guide) {
+        const stale = guide.reviewAfter && guide.reviewAfter <= new Date().toISOString().slice(0,10);
+        const title = guide[lang];
+        const warning = lang === "ru" ? "Срок проверки истёк. Уточните актуальные сведения по источнику." : "Review due. Check the source for current details.";
+        const body = stale ? warning : (lang === "ru" ? guide.r : guide.e).join("\n\n");
+        const source = guide.source ? "\n\n" + (lang === "ru" ? "Источник: " : "Source: ") + guide.source : "";
+        result = answer(title + "\n\n" + body + source, null, {}, true);
+        action = "knowledge_guide";
+      }
     }
 
     if (!result && intent) {
