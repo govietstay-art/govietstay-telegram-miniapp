@@ -1,0 +1,206 @@
+{
+  "schema_version": 1,
+  "source_label": "GoVietStay-Assistant2-Research-2026-12-03.zip",
+  "survey_date": "2026-12-03",
+  "intake_date": "2026-12-04",
+  "source_scope": "Owner-provided research archive; aggregate counts recomputed from CSV/JSON. Do not publish raw questions, source identifiers or user text in public Git. Survey counts are not search volume or representative population estimates.",
+  "counts": {
+    "archive_files": 14,
+    "questions": 2715,
+    "unique_ids": 2715,
+    "ru": 2458,
+    "en": 254,
+    "bilingual_synthesized": 3,
+    "unverified": 2712,
+    "answered": 3,
+    "service_rows": 43,
+    "keyword_rows": 1142,
+    "issue_rows": 855
+  },
+  "source_bias": {
+    "travelask_ru": 2458,
+    "stackexchange_travel": 187,
+    "reddit": 29,
+    "notes": "Russian sample dominated by one platform. Machine translations not editorially checked. README describes raw/ and scripts/ but neither included in ZIP. No independent raw crawl replay. Keyword search volumes unavailable."
+  },
+  "topics": {
+    "transfer-transport": 543,
+    "payments-exchange": 455,
+    "visa": 344,
+    "shopping": 237,
+    "tickets-attractions": 157,
+    "long-stay": 144,
+    "accommodation": 129,
+    "food": 129,
+    "esim": 109,
+    "emergency-health": 106,
+    "weather": 97,
+    "beaches-sea": 73,
+    "tours": 60,
+    "customs": 35,
+    "destination-choice": 31,
+    "cruise": 27,
+    "insurance": 26,
+    "safety": 13
+  },
+  "destinations": {
+    "phuquoc": 557,
+    "saigon": 485,
+    "danang": 468,
+    "nhatrang": 376,
+    "general": 372,
+    "hanoi": 352,
+    "halong": 43,
+    "muine": 43,
+    "hoian": 7,
+    "dalat": 5,
+    "vungtau": 4,
+    "hue": 1,
+    "longthanh": 1,
+    "phumy-phuocan": 1
+  },
+  "audit": {
+    "severity": {
+      "P1": 10,
+      "P2": 198,
+      "P3": 647
+    },
+    "pages_checked": 1319,
+    "pages_200": 1190,
+    "pages_404": 129,
+    "url_records": 2422,
+    "price_records": 1223,
+    "notes": "Reported crawl on Dec 3, not current independent verification. Issue rows overlap; do not equate row counts with distinct bugs."
+  },
+  "release": {
+    "miniapp_commit": "00016fd92b8325a8f860e27cf85b810b776293b9",
+    "guide_count": 34,
+    "new_guides": 10,
+    "bot_candidate_commit": "bd1c691fccb19fcf7ece46fcda985aae9b3896d1",
+    "bot_release": "not_deployed"
+  },
+  "work_queue": [
+    {
+      "id": "KB-P0-01",
+      "priority": "P0",
+      "area": "transport",
+      "count": 543,
+      "deliverables": [
+        "airport arrival by destination",
+        "public bus and train official booking",
+        "ride hailing comparison",
+        "ferry and separate ticket transfer buffers"
+      ],
+      "gate": "operator/source link and date; no unverified fare, schedule or availability"
+    },
+    {
+      "id": "KB-P0-02",
+      "priority": "P0",
+      "area": "money",
+      "count": 455,
+      "deliverables": [
+        "ATM directory by bank/card network/city",
+        "licensed exchange and net VND comparison",
+        "RUB conversion and QR compatibility",
+        "backup payment and fraud prevention"
+      ],
+      "gate": "no universal free ATM or unsupported payment route; verify provider"
+    },
+    {
+      "id": "KB-P0-03",
+      "priority": "P0",
+      "area": "visa",
+      "count": 344,
+      "deliverables": [
+        "Russia, Kazakhstan, Uzbekistan, Belarus nationality-specific guides",
+        "Phu Quoc-only exemption",
+        "evisa official portal",
+        "overstay and onward travel questions"
+      ],
+      "gate": "official legal text + date/conditions; specialist review for unclear eligibility"
+    },
+    {
+      "id": "KB-P1-01",
+      "priority": "P1",
+      "area": "long-stay and accommodation",
+      "count": 273,
+      "deliverables": [
+        "rental checklist",
+        "neighborhood choices",
+        "contracts/deposit/utilities",
+        "scam prevention"
+      ],
+      "gate": "no unverified inventory or pricing"
+    },
+    {
+      "id": "KB-P1-02",
+      "priority": "P1",
+      "area": "food and shopping",
+      "count": 366,
+      "deliverables": [
+        "local dishes and markets",
+        "CIS food map by destination",
+        "shopping and daily essentials"
+      ],
+      "gate": "verify address, source, actual cuisine; no inferred ownership or fake reviews"
+    },
+    {
+      "id": "KB-P1-03",
+      "priority": "P1",
+      "area": "esim and safety",
+      "count": 228,
+      "deliverables": [
+        "operator offer conditions",
+        "phone compatibility",
+        "consular and emergency resources",
+        "insurance coverage questions"
+      ],
+      "gate": "official current sources and emergency verification"
+    },
+    {
+      "id": "KB-P1-04",
+      "priority": "P1",
+      "area": "destinations",
+      "deliverables": [
+        "extend Nha Trang and Hanoi coverage after six core destinations",
+        "cruise port logistics"
+      ],
+      "gate": "no port/flight opening claims without current verification"
+    },
+    {
+      "id": "WEB-P0-01",
+      "priority": "P0",
+      "area": "website correctness",
+      "deliverables": [
+        "audit 129 reported satellite 404 links and fix cross-host targets",
+        "review privacy/terms/cancellation disclosures",
+        "consolidate inconsistent deposit and price claims"
+      ],
+      "gate": "reproduce first; owner confirms canonical commercial policies and prices before edits"
+    },
+    {
+      "id": "SEO-P1-01",
+      "priority": "P1",
+      "area": "SEO/GEO/AEO",
+      "deliverables": [
+        "cluster 1142 keyword rows, map to canonical URLs, avoid duplicate pages",
+        "43 reported English pages without Russian counterpart",
+        "verify hreflang, sitemap and indexability",
+        "answer-first pages with official sources"
+      ],
+      "gate": "no fabricated search volume; confirm crawl and index status independently"
+    },
+    {
+      "id": "TECH-P0-01",
+      "priority": "P0",
+      "area": "Telegram",
+      "deliverables": [
+        "validate initData server-side before trust",
+        "Bot/Mini App shared reviewed corpus",
+        "secure webhook + idempotency + Admin consent flow",
+        "real device and production smoke tests"
+      ],
+      "gate": "no new paid platform or Serverless access assumption; no production webhook change before verification"
+    }
+  ]
+}
