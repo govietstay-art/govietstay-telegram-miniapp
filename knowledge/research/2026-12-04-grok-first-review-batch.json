@@ -1,0 +1,476 @@
+{
+  "schema_version": 1,
+  "generated_on": "2026-12-04",
+  "notes": "Ten original GoVietStay bilingual guides derived from the owner's Grok research, with official-source excerpts checked. Candidate only for BOT; no raw social posts or full research archive committed. Full approval, duplication review, and source review are required before enabling bot retrieval.",
+  "records": [
+    {
+      "id": "gvs-mir-atm",
+      "destination": "general",
+      "title": {
+        "en": "Where to look for Mir-compatible ATMs?",
+        "ru": "Где искать банкоматы для карт «Мир»?"
+      },
+      "answer": {
+        "en": "Start with Vietnam–Russia Bank's official ATM directory and ask your card issuer whether your specific Mir card supports withdrawals.\nOlder compatibility lists do not guarantee current acceptance. Confirm the ATM, fees and limit before traveling.\nKeep a lawful backup payment method. Never disclose PINs or verification codes to intermediaries.",
+        "ru": "Начните с официального списка банкоматов Vietnam–Russia Bank (VRB) и уточните возможность снятия по вашей конкретной карте у банка-эмитента.\nСтарые списки совместимости не гарантируют работу карты сегодня. Проверьте банкомат, комиссии, лимит и доступность непосредственно перед поездкой.\nНе рассчитывайте на одну карту. Подготовьте законный резервный способ оплаты; не передавайте PIN и коды подтверждения посредникам."
+      },
+      "aliases": [
+        "Где искать банкоматы для карт «Мир»?",
+        "Where to look for Mir-compatible ATMs?",
+        "банкоматы",
+        "карты",
+        "россия",
+        "russian",
+        "card"
+      ],
+      "intents": [
+        "logistical"
+      ],
+      "source_type": "external_research",
+      "source_urls": [
+        "https://www.vrbank.com.vn/en/vrb-branches"
+      ],
+      "source_checked_on": "2026-12-04",
+      "information_type": "official_source_guidance",
+      "refresh_after": "2027-01-03",
+      "public_url": null,
+      "status": "candidate",
+      "reviewed_on": null,
+      "visibility": "review_only",
+      "requires_live_confirmation": true,
+      "research_id": "SVC-MONEY-02"
+    },
+    {
+      "id": "gvs-crossborder-qr",
+      "destination": "general",
+      "title": {
+        "en": "Can I scan a Vietnamese QR with my bank app?",
+        "ru": "Можно ли платить QR-кодом из приложения моего банка?"
+      },
+      "answer": {
+        "en": "A Vietnamese QR code alone does not mean your foreign bank app can pay it. The bank and merchant must support the cross-border payment route.\nNAPAS's November 2026 announcement lists six connected markets; Russia, Kazakhstan and Uzbekistan are not listed in that announcement.\nConfirm compatibility, currency, fees and recipient before paying. Do not send money via unverified intermediaries.",
+        "ru": "Наличие VietQR не означает, что иностранное банковское приложение сможет провести оплату. Для международных QR-платежей необходима поддержка конкретного банка и торговой точки.\nВ опубликованном NAPAS сообщении от ноября 2026 года перечислены шесть подключённых рынков; Россия, Казахстан и Узбекистан в этом перечне не указаны.\nПеред оплатой подтвердите совместимость, валюту, комиссию и получателя. Не отправляйте деньги через непроверенных посредников."
+      },
+      "aliases": [
+        "Можно ли платить QR-кодом из приложения моего банка?",
+        "Can I scan a Vietnamese QR with my bank app?",
+        "vietqrglobal",
+        "napas",
+        "сбербанк",
+        "казахстан",
+        "узбекистан",
+        "платеж",
+        "scan",
+        "bank"
+      ],
+      "intents": [
+        "logistical"
+      ],
+      "source_type": "external_research",
+      "source_urls": [
+        "https://napas.com.vn/vietqrglobal-dong-hanh-cung-du-khach-tren-hanh-trinh-kham-pha-viet-nam-182261103091154514.htm"
+      ],
+      "source_checked_on": "2026-12-04",
+      "information_type": "official_source_guidance",
+      "refresh_after": "2027-01-03",
+      "public_url": null,
+      "status": "candidate",
+      "reviewed_on": null,
+      "visibility": "review_only",
+      "requires_live_confirmation": true,
+      "research_id": "SVC-MONEY-05"
+    },
+    {
+      "id": "gvs-free-esim",
+      "destination": "general",
+      "title": {
+        "en": "How to get a free tourist eSIM after landing?",
+        "ru": "Как получить бесплатную eSIM после прилёта?"
+      },
+      "answer": {
+        "en": "MobiFone advertises 10 GB for 24 hours for international visitors who meet its registration conditions. Check the current offer with the operator.\nCheck that your phone supports eSIM and is unlocked. Register only through the official operator and follow its activation instructions.\nCheck top-up prices before the free package ends. Never post passport photos in public chats.",
+        "ru": "MobiFone публикует предложение для международных туристов: 10 ГБ на 24 часа при выполнении условий регистрации. Проверьте актуальное предложение на сайте оператора.\nУбедитесь, что телефон поддерживает eSIM и не привязан к другому оператору. Пройдите регистрацию только на официальном сайте и следуйте инструкции по активации.\nПосле окончания бесплатного пакета проверьте стоимость пополнения. Не отправляйте фото паспорта в публичные чаты."
+      },
+      "aliases": [
+        "Как получить бесплатную eSIM после прилёта?",
+        "How to get a free tourist eSIM after landing?",
+        "бесплатная",
+        "esim",
+        "интернет",
+        "мобифон",
+        "free",
+        "mobile",
+        "data"
+      ],
+      "intents": [
+        "logistical"
+      ],
+      "source_type": "external_research",
+      "source_urls": [
+        "https://www.mobifone.vn/esimairport"
+      ],
+      "source_checked_on": "2026-12-04",
+      "information_type": "official_source_guidance",
+      "refresh_after": "2027-01-03",
+      "public_url": null,
+      "status": "candidate",
+      "reviewed_on": null,
+      "visibility": "review_only",
+      "requires_live_confirmation": true,
+      "research_id": "SVC-ESIM-01"
+    },
+    {
+      "id": "gvs-train-book",
+      "destination": "general",
+      "title": {
+        "en": "Where to buy Vietnamese train tickets?",
+        "ru": "Где купить билет на поезд во Вьетнаме?"
+      },
+      "answer": {
+        "en": "Start at the official Vietnam Railways service, dsvn.vn. Choose station, date and seat or berth; review the total price and refund terms.\nMatch passenger details to the travel document. Keep the ticket and booking code and bring the document used for purchase.\nConfirm departure time and station. If a foreign card fails, ask the railway or an official ticket office for alternatives.",
+        "ru": "Начните с официального сервиса Вьетнамских железных дорог dsvn.vn. Выберите станцию, дату и подходящее место; проверьте итоговую цену и условия возврата.\nВведите данные пассажира точно как в документе. Сохраните билет и код бронирования; возьмите документ, указанный при покупке.\nПроверьте время отправления и станцию. Если иностранная карта не проходит, уточните альтернативу у железной дороги или официальной кассы."
+      },
+      "aliases": [
+        "Где купить билет на поезд во Вьетнаме?",
+        "Where to buy Vietnamese train tickets?",
+        "купить",
+        "билет",
+        "поезд",
+        "dsvn",
+        "train",
+        "booking",
+        "railway",
+        "sleeper"
+      ],
+      "intents": [
+        "logistical"
+      ],
+      "source_type": "external_research",
+      "source_urls": [
+        "https://giavere.dsvn.vn/dsvn/huong-dan-mua-ve"
+      ],
+      "source_checked_on": "2026-12-04",
+      "information_type": "official_source_guidance",
+      "refresh_after": "2027-01-03",
+      "public_url": null,
+      "status": "candidate",
+      "reviewed_on": null,
+      "visibility": "review_only",
+      "requires_live_confirmation": true,
+      "research_id": "SVC-TRN-01"
+    },
+    {
+      "id": "gvs-insurance",
+      "destination": "general",
+      "title": {
+        "en": "What should travel insurance cover?",
+        "ru": "Что проверить в туристической страховке?"
+      },
+      "answer": {
+        "en": "Vietnam's tourism portal recommends arranging travel insurance before departure. Check destination coverage, dates, emergency care and medical transport.\nFor motorbikes, diving, water sports or trips with children, confirm activity-specific exclusions and conditions.\nKeep the assistance contact and policy accessible. In an emergency, contact local emergency services; do not wait for an insurer or chatbot.",
+        "ru": "Официальный туристический портал Вьетнама рекомендует оформить страховку до поездки. Проверьте территорию, даты, экстренную помощь и медицинскую транспортировку.\nЕсли планируете мотобайк, дайвинг, водные развлечения или поездки с детьми, уточните исключения и условия именно для этих занятий.\nСохраните номер ассистанса и полис отдельно. При экстренной ситуации обращайтесь к местным службам; не ждите ответа страховой или чат-бота."
+      },
+      "aliases": [
+        "Что проверить в туристической страховке?",
+        "What should travel insurance cover?",
+        "страховка",
+        "медицина",
+        "страховой",
+        "полис",
+        "insurance",
+        "medical",
+        "coverage"
+      ],
+      "intents": [
+        "safety"
+      ],
+      "source_type": "external_research",
+      "source_urls": [
+        "https://vietnam.travel/plan-your-trip/health-safety/"
+      ],
+      "source_checked_on": "2026-12-04",
+      "information_type": "official_source_guidance",
+      "refresh_after": "2027-01-03",
+      "public_url": null,
+      "status": "candidate",
+      "reviewed_on": null,
+      "visibility": "review_only",
+      "requires_live_confirmation": true,
+      "research_id": "SVC-INS-01"
+    },
+    {
+      "id": "gvs-ru-visa",
+      "destination": "general",
+      "title": {
+        "en": "Russian passport: how long is visa-free stay?",
+        "ru": "Россия: сколько дней можно быть во Вьетнаме без визы?"
+      },
+      "answer": {
+        "en": "Published Resolution 44/NQ-CP grants eligible Russian citizens visa-free stays of up to 45 days from entry. Its stated validity is 15 March 2025 through 14 March 2028.\nFor a longer trip, check the official e-visa route at evisa.gov.vn before travel. Do not assume automatic extension.\nRules can change. Confirm nationality, stay duration and entry conditions with official authorities before buying tickets.",
+        "ru": "Согласно опубликованному Постановлению 44/NQ-CP, граждане России могут пользоваться безвизовым пребыванием до 45 дней с даты въезда при соблюдении условий. Указанный срок действия режима — 15.03.2025–14.03.2028.\nЕсли планируете оставаться дольше, проверьте возможность электронной визы до поездки на evisa.gov.vn. Не считайте автоматическое продление гарантированным.\nПравила могут измениться. До покупки билетов сверяйте гражданство, срок пребывания и условия въезда по официальным источникам."
+      },
+      "aliases": [
+        "Россия: сколько дней можно быть во Вьетнаме без визы?",
+        "Russian passport: how long is visa-free stay?",
+        "россия",
+        "россиян",
+        "дней",
+        "безвиз",
+        "russian",
+        "passport",
+        "visa",
+        "days"
+      ],
+      "intents": [
+        "logistical"
+      ],
+      "source_type": "external_research",
+      "source_urls": [
+        "https://vietnam.travel/things-to-do/viet-nam-waives-visas-citizens-12-countries/"
+      ],
+      "source_checked_on": "2026-12-04",
+      "information_type": "official_source_guidance",
+      "refresh_after": "2027-01-03",
+      "public_url": null,
+      "status": "candidate",
+      "reviewed_on": null,
+      "visibility": "review_only",
+      "requires_live_confirmation": true,
+      "research_id": "SVC-VISA-01"
+    },
+    {
+      "id": "gvs-pq-visa",
+      "destination": "phuquoc",
+      "title": {
+        "en": "Can I enter Phu Quoc without a visa?",
+        "ru": "Можно ли прилететь на Фукуок без визы?"
+      },
+      "answer": {
+        "en": "The official tourism portal describes a Phu Quoc-only exemption of up to 30 days for eligible international arrivals or qualifying international transit.\nIt is not automatic permission to visit mainland Vietnam. Mainland travel requires a separate valid basis for entry under your nationality.\nConfirm routing and transit conditions with your airline and immigration authorities before purchasing non-refundable tickets.",
+        "ru": "Официальный туристический портал описывает исключение для пребывания на Фукуоке до 30 дней при международном прибытии или соответствующем международном транзите.\nЭто не автоматическое разрешение посещать материковый Вьетнам. Для продолжения поездки нужны основания для въезда по вашему гражданству.\nУточните маршрут и условия пересадки у авиакомпании и иммиграционной службы. Не покупайте невозвратные билеты только на основании этой памятки."
+      },
+      "aliases": [
+        "Можно ли прилететь на Фукуок без визы?",
+        "Can I enter Phu Quoc without a visa?",
+        "фукуок",
+        "виза",
+        "дней",
+        "транзит",
+        "quoc",
+        "visa",
+        "island"
+      ],
+      "intents": [
+        "logistical"
+      ],
+      "source_type": "external_research",
+      "source_urls": [
+        "https://vietnam.travel/plan-your-trip/visa-requirements/"
+      ],
+      "source_checked_on": "2026-12-04",
+      "information_type": "official_source_guidance",
+      "refresh_after": "2027-01-03",
+      "public_url": null,
+      "status": "candidate",
+      "reviewed_on": null,
+      "visibility": "review_only",
+      "requires_live_confirmation": true,
+      "research_id": "SVC-VISA-05"
+    },
+    {
+      "id": "gvs-pq-season",
+      "destination": "phuquoc",
+      "title": {
+        "en": "Phu Quoc: when to plan a beach holiday?",
+        "ru": "Фукуок: когда лучше планировать пляжный отдых?"
+      },
+      "answer": {
+        "en": "Winter is generally favorable for beach trips; heavy rain and rough seas are possible during the wetter months.\nChoose your beach and accommodation with wind, waves and the forecast in mind. Dry season is not a weather guarantee.\nCheck marine conditions before ferry travel, snorkeling or boat trips; leave a buffer day if conditions are uncertain.",
+        "ru": "Зимние месяцы обычно подходят для пляжного отдыха; летом и в дождливые месяцы возможны сильные осадки и волнение моря.\nВыбирайте район проживания и пляж с учётом ветра, волн и прогноза. Даже в сухой сезон погода не гарантирована.\nПроверяйте морские условия перед паромом, снорклингом или прогулкой на катере. При неблагоприятном прогнозе оставьте запасной день."
+      },
+      "aliases": [
+        "Фукуок: когда лучше планировать пляжный отдых?",
+        "Phu Quoc: when to plan a beach holiday?",
+        "фукуок",
+        "сезон",
+        "пляж",
+        "зима",
+        "декабрь",
+        "дождь",
+        "quoc",
+        "season",
+        "beach"
+      ],
+      "intents": [
+        "logistical"
+      ],
+      "source_type": "external_research",
+      "source_urls": [
+        "https://vietnam.travel/things-to-do/weather-and-climate-vietnam/"
+      ],
+      "source_checked_on": "2026-12-04",
+      "information_type": "official_source_guidance",
+      "refresh_after": "2027-01-03",
+      "public_url": null,
+      "status": "candidate",
+      "reviewed_on": null,
+      "visibility": "review_only",
+      "requires_live_confirmation": true,
+      "research_id": "SVC-WX-07"
+    },
+    {
+      "id": "gvs-dn-season",
+      "destination": "danang",
+      "title": {
+        "en": "Da Nang and Hoi An: seasons and rainy-day plans",
+        "ru": "Дананг и Хойан: когда ехать и что делать в дождь?"
+      },
+      "answer": {
+        "en": "Central Vietnam can see rain, storms and flooding in autumn and early winter; spring often offers more favorable walking weather.\nSeasonal averages are not a forecast. Check local warnings, access and conditions on the day.\nFor wet days, consider museums, cafes and local food. Avoid flooded areas and unsafe mountain roads.",
+        "ru": "В центральном Вьетнаме осенью и в начале зимы возможны дожди, штормы и наводнения; весной часто бывают более благоприятные условия для прогулок.\nНе переносите сезонные средние на конкретный день. Уточняйте прогноз, доступность маршрута и предупреждения местных служб.\nПри дожде выбирайте музеи, кафе и местную кухню; не выезжайте в затопленные районы и не рискуйте на горных дорогах."
+      },
+      "aliases": [
+        "Дананг и Хойан: когда ехать и что делать в дождь?",
+        "Da Nang and Hoi An: seasons and rainy-day plans",
+        "дананг",
+        "хойан",
+        "сезон",
+        "март",
+        "дождь",
+        "danang",
+        "rain",
+        "season"
+      ],
+      "intents": [
+        "logistical"
+      ],
+      "source_type": "external_research",
+      "source_urls": [
+        "https://vietnam.travel/things-to-do/weather-and-climate-vietnam/"
+      ],
+      "source_checked_on": "2026-12-04",
+      "information_type": "official_source_guidance",
+      "refresh_after": "2027-01-03",
+      "public_url": null,
+      "status": "candidate",
+      "reviewed_on": null,
+      "visibility": "review_only",
+      "requires_live_confirmation": true,
+      "research_id": "SVC-WX-04"
+    },
+    {
+      "id": "gvs-sg-season",
+      "destination": "saigon",
+      "title": {
+        "en": "Saigon: heat and rainy season",
+        "ru": "Сайгон: когда жарко и когда идут дожди?"
+      },
+      "answer": {
+        "en": "Southern Vietnam is warm year-round. The wet period is generally around May–November and the drier period around December–April.\nIn wetter months, allow for intense showers. In hot weather, take breaks in cooler places.\nCheck the forecast before outings and leave time between transfers, as heavy rain can slow traffic.",
+        "ru": "В южном Вьетнаме тепло круглый год. Влажный период обычно приходится примерно на май–ноябрь, а сухой — на декабрь–апрель.\nВо влажный сезон планируйте прогулки гибко, учитывая сильные кратковременные ливни. В жару делайте перерывы в прохладных местах.\nПроверяйте прогноз перед поездками и не назначайте слишком плотные пересадки: ливни могут замедлить движение."
+      },
+      "aliases": [
+        "Сайгон: когда жарко и когда идут дожди?",
+        "Saigon: heat and rainy season",
+        "сайгон",
+        "хошимин",
+        "сезон",
+        "дождь",
+        "жара",
+        "saigon",
+        "minh",
+        "weather"
+      ],
+      "intents": [
+        "logistical"
+      ],
+      "source_type": "external_research",
+      "source_urls": [
+        "https://vietnam.travel/things-to-do/weather-and-climate-vietnam/"
+      ],
+      "source_checked_on": "2026-12-04",
+      "information_type": "official_source_guidance",
+      "refresh_after": "2027-01-03",
+      "public_url": null,
+      "status": "candidate",
+      "reviewed_on": null,
+      "visibility": "review_only",
+      "requires_live_confirmation": true,
+      "research_id": "SVC-WX-06"
+    }
+  ],
+  "audit": [
+    {
+      "row": 1,
+      "id": "gvs-mir-atm",
+      "disposition": "review_required",
+      "issues": [],
+      "warnings": []
+    },
+    {
+      "row": 2,
+      "id": "gvs-crossborder-qr",
+      "disposition": "review_required",
+      "issues": [],
+      "warnings": []
+    },
+    {
+      "row": 3,
+      "id": "gvs-free-esim",
+      "disposition": "review_required",
+      "issues": [],
+      "warnings": []
+    },
+    {
+      "row": 4,
+      "id": "gvs-train-book",
+      "disposition": "review_required",
+      "issues": [],
+      "warnings": []
+    },
+    {
+      "row": 5,
+      "id": "gvs-insurance",
+      "disposition": "review_required",
+      "issues": [],
+      "warnings": [
+        "specialist_review"
+      ]
+    },
+    {
+      "row": 6,
+      "id": "gvs-ru-visa",
+      "disposition": "review_required",
+      "issues": [],
+      "warnings": []
+    },
+    {
+      "row": 7,
+      "id": "gvs-pq-visa",
+      "disposition": "review_required",
+      "issues": [],
+      "warnings": []
+    },
+    {
+      "row": 8,
+      "id": "gvs-pq-season",
+      "disposition": "review_required",
+      "issues": [],
+      "warnings": []
+    },
+    {
+      "row": 9,
+      "id": "gvs-dn-season",
+      "disposition": "review_required",
+      "issues": [],
+      "warnings": []
+    },
+    {
+      "row": 10,
+      "id": "gvs-sg-season",
+      "disposition": "review_required",
+      "issues": [],
+      "warnings": []
+    }
+  ]
+}
