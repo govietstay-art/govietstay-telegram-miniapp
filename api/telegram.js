@@ -1,3 +1,4 @@
+import "../priority-support.js";
 import "../learning-engine.js";
 import "../consultant.js";
 const BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN;
@@ -79,13 +80,13 @@ const PRICE_BOOK = {
 
   visa: {
     type: "from",
-    publicPriceUSD: 37,
+    publicPriceUSD: null,
     currency: "USD",
     unit: "application",
     notes: {
-      vi: "eVisa 3 tháng một lần nhập cảnh từ 37 USD; nhiều lần nhập cảnh từ 62 USD. Thời gian tiêu chuẩn khoảng 4–5 ngày làm việc. Hồ sơ khẩn tính thêm phí.",
-      en: "Three-month single-entry eVisa starts from USD 37; multiple-entry starts from USD 62. Standard processing is about 4–5 working days. Express processing costs extra.",
-      ru: "Электронная виза на 3 месяца с однократным въездом — от 37 USD; с многократным въездом — от 62 USD. Стандартное оформление занимает около 4–5 рабочих дней. Срочное оформление оплачивается отдельно.",
+      vi: "Kiểm tra miễn thị thực trước. Phí nhà nước eVisa 25/50 USD; dịch vụ tùy chọn tại govietstay.com/visa.",
+      en: "Check visa exemption first. Government e-visa fee USD 25/50; optional assistance at govietstay.com/visa.",
+      ru: "Сначала проверьте безвизовый режим. Государственный сбор 25/50 USD; услуги по желанию: govietstay.com/visa.",
     },
   },
 };
@@ -234,7 +235,7 @@ function detectCombo(text) {
     }
   }
 
-  const direct = text.match(/\bcombo\s*([1-4])\b/i);
+  const direct = text.match(/(?:^|[^\p{L}\p{N}])(?:combo|комбо)\s*(?:№\s*)?([1-4])(?!\d)/iu);
 
   if (direct) {
     return `combo${direct[1]}`;
@@ -332,7 +333,7 @@ function comboRecommendationAnswer(lang) {
     ]
   };
 
-  return answer(lines[lang], "combo_profile");
+  return answer(lines[lang].join("\n"), "combo_profile", {}, true);
 }
 
 function buildWhatsAppUrl(context, lang) {
@@ -407,8 +408,8 @@ async function telegram(method, body) {
 async function sendMessage(chatId, text, extra = {}) {
   return telegram("sendMessage", {
     chat_id: chatId,
-    text,
     ...extra,
+    text: Array.isArray(text) ? text.filter(x=>x!=null).join("\n") : String(text ?? ""),
   });
 }
 
@@ -1816,10 +1817,10 @@ function fallback(context, lang) {
       vi: `Chúng ta đang nói về ${localizedTopic(context.activeTopic, lang)} 🌿 Bạn nói rõ hơn một câu nhé.`,
       en: `We were discussing ${localizedTopic(context.activeTopic, lang)} 🌿 Please explain in one short sentence.`,
       ru: `Мы говорили про ${localizedTopic(context.activeTopic, lang)} 🌿 Напишите чуть подробнее одним предложением.`,
-    }[lang]);
+    }[lang], null, {}, true);
   }
 
-  return answer(T.notUnderstood[lang]);
+  return answer(T.notUnderstood[lang], null, {}, true);
 }
 
 /* =========================================================
@@ -1991,6 +1992,18 @@ export default async function handler(req, res) {
 
       await sendMessage(chatId, pinText);
       return res.status(200).json({ ok: true });
+    }
+
+    const priority = globalThis.GVS_PRIORITY?.(rawText, context, lang);
+    if (priority) {
+      clearPending(context);
+      context.activeCombo = null;
+      context.activeTopic = priority.action === "priority_visa" ? "visa" : priority.action === "priority_medical" ? "medicine" : null;
+      if (priority.nation) context.visaNation = priority.nation;
+      if (priority.pending) setPending(context,priority.pending,{});
+      saveContext(message,context);
+      await sendMessage(chatId,priority.text,{reply_markup:buttons(lang,null)});
+      return res.status(200).json({ok:true,action:priority.action,language:lang});
     }
 
     const detectedCombo = detectCombo(text);
