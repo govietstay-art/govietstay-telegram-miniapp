@@ -1,3 +1,4 @@
+import "../training.js";
 import "../consultant.js";
 import "../knowledge.js";
 const BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN;
@@ -2077,6 +2078,14 @@ export default async function handler(req, res) {
 
       result = generalIntentAnswer(intent, context, lang);
       action = `intent_${intent}`;
+    }
+
+    if (!result && message.chat?.type === "private" && !context.pendingQuestion && !["booking","price"].includes(intent)) {
+      const learned = globalThis.GVS_TRAINING?.lookupScenario(rawText, lang);
+      if (learned) {
+        result = answer(learned.text, null, {}, true);
+        action = "consultation_training";
+      }
     }
 
     if (!result) {
