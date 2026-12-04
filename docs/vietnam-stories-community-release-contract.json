@@ -1,0 +1,118 @@
+{
+  "schema_version": 1,
+  "updated": "2026-12-04",
+  "scope": "GoVietStay Mini App and Telegram Assistant only; no external website audit or repairs.",
+  "name": "Vietnam Stories / Мой Вьетнам",
+  "current": {
+    "main_commit": "74040d130ac38d010f742a23695e567ae852bd1b",
+    "features": [
+      "private draft",
+      "up to three client-reencoded images",
+      "explicit on-device save/restore/delete",
+      "Telegram text handoff",
+      "device file sharing where supported"
+    ],
+    "public_feed": false,
+    "deployment_verified": false,
+    "serverless_access_verified": false
+  },
+  "future": {
+    "provider": "Telegram Serverless if granted and quotas/storage are adequate; no provider-specific persistence assumptions",
+    "endpoints": [
+      {
+        "name": "submitStory",
+        "auth": "verified Telegram identity",
+        "input": [
+          "destination",
+          "title",
+          "body",
+          "owned_media_ids",
+          "consent_version"
+        ],
+        "status": "pending"
+      },
+      {
+        "name": "listStories",
+        "auth": "policy-dependent; published records only",
+        "input": [
+          "destination",
+          "cursor"
+        ],
+        "status": "read only"
+      },
+      {
+        "name": "myStories",
+        "auth": "owner only"
+      },
+      {
+        "name": "deleteStory",
+        "auth": "owner or authorized moderator",
+        "effect": "remove from public feed and queue owned media deletion"
+      },
+      {
+        "name": "reportStory",
+        "auth": "verified identity",
+        "effect": "create deduplicated moderation report"
+      },
+      {
+        "name": "moderateStory",
+        "auth": "server-enforced administrator authorization",
+        "effect": "approve/reject/hide and record reason"
+      }
+    ],
+    "data": {
+      "story": [
+        "id",
+        "owner_internal_id",
+        "display_alias_opt_in",
+        "destination",
+        "title",
+        "body",
+        "media_ids",
+        "status",
+        "created_at",
+        "updated_at",
+        "consent_version"
+      ],
+      "media": [
+        "id",
+        "owner_internal_id",
+        "validated_type",
+        "size",
+        "storage_ref",
+        "moderation_status"
+      ],
+      "states": [
+        "draft_local",
+        "pending",
+        "published",
+        "rejected",
+        "hidden",
+        "deleted"
+      ]
+    },
+    "rules": [
+      "No automatic publication or fabricated community activity.",
+      "Validate Telegram initData on server or use trusted platform identity; never trust initDataUnsafe as authorization.",
+      "Use bounded text and media sizes; strip image metadata, validate file signatures and dimensions; deny executable formats.",
+      "Require explicit rights and publication consent; avoid passport, payment, medical and private personal data.",
+      "No automatic public profile, Telegram ID, precise location or contact details. Do not publish images of others without permission.",
+      "Manual moderation before publication at launch; report, remove, block abuse and review spam/scams; segregate traveler anecdotes from verified knowledge.",
+      "Rate limits, idempotent writes, ownership checks, pagination, deletion and retention policy.",
+      "No location tracking, forced reviews, or automatic promotion of commercial offers.",
+      "Do not promise free or unlimited hosting, media storage, moderation or bandwidth. Validate actual Telegram quotas and access first."
+    ]
+  },
+  "release_gates": [
+    "Confirm existing Vercel/Telegram production project and current release on phone.",
+    "Confirm Serverless access in BotFather or choose owner-approved existing infrastructure.",
+    "Test real photo capture/share on iOS and Android.",
+    "Test verified identity, unauthorized access, duplicate requests, rate limiting and private/public separation.",
+    "Test actual upload, moderation, report and removal; no public feed until all pass."
+  ],
+  "research": [
+    "Prioritize destination-specific hospital/clinic directory, Russian medical interpretation, insurer payment rules, safe accommodation areas and rentals, public transportation, card network acceptance, immigration by passport, everyday life.",
+    "Grok records are leads; require official URL, dated evidence, exact service conditions, provenance, and no scraped personal identifiers.",
+    "No unsupported prices, availability, fees or medical guarantees."
+  ]
+}
