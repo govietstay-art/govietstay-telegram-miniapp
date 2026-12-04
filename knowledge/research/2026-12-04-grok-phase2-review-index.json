@@ -1,0 +1,3033 @@
+{
+  "schema_version": 1,
+  "source": "Grok Phase 2 research; owner-provided December 4, 2026",
+  "scope": "Mini App and Assistant only. Raw answers and contact fields remain in original Drive files; this index is not an approved answer corpus. Source claim dates are Grok metadata, not independent verification.",
+  "counts": {
+    "total": 154,
+    "by_file": {
+      "medical_housing_records.json": 91,
+      "P2-daily-money-records.json": 63
+    },
+    "by_confidence": {
+      "verified": 99,
+      "reference": 43,
+      "unverified": 12
+    },
+    "by_info_type": {
+      "official": 104,
+      "community_experience": 26,
+      "reference": 24
+    },
+    "used": 17,
+    "pending": 137
+  },
+  "miniapp_commit": "5b820e6f21e15875cd5c72cd5d619a470d47866e",
+  "records": [
+    {
+      "id": "P2-MED-001",
+      "source_file": "medical_housing_records.json",
+      "category": "hospital_clinic",
+      "location": "HCMC",
+      "question_en": "FV Hospital (Bệnh viện FV / Franco-Vietnamese Hospital) in Ho Chi Minh City: address, phone and is there help in Russian?",
+      "question_ru": "FV Hospital (Bệnh viện FV / Franco-Vietnamese Hospital) (Хошимине): адрес, телефон и есть ли помощь на русском языке?",
+      "source_urls_official": [
+        "https://www.fvhospital.com/en/contact-numbers/",
+        "https://www.fvhospital.com/en/health-insurances-companies/direct-billing-partners/",
+        "https://hcmc.consulate.gov.au/files/hchi/list_of_hospitals_jul_2026.pdf"
+      ],
+      "source_urls_community": [],
+      "grok_info_type": "official",
+      "grok_confidence": "verified",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-06-02",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-MED-002",
+      "source_file": "medical_housing_records.json",
+      "category": "hospital_clinic",
+      "location": "HCMC",
+      "question_en": "Family Medical Practice – Diamond Plaza in Ho Chi Minh City: address, phone and is there help in Russian?",
+      "question_ru": "Family Medical Practice – Diamond Plaza (Хошимине): адрес, телефон и есть ли помощь на русском языке?",
+      "source_urls_official": [
+        "https://www.vietnammedicalpractice.com/ru/locations/ho-chi-minh/diamond-plaza/",
+        "https://www.vietnammedicalpractice.com/"
+      ],
+      "source_urls_community": [],
+      "grok_info_type": "official",
+      "grok_confidence": "verified",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-06-02",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-MED-003",
+      "source_file": "medical_housing_records.json",
+      "category": "hospital_clinic",
+      "location": "HCMC",
+      "question_en": "Family Medical Practice – Thao Dien (District 2 Medical Centre) in Ho Chi Minh City: address, phone and is there help in Russian?",
+      "question_ru": "Family Medical Practice – Thao Dien (District 2 Medical Centre) (Хошимине): адрес, телефон и есть ли помощь на русском языке?",
+      "source_urls_official": [
+        "https://www.vietnammedicalpractice.com/",
+        "https://hcmc.consulate.gov.au/files/hchi/list_of_hospitals_jul_2026.pdf"
+      ],
+      "source_urls_community": [],
+      "grok_info_type": "official",
+      "grok_confidence": "verified",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-06-02",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-MED-004",
+      "source_file": "medical_housing_records.json",
+      "category": "hospital_clinic",
+      "location": "HCMC",
+      "question_en": "Vinmec Central Park International Hospital in Ho Chi Minh City: address, phone and is there help in Russian?",
+      "question_ru": "Vinmec Central Park International Hospital (Хошимине): адрес, телефон и есть ли помощь на русском языке?",
+      "source_urls_official": [
+        "https://www.vinmec.com/eng/contact-us/",
+        "https://www.vinmec.com/eng/specialties/emergency",
+        "https://hcmc.consulate.gov.au/files/hchi/list_of_hospitals_jul_2026.pdf"
+      ],
+      "source_urls_community": [],
+      "grok_info_type": "official",
+      "grok_confidence": "verified",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-06-02",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-MED-005",
+      "source_file": "medical_housing_records.json",
+      "category": "hospital_clinic",
+      "location": "HCMC",
+      "question_en": "Raffles Medical Clinic HCMC in Ho Chi Minh City: address, phone and is there help in Russian?",
+      "question_ru": "Raffles Medical Clinic HCMC (Хошимине): адрес, телефон и есть ли помощь на русском языке?",
+      "source_urls_official": [
+        "https://hcmc.consulate.gov.au/files/hchi/list_of_hospitals_jul_2026.pdf"
+      ],
+      "source_urls_community": [],
+      "grok_info_type": "official",
+      "grok_confidence": "verified",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-06-02",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-MED-006",
+      "source_file": "medical_housing_records.json",
+      "category": "dental",
+      "location": "HCMC",
+      "question_en": "Lina Dental Clinic in Ho Chi Minh City: address, phone and is there help in Russian?",
+      "question_ru": "Lina Dental Clinic (Хошимине): адрес, телефон и есть ли помощь на русском языке?",
+      "source_urls_official": [
+        "https://linaclinic.com/ru/"
+      ],
+      "source_urls_community": [],
+      "grok_info_type": "official",
+      "grok_confidence": "verified",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-06-02",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-MED-007",
+      "source_file": "medical_housing_records.json",
+      "category": "dental",
+      "location": "HCMC",
+      "question_en": "Worldwide Dental & Cosmetic Surgery Hospital in Ho Chi Minh City: address, phone and is there help in Russian?",
+      "question_ru": "Worldwide Dental & Cosmetic Surgery Hospital (Хошимине): адрес, телефон и есть ли помощь на русском языке?",
+      "source_urls_official": [
+        "https://hcmc.consulate.gov.au/files/hchi/list_of_hospitals_jul_2026.pdf"
+      ],
+      "source_urls_community": [],
+      "grok_info_type": "official",
+      "grok_confidence": "verified",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-06-02",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-MED-008",
+      "source_file": "medical_housing_records.json",
+      "category": "hospital_clinic",
+      "location": "HCMC",
+      "question_en": "Victoria Healthcare International Clinics in Ho Chi Minh City: address, phone and is there help in Russian?",
+      "question_ru": "Victoria Healthcare International Clinics (Хошимине): адрес, телефон и есть ли помощь на русском языке?",
+      "source_urls_official": [
+        "https://hcmc.consulate.gov.au/files/hchi/list_of_hospitals_jul_2026.pdf",
+        "https://victoriavn.com/"
+      ],
+      "source_urls_community": [],
+      "grok_info_type": "official",
+      "grok_confidence": "verified",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-06-02",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-MED-009",
+      "source_file": "medical_housing_records.json",
+      "category": "hospital_public",
+      "location": "HCMC",
+      "question_en": "Cho Ray Hospital (Bệnh viện Chợ Rẫy, public) in Ho Chi Minh City: address, phone and is there help in Russian?",
+      "question_ru": "Cho Ray Hospital (Bệnh viện Chợ Rẫy, public) (Хошимине): адрес, телефон и есть ли помощь на русском языке?",
+      "source_urls_official": [
+        "https://hcmc.consulate.gov.au/files/hchi/list_of_hospitals_jul_2026.pdf"
+      ],
+      "source_urls_community": [],
+      "grok_info_type": "official",
+      "grok_confidence": "verified",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-06-02",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-MED-010",
+      "source_file": "medical_housing_records.json",
+      "category": "hospital_clinic",
+      "location": "HCMC",
+      "question_en": "American International Hospital (AIH) in Ho Chi Minh City: address, phone and is there help in Russian?",
+      "question_ru": "American International Hospital (AIH) (Хошимине): адрес, телефон и есть ли помощь на русском языке?",
+      "source_urls_official": [
+        "https://hcmc.consulate.gov.au/files/hchi/list_of_hospitals_jul_2026.pdf"
+      ],
+      "source_urls_community": [],
+      "grok_info_type": "official",
+      "grok_confidence": "verified",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-06-02",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-MED-011",
+      "source_file": "medical_housing_records.json",
+      "category": "hospital_clinic",
+      "location": "Ha Noi",
+      "question_en": "Hanoi French Hospital (Bệnh viện Việt Pháp, HFH) in Hanoi: address, phone and is there help in Russian?",
+      "question_ru": "Hanoi French Hospital (Bệnh viện Việt Pháp, HFH) (Ханое): адрес, телефон и есть ли помощь на русском языке?",
+      "source_urls_official": [
+        "https://www.hfh.com.vn/en/contact-us/",
+        "https://vietnam.embassy.gov.au/files/hnoi/List%20of%20local%20hospitals%20-%20Hanoi%20-%20Jan%202026.PDF"
+      ],
+      "source_urls_community": [],
+      "grok_info_type": "official",
+      "grok_confidence": "verified",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-06-02",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-MED-012",
+      "source_file": "medical_housing_records.json",
+      "category": "hospital_clinic",
+      "location": "Ha Noi",
+      "question_en": "Family Medical Practice – Hanoi in Hanoi: address, phone and is there help in Russian?",
+      "question_ru": "Family Medical Practice – Hanoi (Ханое): адрес, телефон и есть ли помощь на русском языке?",
+      "source_urls_official": [
+        "https://www.vietnammedicalpractice.com/ru/locations/ha-noi/hanoi/",
+        "https://vietnam.embassy.gov.au/files/hnoi/List%20of%20local%20hospitals%20-%20Hanoi%20-%20Jan%202026.PDF"
+      ],
+      "source_urls_community": [],
+      "grok_info_type": "official",
+      "grok_confidence": "verified",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-06-02",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-MED-013",
+      "source_file": "medical_housing_records.json",
+      "category": "hospital_clinic",
+      "location": "Ha Noi",
+      "question_en": "Vinmec Times City International Hospital in Hanoi: address, phone and is there help in Russian?",
+      "question_ru": "Vinmec Times City International Hospital (Ханое): адрес, телефон и есть ли помощь на русском языке?",
+      "source_urls_official": [
+        "https://www.vinmec.com/eng/contact-us/",
+        "https://www.vinmec.com/eng/specialties/emergency"
+      ],
+      "source_urls_community": [],
+      "grok_info_type": "official",
+      "grok_confidence": "verified",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-06-02",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-MED-014",
+      "source_file": "medical_housing_records.json",
+      "category": "hospital_clinic",
+      "location": "Ha Noi",
+      "question_en": "Hong Ngoc General Hospital in Hanoi: address, phone and is there help in Russian?",
+      "question_ru": "Hong Ngoc General Hospital (Ханое): адрес, телефон и есть ли помощь на русском языке?",
+      "source_urls_official": [
+        "https://hongngochospital.vn/en/contact",
+        "https://vietnam.embassy.gov.au/files/hnoi/List%20of%20local%20hospitals%20-%20Hanoi%20-%20Jan%202026.PDF"
+      ],
+      "source_urls_community": [],
+      "grok_info_type": "official",
+      "grok_confidence": "verified",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-06-02",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-MED-015",
+      "source_file": "medical_housing_records.json",
+      "category": "hospital_clinic",
+      "location": "Ha Noi",
+      "question_en": "Raffles Medical Clinic Hanoi in Hanoi: address, phone and is there help in Russian?",
+      "question_ru": "Raffles Medical Clinic Hanoi (Ханое): адрес, телефон и есть ли помощь на русском языке?",
+      "source_urls_official": [
+        "https://vietnam.embassy.gov.au/files/hnoi/List%20of%20local%20hospitals%20-%20Hanoi%20-%20Jan%202026.PDF"
+      ],
+      "source_urls_community": [],
+      "grok_info_type": "official",
+      "grok_confidence": "verified",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-06-02",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-MED-016",
+      "source_file": "medical_housing_records.json",
+      "category": "hospital_clinic",
+      "location": "Ha Noi",
+      "question_en": "Viet–Nga International Polyclinic (Đa khoa Quốc tế Việt – Nga) in Hanoi: address, phone and is there help in Russian?",
+      "question_ru": "Viet–Nga International Polyclinic (Đa khoa Quốc tế Việt – Nga) (Ханое): адрес, телефон и есть ли помощь на русском языке?",
+      "source_urls_official": [
+        "https://dakhoavietnga.com/"
+      ],
+      "source_urls_community": [],
+      "grok_info_type": "official",
+      "grok_confidence": "verified",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-06-02",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-MED-017",
+      "source_file": "medical_housing_records.json",
+      "category": "hospital_public",
+      "location": "Ha Noi",
+      "question_en": "Bach Mai Hospital (public) in Hanoi: address, phone and is there help in Russian?",
+      "question_ru": "Bach Mai Hospital (public) (Ханое): адрес, телефон и есть ли помощь на русском языке?",
+      "source_urls_official": [
+        "https://vietnam.embassy.gov.au/files/hnoi/List%20of%20local%20hospitals%20-%20Hanoi%20-%20Jan%202026.PDF"
+      ],
+      "source_urls_community": [],
+      "grok_info_type": "official",
+      "grok_confidence": "verified",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-06-02",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-MED-018",
+      "source_file": "medical_housing_records.json",
+      "category": "hospital_public",
+      "location": "Ha Noi",
+      "question_en": "Viet Duc Hospital (public) in Hanoi: address, phone and is there help in Russian?",
+      "question_ru": "Viet Duc Hospital (public) (Ханое): адрес, телефон и есть ли помощь на русском языке?",
+      "source_urls_official": [
+        "https://vietnam.embassy.gov.au/files/hnoi/List%20of%20local%20hospitals%20-%20Hanoi%20-%20Jan%202026.PDF"
+      ],
+      "source_urls_community": [],
+      "grok_info_type": "official",
+      "grok_confidence": "verified",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-06-02",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-MED-019",
+      "source_file": "medical_housing_records.json",
+      "category": "hospital_clinic",
+      "location": "Da Nang",
+      "question_en": "Vinmec Da Nang International Hospital in Da Nang: address, phone and is there help in Russian?",
+      "question_ru": "Vinmec Da Nang International Hospital (Дананге): адрес, телефон и есть ли помощь на русском языке?",
+      "source_urls_official": [
+        "https://www.vinmec.com/eng/hospital/vinmec-da-nang-hospital",
+        "https://hcmc.consulate.gov.au/files/hchi/list_of_hospitals_jul_2026.pdf"
+      ],
+      "source_urls_community": [],
+      "grok_info_type": "official",
+      "grok_confidence": "verified",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-06-02",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-MED-020",
+      "source_file": "medical_housing_records.json",
+      "category": "hospital_clinic",
+      "location": "Da Nang",
+      "question_en": "Family Medical Practice – Da Nang in Da Nang: address, phone and is there help in Russian?",
+      "question_ru": "Family Medical Practice – Da Nang (Дананге): адрес, телефон и есть ли помощь на русском языке?",
+      "source_urls_official": [
+        "https://www.vietnammedicalpractice.com/",
+        "https://hcmc.consulate.gov.au/files/hchi/list_of_hospitals_jul_2026.pdf"
+      ],
+      "source_urls_community": [],
+      "grok_info_type": "official",
+      "grok_confidence": "verified",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-06-02",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-MED-021",
+      "source_file": "medical_housing_records.json",
+      "category": "hospital_clinic",
+      "location": "Da Nang",
+      "question_en": "Hoan My Da Nang Hospital in Da Nang: address, phone and is there help in Russian?",
+      "question_ru": "Hoan My Da Nang Hospital (Дананге): адрес, телефон и есть ли помощь на русском языке?",
+      "source_urls_official": [
+        "https://hcmc.consulate.gov.au/files/hchi/list_of_hospitals_jul_2026.pdf"
+      ],
+      "source_urls_community": [],
+      "grok_info_type": "official",
+      "grok_confidence": "verified",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-06-02",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-MED-022",
+      "source_file": "medical_housing_records.json",
+      "category": "hospital_clinic",
+      "location": "Hoi An",
+      "question_en": "Saigon Hoi An General Hospital (Bệnh viện Đa khoa Sài Gòn Hội An) in Hoi An: address, phone and is there help in Russian?",
+      "question_ru": "Saigon Hoi An General Hospital (Bệnh viện Đa khoa Sài Gòn Hội An) (Хойане): адрес, телефон и есть ли помощь на русском языке?",
+      "source_urls_official": [
+        "https://hcmc.consulate.gov.au/files/hchi/list_of_hospitals_jul_2026.pdf"
+      ],
+      "source_urls_community": [],
+      "grok_info_type": "official",
+      "grok_confidence": "verified",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-06-02",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-MED-023",
+      "source_file": "medical_housing_records.json",
+      "category": "hospital_public",
+      "location": "Hoi An",
+      "question_en": "Hoi An Medical Center (Trung tâm Y tế Hội An) in Hoi An: address, phone and is there help in Russian?",
+      "question_ru": "Hoi An Medical Center (Trung tâm Y tế Hội An) (Хойане): адрес, телефон и есть ли помощь на русском языке?",
+      "source_urls_official": [
+        "https://hcmc.consulate.gov.au/files/hchi/list_of_hospitals_jul_2026.pdf"
+      ],
+      "source_urls_community": [],
+      "grok_info_type": "official",
+      "grok_confidence": "verified",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-06-02",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-MED-024",
+      "source_file": "medical_housing_records.json",
+      "category": "hospital_public",
+      "location": "Hue",
+      "question_en": "Hue Central Hospital (Bệnh viện Trung ương Huế) in Hue: address, phone and is there help in Russian?",
+      "question_ru": "Hue Central Hospital (Bệnh viện Trung ương Huế) (Хюэ): адрес, телефон и есть ли помощь на русском языке?",
+      "source_urls_official": [
+        "https://hcmc.consulate.gov.au/files/hchi/list_of_hospitals_jul_2026.pdf"
+      ],
+      "source_urls_community": [],
+      "grok_info_type": "official",
+      "grok_confidence": "verified",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-06-02",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-MED-025",
+      "source_file": "medical_housing_records.json",
+      "category": "hospital_public",
+      "location": "Hue",
+      "question_en": "Hue University of Medicine and Pharmacy Hospital in Hue: address, phone and is there help in Russian?",
+      "question_ru": "Hue University of Medicine and Pharmacy Hospital (Хюэ): адрес, телефон и есть ли помощь на русском языке?",
+      "source_urls_official": [
+        "https://hcmc.consulate.gov.au/files/hchi/list_of_hospitals_jul_2026.pdf"
+      ],
+      "source_urls_community": [],
+      "grok_info_type": "official",
+      "grok_confidence": "verified",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-06-02",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-MED-026",
+      "source_file": "medical_housing_records.json",
+      "category": "hospital_clinic",
+      "location": "Hue",
+      "question_en": "Hue International General Hospital (Bệnh viện Đa khoa Quốc tế Huế) in Hue: address, phone and is there help in Russian?",
+      "question_ru": "Hue International General Hospital (Bệnh viện Đa khoa Quốc tế Huế) (Хюэ): адрес, телефон и есть ли помощь на русском языке?",
+      "source_urls_official": [
+        "https://hcmc.consulate.gov.au/files/hchi/list_of_hospitals_jul_2026.pdf",
+        "https://bvquoctehue.com/"
+      ],
+      "source_urls_community": [],
+      "grok_info_type": "official",
+      "grok_confidence": "verified",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-06-02",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-MED-027",
+      "source_file": "medical_housing_records.json",
+      "category": "hospital_clinic",
+      "location": "Nha Trang",
+      "question_en": "Vinmec Nha Trang International Hospital in Nha Trang: address, phone and is there help in Russian?",
+      "question_ru": "Vinmec Nha Trang International Hospital (Нячанге): адрес, телефон и есть ли помощь на русском языке?",
+      "source_urls_official": [
+        "https://www.vinmec.com/eng/hospital/vinmec-nha-trang-hospital-1",
+        "https://hcmc.consulate.gov.au/files/hchi/list_of_hospitals_jul_2026.pdf"
+      ],
+      "source_urls_community": [
+        "https://rentviet.ru/journal/pediatr-v-nyachange/"
+      ],
+      "grok_info_type": "official",
+      "grok_confidence": "verified",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-06-02",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-MED-028",
+      "source_file": "medical_housing_records.json",
+      "category": "hospital_clinic",
+      "location": "Nha Trang",
+      "question_en": "Prestige General Clinic / Phòng khám Đa khoa Tín Đức in Nha Trang: address, phone and is there help in Russian?",
+      "question_ru": "Prestige General Clinic / Phòng khám Đa khoa Tín Đức (Нячанге): адрес, телефон и есть ли помощь на русском языке?",
+      "source_urls_official": [
+        "https://hcmc.consulate.gov.au/files/hchi/list_of_hospitals_jul_2026.pdf"
+      ],
+      "source_urls_community": [
+        "https://rentviet.ru/journal/pediatr-v-nyachange/",
+        "https://arenda-nhatrang.ru/object/place-86"
+      ],
+      "grok_info_type": "community_experience",
+      "grok_confidence": "reference",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-06-02",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-MED-029",
+      "source_file": "medical_housing_records.json",
+      "category": "hospital_clinic",
+      "location": "Nha Trang",
+      "question_en": "Hospital 22-12 (Bệnh viện 22-12, 'VK Hospital') in Nha Trang: address, phone and is there help in Russian?",
+      "question_ru": "Hospital 22-12 (Bệnh viện 22-12, 'VK Hospital') (Нячанге): адрес, телефон и есть ли помощь на русском языке?",
+      "source_urls_official": [
+        "https://benhvien22-12.com/"
+      ],
+      "source_urls_community": [
+        "https://rentviet.ru/journal/pediatr-v-nyachange/",
+        "https://arenda-nhatrang.ru/object/place-85"
+      ],
+      "grok_info_type": "community_experience",
+      "grok_confidence": "reference",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-06-02",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-MED-030",
+      "source_file": "medical_housing_records.json",
+      "category": "hospital_public",
+      "location": "Nha Trang",
+      "question_en": "Khanh Hoa Provincial General Hospital (public) in Nha Trang: address, phone and is there help in Russian?",
+      "question_ru": "Khanh Hoa Provincial General Hospital (public) (Нячанге): адрес, телефон и есть ли помощь на русском языке?",
+      "source_urls_official": [
+        "https://hcmc.consulate.gov.au/files/hchi/list_of_hospitals_jul_2026.pdf"
+      ],
+      "source_urls_community": [],
+      "grok_info_type": "official",
+      "grok_confidence": "verified",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-06-02",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-MED-031",
+      "source_file": "medical_housing_records.json",
+      "category": "hospital_clinic",
+      "location": "Phu Quoc",
+      "question_en": "Vinmec Phu Quoc International Hospital in Phu Quoc: address, phone and is there help in Russian?",
+      "question_ru": "Vinmec Phu Quoc International Hospital (Фукуоке): адрес, телефон и есть ли помощь на русском языке?",
+      "source_urls_official": [
+        "https://www.vinmec.com/eng/hospital/vinmec-phu-quoc-hospital",
+        "https://hcmc.consulate.gov.au/files/hchi/list_of_hospitals_jul_2026.pdf"
+      ],
+      "source_urls_community": [
+        "https://phuquoc24.ru/mediczina-na-fukuoke/"
+      ],
+      "grok_info_type": "official",
+      "grok_confidence": "verified",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-06-02",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-MED-032",
+      "source_file": "medical_housing_records.json",
+      "category": "hospital_public",
+      "location": "Phu Quoc",
+      "question_en": "Phu Quoc General Hospital (Bệnh viện Đa khoa Phú Quốc, public) in Phu Quoc: address, phone and is there help in Russian?",
+      "question_ru": "Phu Quoc General Hospital (Bệnh viện Đa khoa Phú Quốc, public) (Фукуоке): адрес, телефон и есть ли помощь на русском языке?",
+      "source_urls_official": [
+        "https://hcmc.consulate.gov.au/files/hchi/list_of_hospitals_jul_2026.pdf"
+      ],
+      "source_urls_community": [],
+      "grok_info_type": "official",
+      "grok_confidence": "verified",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-06-02",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-MED-033",
+      "source_file": "medical_housing_records.json",
+      "category": "hospital_clinic",
+      "location": "Mui Ne",
+      "question_en": "Vita Clinic & Pharmacy (Вита Клиник) in Mui Ne: address, phone and is there help in Russian?",
+      "question_ru": "Vita Clinic & Pharmacy (Вита Клиник) (Муйне): адрес, телефон и есть ли помощь на русском языке?",
+      "source_urls_official": [
+        "https://vitahealthvn.com/ru-contact-us.html"
+      ],
+      "source_urls_community": [
+        "https://vietgid.com/mui-ne/company/vita-clinic-mui-ne"
+      ],
+      "grok_info_type": "official",
+      "grok_confidence": "verified",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-06-02",
+      "requires_russian_editorial_review": true,
+      "status": "used_as_basis_for_curated_miniapp_guidance",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-MED-034",
+      "source_file": "medical_housing_records.json",
+      "category": "hospital_public",
+      "location": "Mui Ne",
+      "question_en": "Binh Thuan General Hospital (Phan Thiet, public) in Mui Ne: address, phone and is there help in Russian?",
+      "question_ru": "Binh Thuan General Hospital (Phan Thiet, public) (Муйне): адрес, телефон и есть ли помощь на русском языке?",
+      "source_urls_official": [
+        "https://hcmc.consulate.gov.au/files/hchi/list_of_hospitals_jul_2026.pdf"
+      ],
+      "source_urls_community": [
+        "https://zol.vn/guide/kliniki-muyne"
+      ],
+      "grok_info_type": "official",
+      "grok_confidence": "verified",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-06-02",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-MED-035",
+      "source_file": "medical_housing_records.json",
+      "category": "russian_language_support",
+      "location": "HCMC",
+      "question_en": "Where in Ho Chi Minh City can I see a doctor in Russian or with a Russian interpreter?",
+      "question_ru": "Где в Хошимине можно попасть к врачу на русском языке или с переводчиком?",
+      "source_urls_official": [
+        "https://hcmc.consulate.gov.au/files/hchi/list_of_hospitals_jul_2026.pdf",
+        "https://linaclinic.com/ru/",
+        "https://victoriavn.com/",
+        "https://www.fvhospital.com/en/contact-numbers/",
+        "https://www.fvhospital.com/en/health-insurances-companies/direct-billing-partners/",
+        "https://www.vietnammedicalpractice.com/",
+        "https://www.vietnammedicalpractice.com/ru/locations/ho-chi-minh/diamond-plaza/",
+        "https://www.vinmec.com/eng/contact-us/",
+        "https://www.vinmec.com/eng/specialties/emergency"
+      ],
+      "source_urls_community": [],
+      "grok_info_type": "official",
+      "grok_confidence": "verified",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-06-02",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-MED-036",
+      "source_file": "medical_housing_records.json",
+      "category": "russian_language_support",
+      "location": "Ha Noi",
+      "question_en": "Where in Hanoi can I see a doctor in Russian or with a Russian interpreter?",
+      "question_ru": "Где в Ханое можно попасть к врачу на русском языке или с переводчиком?",
+      "source_urls_official": [
+        "https://dakhoavietnga.com/",
+        "https://hongngochospital.vn/en/contact",
+        "https://vietnam.embassy.gov.au/files/hnoi/List%20of%20local%20hospitals%20-%20Hanoi%20-%20Jan%202026.PDF",
+        "https://www.hfh.com.vn/en/contact-us/",
+        "https://www.vietnammedicalpractice.com/ru/locations/ha-noi/hanoi/",
+        "https://www.vinmec.com/eng/contact-us/",
+        "https://www.vinmec.com/eng/specialties/emergency"
+      ],
+      "source_urls_community": [],
+      "grok_info_type": "official",
+      "grok_confidence": "verified",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-06-02",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-MED-037",
+      "source_file": "medical_housing_records.json",
+      "category": "russian_language_support",
+      "location": "Da Nang",
+      "question_en": "Where in Da Nang can I see a doctor in Russian or with a Russian interpreter?",
+      "question_ru": "Где в Дананге можно попасть к врачу на русском языке или с переводчиком?",
+      "source_urls_official": [
+        "https://hcmc.consulate.gov.au/files/hchi/list_of_hospitals_jul_2026.pdf",
+        "https://www.vietnammedicalpractice.com/",
+        "https://www.vinmec.com/eng/hospital/vinmec-da-nang-hospital"
+      ],
+      "source_urls_community": [],
+      "grok_info_type": "official",
+      "grok_confidence": "verified",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-06-02",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-MED-038",
+      "source_file": "medical_housing_records.json",
+      "category": "russian_language_support",
+      "location": "Hoi An",
+      "question_en": "Where in Hoi An can I see a doctor in Russian or with a Russian interpreter?",
+      "question_ru": "Где в Хойане можно попасть к врачу на русском языке или с переводчиком?",
+      "source_urls_official": [
+        "https://hcmc.consulate.gov.au/files/hchi/list_of_hospitals_jul_2026.pdf"
+      ],
+      "source_urls_community": [],
+      "grok_info_type": "official",
+      "grok_confidence": "verified",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-06-02",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-MED-039",
+      "source_file": "medical_housing_records.json",
+      "category": "russian_language_support",
+      "location": "Hue",
+      "question_en": "Where in Hue can I see a doctor in Russian or with a Russian interpreter?",
+      "question_ru": "Где в Хюэ можно попасть к врачу на русском языке или с переводчиком?",
+      "source_urls_official": [
+        "https://bvquoctehue.com/",
+        "https://hcmc.consulate.gov.au/files/hchi/list_of_hospitals_jul_2026.pdf"
+      ],
+      "source_urls_community": [],
+      "grok_info_type": "official",
+      "grok_confidence": "verified",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-06-02",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-MED-040",
+      "source_file": "medical_housing_records.json",
+      "category": "russian_language_support",
+      "location": "Nha Trang",
+      "question_en": "Where in Nha Trang can I see a doctor in Russian or with a Russian interpreter?",
+      "question_ru": "Где в Нячанге можно попасть к врачу на русском языке или с переводчиком?",
+      "source_urls_official": [
+        "https://benhvien22-12.com/",
+        "https://hcmc.consulate.gov.au/files/hchi/list_of_hospitals_jul_2026.pdf",
+        "https://www.vinmec.com/eng/hospital/vinmec-nha-trang-hospital-1"
+      ],
+      "source_urls_community": [
+        "https://arenda-nhatrang.ru/object/place-85",
+        "https://arenda-nhatrang.ru/object/place-86",
+        "https://rentviet.ru/journal/pediatr-v-nyachange/"
+      ],
+      "grok_info_type": "official",
+      "grok_confidence": "reference",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-06-02",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-MED-041",
+      "source_file": "medical_housing_records.json",
+      "category": "russian_language_support",
+      "location": "Phu Quoc",
+      "question_en": "Where in Phu Quoc can I see a doctor in Russian or with a Russian interpreter?",
+      "question_ru": "Где в Фукуоке можно попасть к врачу на русском языке или с переводчиком?",
+      "source_urls_official": [
+        "https://hcmc.consulate.gov.au/files/hchi/list_of_hospitals_jul_2026.pdf",
+        "https://www.vinmec.com/eng/hospital/vinmec-phu-quoc-hospital"
+      ],
+      "source_urls_community": [
+        "https://phuquoc24.ru/mediczina-na-fukuoke/"
+      ],
+      "grok_info_type": "official",
+      "grok_confidence": "verified",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-06-02",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-MED-042",
+      "source_file": "medical_housing_records.json",
+      "category": "russian_language_support",
+      "location": "Mui Ne",
+      "question_en": "Where in Mui Ne can I see a doctor in Russian or with a Russian interpreter?",
+      "question_ru": "Где в Муйне можно попасть к врачу на русском языке или с переводчиком?",
+      "source_urls_official": [
+        "https://hcmc.consulate.gov.au/files/hchi/list_of_hospitals_jul_2026.pdf",
+        "https://vitahealthvn.com/ru-contact-us.html"
+      ],
+      "source_urls_community": [
+        "https://vietgid.com/mui-ne/company/vita-clinic-mui-ne",
+        "https://zol.vn/guide/kliniki-muyne"
+      ],
+      "grok_info_type": "official",
+      "grok_confidence": "verified",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-06-02",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-MED-043",
+      "source_file": "medical_housing_records.json",
+      "category": "emergency",
+      "location": "National",
+      "question_en": "What are the emergency numbers in Vietnam?",
+      "question_ru": "Какие номера экстренных служб во Вьетнаме?",
+      "source_urls_official": [
+        "https://www.gov.uk/foreign-travel-advice/vietnam/getting-help",
+        "https://xaydungchinhsach.chinhphu.vn/nhung-dieu-can-biet-ve-tong-dai-112-so-dien-thoai-tiep-nhan-thong-tin-va-noi-dung-thong-tin-ve-su-co-tham-hoa-119250714134442873.htm"
+      ],
+      "source_urls_community": [],
+      "grok_info_type": "official",
+      "grok_confidence": "verified",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-03-04",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-MED-044",
+      "source_file": "medical_housing_records.json",
+      "category": "emergency",
+      "location": "National",
+      "question_en": "Do 115 ambulance operators speak Russian or English?",
+      "question_ru": "Говорят ли операторы скорой 115 по-русски или по-английски?",
+      "source_urls_official": [
+        "https://www.gov.uk/foreign-travel-advice/vietnam/getting-help",
+        "https://www.vinmec.com/eng/specialties/emergency"
+      ],
+      "source_urls_community": [
+        "https://phuquoc24.ru/mediczina-na-fukuoke/"
+      ],
+      "grok_info_type": "official",
+      "grok_confidence": "verified",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-03-04",
+      "requires_russian_editorial_review": true,
+      "status": "used_as_basis_for_curated_miniapp_guidance",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-MED-045",
+      "source_file": "medical_housing_records.json",
+      "category": "insurance",
+      "location": "National",
+      "question_en": "Do I need travel medical insurance for Vietnam and what should it cover?",
+      "question_ru": "Нужна ли медицинская страховка для поездки во Вьетнам и что она должна покрывать?",
+      "source_urls_official": [
+        "https://www.kdmid.ru/info-for-traveling-abroad/reference-information-for-traveling-abroad/pamyatka-dlya-grazhdan-rossii-vo-vetname/",
+        "https://www.gov.uk/foreign-travel-advice/vietnam/health"
+      ],
+      "source_urls_community": [],
+      "grok_info_type": "official",
+      "grok_confidence": "verified",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-03-04",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-MED-046",
+      "source_file": "medical_housing_records.json",
+      "category": "insurance_direct_billing",
+      "location": "National",
+      "question_en": "What is a guarantee of payment (GOP) and direct billing?",
+      "question_ru": "Что такое гарантийное письмо (GOP) и прямая оплата клиники страховой?",
+      "source_urls_official": [
+        "https://www.fvhospital.com/en/health-insurances-companies/direct-billing-partners/",
+        "https://www.vinmec.com/documents/62/List_of_insurance_companies_at_Vinmec.pdf"
+      ],
+      "source_urls_community": [],
+      "grok_info_type": "official",
+      "grok_confidence": "verified",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-03-04",
+      "requires_russian_editorial_review": true,
+      "status": "used_as_basis_for_curated_miniapp_guidance",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-MED-047",
+      "source_file": "medical_housing_records.json",
+      "category": "insurance_direct_billing",
+      "location": "HCMC",
+      "question_en": "Which insurers does FV Hospital direct-bill?",
+      "question_ru": "С какими страховыми FV Hospital работает напрямую?",
+      "source_urls_official": [
+        "https://www.fvhospital.com/en/health-insurances-companies/direct-billing-partners/"
+      ],
+      "source_urls_community": [],
+      "grok_info_type": "official",
+      "grok_confidence": "verified",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-03-04",
+      "requires_russian_editorial_review": true,
+      "status": "used_as_basis_for_curated_miniapp_guidance",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-MED-048",
+      "source_file": "medical_housing_records.json",
+      "category": "insurance_direct_billing",
+      "location": "National",
+      "question_en": "Does Vinmec offer direct billing and at which branches?",
+      "question_ru": "Работает ли Vinmec напрямую со страховыми и в каких филиалах?",
+      "source_urls_official": [
+        "https://www.vinmec.com/documents/62/List_of_insurance_companies_at_Vinmec.pdf"
+      ],
+      "source_urls_community": [],
+      "grok_info_type": "official",
+      "grok_confidence": "verified",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-03-04",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-MED-049",
+      "source_file": "medical_housing_records.json",
+      "category": "insurance",
+      "location": "National",
+      "question_en": "I'm sick and insured: go to hospital first or call the insurer?",
+      "question_ru": "Что делать, если заболел и есть страховка — сначала в больницу или звонить страховой?",
+      "source_urls_official": [
+        "https://www.gov.uk/foreign-travel-advice/vietnam/health"
+      ],
+      "source_urls_community": [
+        "https://phuquoc24.ru/mediczina-na-fukuoke/"
+      ],
+      "grok_info_type": "community_experience",
+      "grok_confidence": "reference",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-03-04",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-MED-050",
+      "source_file": "medical_housing_records.json",
+      "category": "documents",
+      "location": "National",
+      "question_en": "What documents do insurers need to reimburse treatment in Vietnam?",
+      "question_ru": "Какие документы нужны для страхового возмещения за лечение во Вьетнаме?",
+      "source_urls_official": [
+        "https://www.fvhospital.com/en/health-insurances-companies/documents-typically-required-by-insurers/"
+      ],
+      "source_urls_community": [],
+      "grok_info_type": "official",
+      "grok_confidence": "verified",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-06-02",
+      "requires_russian_editorial_review": true,
+      "status": "used_as_basis_for_curated_miniapp_guidance",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-MED-051",
+      "source_file": "medical_housing_records.json",
+      "category": "pharmacy_prescription",
+      "location": "National",
+      "question_en": "Can I bring my prescription medicines into Vietnam?",
+      "question_ru": "Можно ли ввозить во Вьетнам свои рецептурные лекарства?",
+      "source_urls_official": [
+        "https://www.gov.uk/foreign-travel-advice/vietnam/health"
+      ],
+      "source_urls_community": [],
+      "grok_info_type": "official",
+      "grok_confidence": "verified",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-03-04",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-MED-052",
+      "source_file": "medical_housing_records.json",
+      "category": "pharmacy_prescription",
+      "location": "National",
+      "question_en": "How to buy medicines safely in Vietnam?",
+      "question_ru": "Как безопасно покупать лекарства в аптеках Вьетнама?",
+      "source_urls_official": [
+        "https://www.gov.uk/foreign-travel-advice/vietnam/health",
+        "https://hcmc.consulate.gov.au/files/hchi/list_of_hospitals_jul_2026.pdf"
+      ],
+      "source_urls_community": [
+        "https://vietgid.com/en/nha-trang/articles/bolnitsy-v-nyachange-kuda-ekhat-inostrantsu"
+      ],
+      "grok_info_type": "official",
+      "grok_confidence": "reference",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-03-04",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-MED-053",
+      "source_file": "medical_housing_records.json",
+      "category": "emergency",
+      "location": "National",
+      "question_en": "Will an embassy pay my medical bills?",
+      "question_ru": "Помогут ли посольства оплатить лечение?",
+      "source_urls_official": [
+        "https://www.gov.uk/foreign-travel-advice/vietnam/health",
+        "https://www.kdmid.ru/info-for-traveling-abroad/reference-information-for-traveling-abroad/pamyatka-dlya-grazhdan-rossii-vo-vetname/"
+      ],
+      "source_urls_community": [],
+      "grok_info_type": "official",
+      "grok_confidence": "verified",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-03-04",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-MED-054",
+      "source_file": "medical_housing_records.json",
+      "category": "hospital_clinic",
+      "location": "Mui Ne",
+      "question_en": "Is there a hospital in Mui Ne itself?",
+      "question_ru": "Есть ли больница прямо в Муйне?",
+      "source_urls_official": [
+        "https://hcmc.consulate.gov.au/files/hchi/list_of_hospitals_jul_2026.pdf",
+        "https://vitahealthvn.com/ru-contact-us.html"
+      ],
+      "source_urls_community": [
+        "https://zol.vn/guide/kliniki-muyne",
+        "https://svoivsegda.com/articles/mui-ne/rayony/"
+      ],
+      "grok_info_type": "community_experience",
+      "grok_confidence": "reference",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-06-02",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-MED-055",
+      "source_file": "medical_housing_records.json",
+      "category": "hospital_clinic",
+      "location": "Phu Quoc",
+      "question_en": "Where to go on Phu Quoc after an injury or diving decompression illness?",
+      "question_ru": "Куда ехать с травмой или при декомпрессионной болезни после дайвинга на Фукуоке?",
+      "source_urls_official": [
+        "https://hcmc.consulate.gov.au/files/hchi/list_of_hospitals_jul_2026.pdf",
+        "https://www.vinmec.com/eng/hospital/vinmec-phu-quoc-hospital"
+      ],
+      "source_urls_community": [],
+      "grok_info_type": "official",
+      "grok_confidence": "verified",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-06-02",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-MED-056",
+      "source_file": "medical_housing_records.json",
+      "category": "pediatrics",
+      "location": "Nha Trang",
+      "question_en": "Where is a Russian-speaking paediatrician in Nha Trang?",
+      "question_ru": "Где в Нячанге детский врач, говорящий по-русски?",
+      "source_urls_official": [
+        "https://hcmc.consulate.gov.au/files/hchi/list_of_hospitals_jul_2026.pdf",
+        "https://www.vinmec.com/eng/hospital/vinmec-nha-trang-hospital-1"
+      ],
+      "source_urls_community": [
+        "https://rentviet.ru/journal/pediatr-v-nyachange/",
+        "https://arenda-nhatrang.ru/object/place-86"
+      ],
+      "grok_info_type": "community_experience",
+      "grok_confidence": "reference",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-03-04",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-MED-057",
+      "source_file": "medical_housing_records.json",
+      "category": "pediatrics",
+      "location": "HCMC",
+      "question_en": "Is there a Russian-speaking paediatrician in HCMC?",
+      "question_ru": "Есть ли в Хошимине педиатр, говорящий по-русски?",
+      "source_urls_official": [
+        "https://www.vietnammedicalpractice.com/ru/locations/ho-chi-minh/diamond-plaza/"
+      ],
+      "source_urls_community": [],
+      "grok_info_type": "official",
+      "grok_confidence": "verified",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-06-02",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-MED-058",
+      "source_file": "medical_housing_records.json",
+      "category": "ent",
+      "location": "Ha Noi",
+      "question_en": "Where to see an ENT doctor in Hanoi?",
+      "question_ru": "Куда обратиться в Ханое с болью в ухе или горле (ЛОР)?",
+      "source_urls_official": [
+        "https://www.hfh.com.vn/en/contact-us/",
+        "https://hongngochospital.vn/en/nearly-30-000-international-patient-visits-to-hong-ngoc-general-hospitals-ent-department-each-year",
+        "https://dakhoavietnga.com/"
+      ],
+      "source_urls_community": [],
+      "grok_info_type": "official",
+      "grok_confidence": "verified",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-06-02",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-MED-059",
+      "source_file": "medical_housing_records.json",
+      "category": "dental",
+      "location": "National",
+      "question_en": "Where can I find a Russian-speaking dentist?",
+      "question_ru": "Где найти стоматолога с русским языком?",
+      "source_urls_official": [
+        "https://linaclinic.com/ru/",
+        "https://vitahealthvn.com/ru-detail-article/%D0%B2%D0%B8%D1%82%D0%B0-%D0%BA%D0%BB%D0%B8%D0%BD%D0%B8%D0%BA%D0%B0-5.html",
+        "https://www.fvhospital.com/en/contact-numbers/",
+        "https://www.hfh.com.vn/en/contact-us/"
+      ],
+      "source_urls_community": [],
+      "grok_info_type": "official",
+      "grok_confidence": "verified",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-06-02",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-MED-060",
+      "source_file": "medical_housing_records.json",
+      "category": "emergency",
+      "location": "Hue",
+      "question_en": "Where to go in an emergency in Hue?",
+      "question_ru": "Куда ехать в экстренном случае в Хюэ?",
+      "source_urls_official": [
+        "https://hcmc.consulate.gov.au/files/hchi/list_of_hospitals_jul_2026.pdf"
+      ],
+      "source_urls_community": [],
+      "grok_info_type": "official",
+      "grok_confidence": "verified",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-06-02",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-MED-061",
+      "source_file": "medical_housing_records.json",
+      "category": "emergency",
+      "location": "Hoi An",
+      "question_en": "Where to go in an emergency in Hoi An?",
+      "question_ru": "Куда ехать в экстренном случае в Хойане?",
+      "source_urls_official": [
+        "https://hcmc.consulate.gov.au/files/hchi/list_of_hospitals_jul_2026.pdf",
+        "https://www.vinmec.com/eng/hospital/vinmec-da-nang-hospital"
+      ],
+      "source_urls_community": [],
+      "grok_info_type": "official",
+      "grok_confidence": "verified",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-06-02",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-MED-062",
+      "source_file": "medical_housing_records.json",
+      "category": "insurance_direct_billing",
+      "location": "National",
+      "question_en": "Does Family Medical Practice offer direct billing?",
+      "question_ru": "Есть ли в клиниках FMP прямая оплата страховкой?",
+      "source_urls_official": [
+        "https://www.vietnammedicalpractice.com/patient-services/insurance/"
+      ],
+      "source_urls_community": [],
+      "grok_info_type": "official",
+      "grok_confidence": "verified",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-03-04",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-STAY-001",
+      "source_file": "medical_housing_records.json",
+      "category": "residence_registration",
+      "location": "National",
+      "question_en": "Do foreigners have to register their place of stay in Vietnam?",
+      "question_ru": "Нужно ли иностранцу регистрироваться по месту проживания во Вьетнаме?",
+      "source_urls_official": [
+        "https://thuvienphapluat.vn/hoi-dap-phap-luat/thoi-han-khai-bao-tam-tru-cho-nguoi-nuoc-ngoai-tai-viet-nam-la-bao-lau-138073175.html"
+      ],
+      "source_urls_community": [],
+      "grok_info_type": "official",
+      "grok_confidence": "verified",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-03-04",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-STAY-002",
+      "source_file": "medical_housing_records.json",
+      "category": "residence_registration",
+      "location": "National",
+      "question_en": "Where does a landlord register a foreign guest online?",
+      "question_ru": "Где хозяин жилья регистрирует иностранца онлайн?",
+      "source_urls_official": [
+        "https://www.mps.gov.vn/bai-viet/thong-nhat-thuc-hien-khai-bao-tam-tru-cho-nguoi-nuoc-ngoai-va-thong-bao-luu-tru-cho-cong-dan-viet-nam-tren-mot-he-thong-phan-mem-1778814102"
+      ],
+      "source_urls_community": [],
+      "grok_info_type": "official",
+      "grok_confidence": "verified",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-02-02",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-STAY-003",
+      "source_file": "medical_housing_records.json",
+      "category": "residence_registration",
+      "location": "National",
+      "question_en": "What is the fine if my stay is not declared?",
+      "question_ru": "Какой штраф, если меня не зарегистрировали?",
+      "source_urls_official": [
+        "https://congan.lamdong.gov.vn/khuyen-cao-cac-co-so-luu-tru-khai-bao-tam-tru-day-du-kip-thoi-cho-nguoi-nuoc-ngoai-N10978.aspx"
+      ],
+      "source_urls_community": [],
+      "grok_info_type": "official",
+      "grok_confidence": "verified",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-03-04",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-STAY-004",
+      "source_file": "medical_housing_records.json",
+      "category": "deposit_contract",
+      "location": "National",
+      "question_en": "Must a lease be notarised in Vietnam?",
+      "question_ru": "Нужно ли заверять у нотариуса договор аренды жилья во Вьетнаме?",
+      "source_urls_official": [
+        "https://vanban.org/van-ban/luat-nha-o-2023-27-2023-qh15/dieu-164",
+        "https://thanhnien.vn/dieu-kien-thu-tuc-cho-nguoi-nuoc-ngoai-thue-nha-tai-viet-nam-185250319111333894.htm"
+      ],
+      "source_urls_community": [],
+      "grok_info_type": "official",
+      "grok_confidence": "verified",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-03-04",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-STAY-005",
+      "source_file": "medical_housing_records.json",
+      "category": "deposit_contract",
+      "location": "National",
+      "question_en": "What should a foreigner's lease include?",
+      "question_ru": "Что должно быть в договоре аренды квартиры для иностранца?",
+      "source_urls_official": [
+        "https://vanban.org/van-ban/luat-nha-o-2023-27-2023-qh15/dieu-164",
+        "https://thanhnien.vn/dieu-kien-thu-tuc-cho-nguoi-nuoc-ngoai-thue-nha-tai-viet-nam-185250319111333894.htm"
+      ],
+      "source_urls_community": [
+        "https://rentviet.ru/journal/snyat-kvartiru-v-danange/"
+      ],
+      "grok_info_type": "community_experience",
+      "grok_confidence": "reference",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-03-04",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-STAY-006",
+      "source_file": "medical_housing_records.json",
+      "category": "deposit_contract",
+      "location": "Da Nang",
+      "question_en": "What deposit is usual for a long-term rental in Da Nang, and is it refunded on early exit?",
+      "question_ru": "Какой залог обычно просят при долгой аренде в Дананге и вернут ли его при досрочном выезде?",
+      "source_urls_official": [
+        "https://vanban.org/van-ban/bo-luat-dan-su-2015-91-2015-qh13/dieu-328"
+      ],
+      "source_urls_community": [
+        "https://rentviet.ru/journal/snyat-kvartiru-v-danange/"
+      ],
+      "grok_info_type": "community_experience",
+      "grok_confidence": "reference",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-03-04",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-STAY-007",
+      "source_file": "medical_housing_records.json",
+      "category": "utilities",
+      "location": "National",
+      "question_en": "What is the official household electricity tariff in Vietnam?",
+      "question_ru": "Сколько стоит электричество во Вьетнаме по официальному тарифу?",
+      "source_urls_official": [
+        "https://xaydungchinhsach.chinhphu.vn/chi-tiet-gia-ban-le-dien-cho-sinh-hoat-san-xuat-kinh-doanh-tu-1-11-119261104152055059.htm",
+        "https://evn.com.vn/d/vi-VN/news/EVN-thong-tin-ve-viec-thuc-hien-chinh-sach-gia-dien-tu-ngay-1112026-60-3557-510202",
+        "https://cskh.evnspc.vn/TraCuu/ThongTinGiaDien"
+      ],
+      "source_urls_community": [],
+      "grok_info_type": "official",
+      "grok_confidence": "verified",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-03-04",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-STAY-008",
+      "source_file": "medical_housing_records.json",
+      "category": "utilities",
+      "location": "Da Nang",
+      "question_en": "How much do landlords charge for electricity in rentals?",
+      "question_ru": "Сколько хозяева берут за электричество при аренде квартиры?",
+      "source_urls_official": [
+        "https://xaydungchinhsach.chinhphu.vn/chi-tiet-gia-ban-le-dien-cho-sinh-hoat-san-xuat-kinh-doanh-tu-1-11-119261104152055059.htm"
+      ],
+      "source_urls_community": [
+        "https://rentviet.ru/journal/snyat-kvartiru-v-danange/"
+      ],
+      "grok_info_type": "community_experience",
+      "grok_confidence": "reference",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-03-04",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-STAY-009",
+      "source_file": "medical_housing_records.json",
+      "category": "internet",
+      "location": "National",
+      "question_en": "How to get home internet for a long stay?",
+      "question_ru": "Как подключить домашний интернет при долгой аренде?",
+      "source_urls_official": [],
+      "source_urls_community": [
+        "https://rentviet.ru/journal/snyat-kvartiru-v-danange/"
+      ],
+      "grok_info_type": "reference",
+      "grok_confidence": "unverified",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-01-03",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-STAY-010",
+      "source_file": "medical_housing_records.json",
+      "category": "scam_risk",
+      "location": "National",
+      "question_en": "What rental and hotel booking scams occur in Vietnam?",
+      "question_ru": "Какие схемы мошенничества с арендой жилья и бронированием отелей встречаются во Вьетнаме?",
+      "source_urls_official": [
+        "https://www.mps.gov.vn/bai-viet/canh-bao-thu-doan-lua-dao-mua-du-lich-1775739673",
+        "https://nhandan.vn/canh-giac-lua-dao-dat-coc-thue-nha-qua-mang-post972166.html"
+      ],
+      "source_urls_community": [],
+      "grok_info_type": "official",
+      "grok_confidence": "verified",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-03-04",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-STAY-011",
+      "source_file": "medical_housing_records.json",
+      "category": "scam_risk",
+      "location": "National",
+      "question_en": "How do I verify a landlord before paying?",
+      "question_ru": "Как проверить хозяина квартиры перед оплатой?",
+      "source_urls_official": [
+        "https://nhandan.vn/canh-giac-lua-dao-dat-coc-thue-nha-qua-mang-post972166.html",
+        "https://thanhnien.vn/dieu-kien-thu-tuc-cho-nguoi-nuoc-ngoai-thue-nha-tai-viet-nam-185250319111333894.htm"
+      ],
+      "source_urls_community": [
+        "https://rentviet.ru/journal/snyat-kvartiru-v-danange/"
+      ],
+      "grok_info_type": "official",
+      "grok_confidence": "verified",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-03-04",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-STAY-012",
+      "source_file": "medical_housing_records.json",
+      "category": "area_analysis",
+      "location": "Nha Trang",
+      "question_en": "Which area of Nha Trang suits families, seniors, remote workers or long stays?",
+      "question_ru": "В каком районе Нячанге лучше жить семье, пожилым, удалёнщику или на зимовку?",
+      "source_urls_official": [],
+      "source_urls_community": [
+        "https://nyachang.com/rajony"
+      ],
+      "grok_info_type": "community_experience",
+      "grok_confidence": "reference",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-03-04",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-STAY-013",
+      "source_file": "medical_housing_records.json",
+      "category": "area_analysis",
+      "location": "Da Nang",
+      "question_en": "Which area of Da Nang suits families, seniors, remote workers or long stays?",
+      "question_ru": "В каком районе Дананге лучше жить семье, пожилым, удалёнщику или на зимовку?",
+      "source_urls_official": [],
+      "source_urls_community": [
+        "https://vietnam-visa.ru/blog/rayony-dananga-arenda-dolgiy-srok-2026/",
+        "https://vietnamspot.ru/blog/da-nang-districts"
+      ],
+      "grok_info_type": "community_experience",
+      "grok_confidence": "reference",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-03-04",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-STAY-014",
+      "source_file": "medical_housing_records.json",
+      "category": "area_analysis",
+      "location": "Phu Quoc",
+      "question_en": "Which area of Phu Quoc suits families, seniors, remote workers or long stays?",
+      "question_ru": "В каком районе Фукуоке лучше жить семье, пожилым, удалёнщику или на зимовку?",
+      "source_urls_official": [],
+      "source_urls_community": [
+        "https://viet-life.ru/gid/zhilyo/v-kakom-rayone-fukuoka-luchshe-zhit/",
+        "https://comtam.ru/fukuok/fukuok-plyazhi/"
+      ],
+      "grok_info_type": "community_experience",
+      "grok_confidence": "reference",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-03-04",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-STAY-015",
+      "source_file": "medical_housing_records.json",
+      "category": "area_analysis",
+      "location": "HCMC",
+      "question_en": "Which area of Ho Chi Minh City suits families, seniors, remote workers or long stays?",
+      "question_ru": "В каком районе Хошимине лучше жить семье, пожилым, удалёнщику или на зимовку?",
+      "source_urls_official": [],
+      "source_urls_community": [
+        "https://vietnamspot.ru/blog/ho-chi-minh-districts"
+      ],
+      "grok_info_type": "community_experience",
+      "grok_confidence": "reference",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-03-04",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-STAY-016",
+      "source_file": "medical_housing_records.json",
+      "category": "area_analysis",
+      "location": "Ha Noi",
+      "question_en": "Which area of Hanoi suits families, seniors, remote workers or long stays?",
+      "question_ru": "В каком районе Ханое лучше жить семье, пожилым, удалёнщику или на зимовку?",
+      "source_urls_official": [],
+      "source_urls_community": [
+        "https://dai-nam.com/ru/guides/best-areas-to-live-in-hanoi",
+        "https://vietnam-visa.ru/blog/luchshie-rayony-hanoya-zhizni-arenda-vybor/"
+      ],
+      "grok_info_type": "community_experience",
+      "grok_confidence": "reference",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-03-04",
+      "requires_russian_editorial_review": true,
+      "status": "used_as_basis_for_curated_miniapp_guidance",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-STAY-017",
+      "source_file": "medical_housing_records.json",
+      "category": "area_analysis",
+      "location": "Hoi An",
+      "question_en": "Which area of Hoi An suits families, seniors, remote workers or long stays?",
+      "question_ru": "В каком районе Хойане лучше жить семье, пожилым, удалёнщику или на зимовку?",
+      "source_urls_official": [],
+      "source_urls_community": [
+        "https://breezevietnam.com/ru/where-to-stay-in-hoi-an-ru/",
+        "https://vietnam-visa.ru/blog/zimovka-hoyane-27-dozhdi-pavodki-arenda/"
+      ],
+      "grok_info_type": "community_experience",
+      "grok_confidence": "reference",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-03-04",
+      "requires_russian_editorial_review": true,
+      "status": "used_as_basis_for_curated_miniapp_guidance",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-STAY-018",
+      "source_file": "medical_housing_records.json",
+      "category": "area_analysis",
+      "location": "Mui Ne",
+      "question_en": "Which area of Mui Ne suits families, seniors, remote workers or long stays?",
+      "question_ru": "В каком районе Муйне лучше жить семье, пожилым, удалёнщику или на зимовку?",
+      "source_urls_official": [],
+      "source_urls_community": [
+        "https://svoivsegda.com/articles/mui-ne/rayony/"
+      ],
+      "grok_info_type": "community_experience",
+      "grok_confidence": "reference",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-03-04",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-STAY-019",
+      "source_file": "medical_housing_records.json",
+      "category": "area_analysis",
+      "location": "Hue",
+      "question_en": "Which area of Hue suits families, seniors, remote workers or long stays?",
+      "question_ru": "В каком районе Хюэ лучше жить семье, пожилым, удалёнщику или на зимовку?",
+      "source_urls_official": [],
+      "source_urls_community": [
+        "https://vietotvet.ru/hue-oteli-gde-zhit/"
+      ],
+      "grok_info_type": "community_experience",
+      "grok_confidence": "reference",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-03-04",
+      "requires_russian_editorial_review": true,
+      "status": "used_as_basis_for_curated_miniapp_guidance",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-STAY-020",
+      "source_file": "medical_housing_records.json",
+      "category": "price_reference",
+      "location": "Phu Quoc",
+      "question_en": "How much does a month or week of accommodation cost in Phu Quoc (Airbnb)?",
+      "question_ru": "Сколько стоит снять жильё в Фукуоке на месяц или на неделю (Airbnb)?",
+      "source_urls_official": [
+        "https://www.airbnb.com/s/Phu-Quoc--Vietnam/homes?checkin=2027-01-10&checkout=2027-02-09&adults=2&currency=USD",
+        "https://www.airbnb.com/s/Phu-Quoc--Vietnam/homes?checkin=2027-01-10&checkout=2027-01-17&adults=2&currency=USD"
+      ],
+      "source_urls_community": [],
+      "grok_info_type": "reference",
+      "grok_confidence": "reference",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-01-03",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-STAY-021",
+      "source_file": "medical_housing_records.json",
+      "category": "price_reference",
+      "location": "Da Nang",
+      "question_en": "How much does a month or week of accommodation cost in Da Nang (Airbnb)?",
+      "question_ru": "Сколько стоит снять жильё в Дананге на месяц или на неделю (Airbnb)?",
+      "source_urls_official": [
+        "https://www.airbnb.com/s/Da-Nang--Vietnam/homes?checkin=2027-01-10&checkout=2027-02-09&adults=2&currency=USD",
+        "https://www.airbnb.com/s/Da-Nang--Vietnam/homes?checkin=2027-01-10&checkout=2027-01-17&adults=2&currency=USD"
+      ],
+      "source_urls_community": [],
+      "grok_info_type": "reference",
+      "grok_confidence": "reference",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-01-03",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-STAY-022",
+      "source_file": "medical_housing_records.json",
+      "category": "price_reference",
+      "location": "Hoi An",
+      "question_en": "How much does a month or week of accommodation cost in Hoi An (Airbnb)?",
+      "question_ru": "Сколько стоит снять жильё в Хойане на месяц или на неделю (Airbnb)?",
+      "source_urls_official": [
+        "https://www.airbnb.com/s/Hoi-An--Vietnam/homes?checkin=2027-01-10&checkout=2027-02-09&adults=2&currency=USD",
+        "https://www.airbnb.com/s/Hoi-An--Vietnam/homes?checkin=2027-01-10&checkout=2027-01-17&adults=2&currency=USD"
+      ],
+      "source_urls_community": [],
+      "grok_info_type": "reference",
+      "grok_confidence": "reference",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-01-03",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-STAY-023",
+      "source_file": "medical_housing_records.json",
+      "category": "price_reference",
+      "location": "Hue",
+      "question_en": "How much does a month or week of accommodation cost in Hue (Airbnb)?",
+      "question_ru": "Сколько стоит снять жильё в Хюэ на месяц или на неделю (Airbnb)?",
+      "source_urls_official": [
+        "https://www.airbnb.com/s/Hue--Thua-Thien-Hue--Vietnam/homes?checkin=2027-01-10&checkout=2027-02-09&adults=2&currency=USD",
+        "https://www.airbnb.com/s/Hue--Thua-Thien-Hue--Vietnam/homes?checkin=2027-01-10&checkout=2027-01-17&adults=2&currency=USD"
+      ],
+      "source_urls_community": [],
+      "grok_info_type": "reference",
+      "grok_confidence": "reference",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-01-03",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-STAY-024",
+      "source_file": "medical_housing_records.json",
+      "category": "price_reference",
+      "location": "Nha Trang",
+      "question_en": "How much does a month or week of accommodation cost in Nha Trang (Airbnb)?",
+      "question_ru": "Сколько стоит снять жильё в Нячанге на месяц или на неделю (Airbnb)?",
+      "source_urls_official": [
+        "https://www.airbnb.com/s/Nha-Trang--Vietnam/homes?checkin=2027-01-10&checkout=2027-02-09&adults=2&currency=USD",
+        "https://www.airbnb.com/s/Nha-Trang--Vietnam/homes?checkin=2027-01-10&checkout=2027-01-17&adults=2&currency=USD"
+      ],
+      "source_urls_community": [],
+      "grok_info_type": "reference",
+      "grok_confidence": "reference",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-01-03",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-STAY-025",
+      "source_file": "medical_housing_records.json",
+      "category": "price_reference",
+      "location": "HCMC",
+      "question_en": "How much does a month or week of accommodation cost in Ho Chi Minh City (Airbnb)?",
+      "question_ru": "Сколько стоит снять жильё в Хошимине на месяц или на неделю (Airbnb)?",
+      "source_urls_official": [
+        "https://www.airbnb.com/s/Ho-Chi-Minh-City--Vietnam/homes?checkin=2027-01-10&checkout=2027-02-09&adults=2&currency=USD",
+        "https://www.airbnb.com/s/Ho-Chi-Minh-City--Vietnam/homes?checkin=2027-01-10&checkout=2027-01-17&adults=2&currency=USD"
+      ],
+      "source_urls_community": [],
+      "grok_info_type": "reference",
+      "grok_confidence": "reference",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-01-03",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-STAY-026",
+      "source_file": "medical_housing_records.json",
+      "category": "price_reference",
+      "location": "Mui Ne",
+      "question_en": "How much does a month or week of accommodation cost in Mui Ne (Airbnb)?",
+      "question_ru": "Сколько стоит снять жильё в Муйне на месяц или на неделю (Airbnb)?",
+      "source_urls_official": [
+        "https://www.airbnb.com/s/Mui-Ne--Phan-Thiet--Vietnam/homes?checkin=2027-01-10&checkout=2027-02-09&adults=2&currency=USD",
+        "https://www.airbnb.com/s/Mui-Ne--Phan-Thiet--Vietnam/homes?checkin=2027-01-10&checkout=2027-01-17&adults=2&currency=USD"
+      ],
+      "source_urls_community": [],
+      "grok_info_type": "reference",
+      "grok_confidence": "reference",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-01-03",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-STAY-027",
+      "source_file": "medical_housing_records.json",
+      "category": "price_reference",
+      "location": "Ha Noi",
+      "question_en": "How much does a month or week of accommodation cost in Hanoi (Airbnb)?",
+      "question_ru": "Сколько стоит снять жильё в Ханое на месяц или на неделю (Airbnb)?",
+      "source_urls_official": [
+        "https://www.airbnb.com/s/Hanoi--Vietnam/homes?checkin=2027-01-10&checkout=2027-02-09&adults=2&currency=USD",
+        "https://www.airbnb.com/s/Hanoi--Vietnam/homes?checkin=2027-01-10&checkout=2027-01-17&adults=2&currency=USD"
+      ],
+      "source_urls_community": [],
+      "grok_info_type": "reference",
+      "grok_confidence": "reference",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-01-03",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-STAY-028",
+      "source_file": "medical_housing_records.json",
+      "category": "price_reference",
+      "location": "National",
+      "question_en": "Can long-term rental prices be pulled from Booking, Agoda, Chotot or Batdongsan?",
+      "question_ru": "Можно ли найти цены долгосрочной аренды на Booking, Agoda, Chotot или Batdongsan?",
+      "source_urls_official": [],
+      "source_urls_community": [],
+      "grok_info_type": "reference",
+      "grok_confidence": "unverified",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-01-03",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-STAY-029",
+      "source_file": "medical_housing_records.json",
+      "category": "price_reference",
+      "location": "HCMC",
+      "question_en": "What do apartments cost in Thao Dien and Phu My Hung?",
+      "question_ru": "Сколько стоит аренда квартиры в Thao Dien и Phu My Hung?",
+      "source_urls_official": [],
+      "source_urls_community": [
+        "https://vietnamrenty.com/compare/thao-dien-vs-phu-my-hung/",
+        "https://vietnamspot.ru/blog/ho-chi-minh-districts"
+      ],
+      "grok_info_type": "reference",
+      "grok_confidence": "reference",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-02-02",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-S3-001",
+      "source_file": "P2-daily-money-records.json",
+      "category": "train",
+      "location": "National",
+      "question_en": "How can a foreigner buy a Vietnam Railways train ticket?",
+      "question_ru": "Как купить билет на поезд Вьетнамских железных дорог иностранцу?",
+      "source_urls_official": [
+        "https://giavere.dsvn.vn/dsvn/quydinh/phuongthucthanhtoan"
+      ],
+      "source_urls_community": [],
+      "grok_info_type": "official",
+      "grok_confidence": "verified",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-03-04",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-S3-002",
+      "source_file": "P2-daily-money-records.json",
+      "category": "metro",
+      "location": "HCMC",
+      "question_en": "Is there a metro in Ho Chi Minh City and how much is the fare?",
+      "question_ru": "Есть ли метро в Хошимине и сколько стоит проезд?",
+      "source_urls_official": [
+        "https://tphcm.chinhphu.vn/chot-gia-ve-di-tau-dien-metro-so-1-101241121125611214.htm"
+      ],
+      "source_urls_community": [
+        "https://www.visa.com.vn/en_VN/about-visa/newsroom/press-releases/visa-offers-seamless-tap-to-ride-experiences-for-visa-cardholders-on-ho-chi-minh-city-metro-line-1.html"
+      ],
+      "grok_info_type": "official",
+      "grok_confidence": "verified",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-01-03",
+      "requires_russian_editorial_review": true,
+      "status": "used_as_basis_for_curated_miniapp_guidance",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-S3-003",
+      "source_file": "P2-daily-money-records.json",
+      "category": "airport_transfer",
+      "location": "HCMC",
+      "question_en": "How do I get from Tan Son Nhat airport to central HCMC by bus?",
+      "question_ru": "Как доехать из аэропорта Таншоннят в центр Хошимина на автобусе?",
+      "source_urls_official": [],
+      "source_urls_community": [
+        "https://en.sggp.org.vn/bus-no-109-changed-its-route-connecting-to-new-terminal-3-post117254.html"
+      ],
+      "grok_info_type": "reference",
+      "grok_confidence": "reference",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-03-04",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-S3-004",
+      "source_file": "P2-daily-money-records.json",
+      "category": "airport_transfer",
+      "location": "Ha Noi",
+      "question_en": "How do I get from Noi Bai airport to central Hanoi?",
+      "question_ru": "Как доехать из аэропорта Нойбай в центр Ханоя?",
+      "source_urls_official": [
+        "https://noibaiairport.vn/en/transportation"
+      ],
+      "source_urls_community": [],
+      "grok_info_type": "reference",
+      "grok_confidence": "reference",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-03-04",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-S3-005",
+      "source_file": "P2-daily-money-records.json",
+      "category": "airport_transfer",
+      "location": "Phu Quoc",
+      "question_en": "How do I get from Phu Quoc airport to Duong Dong?",
+      "question_ru": "Как добраться из аэропорта Фукуока в Зыонгдонг?",
+      "source_urls_official": [],
+      "source_urls_community": [
+        "https://www.vietnamairlines.com/vn/en/plan-book/travel/travel-guide/phu-quoc-airport-to-city"
+      ],
+      "grok_info_type": "reference",
+      "grok_confidence": "reference",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-01-03",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-S3-006",
+      "source_file": "P2-daily-money-records.json",
+      "category": "airport_transfer",
+      "location": "Da Nang",
+      "question_en": "Is there a bus from Da Nang airport to the city?",
+      "question_ru": "Есть ли автобус из аэропорта Дананга в город?",
+      "source_urls_official": [],
+      "source_urls_community": [],
+      "grok_info_type": "reference",
+      "grok_confidence": "unverified",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-03-04",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-S3-007",
+      "source_file": "P2-daily-money-records.json",
+      "category": "ride_hailing",
+      "location": "National",
+      "question_en": "Which ride-hailing apps work in Vietnam and can I pay with a foreign card?",
+      "question_ru": "Какие приложения такси работают во Вьетнаме и можно ли платить иностранной картой?",
+      "source_urls_official": [
+        "https://help.grab.com/passenger/vi-vn/28791852317593"
+      ],
+      "source_urls_community": [
+        "https://www.vietnamairlines.com/vn/en/plan-book/travel/travel-guide/phu-quoc-airport-to-city"
+      ],
+      "grok_info_type": "reference",
+      "grok_confidence": "reference",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-01-03",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-S3-008",
+      "source_file": "P2-daily-money-records.json",
+      "category": "food_delivery",
+      "location": "National",
+      "question_en": "Which food delivery apps are available in Vietnam?",
+      "question_ru": "Какие приложения доставки еды есть во Вьетнаме?",
+      "source_urls_official": [
+        "https://www.grab.com/vn/en/food/"
+      ],
+      "source_urls_community": [],
+      "grok_info_type": "reference",
+      "grok_confidence": "reference",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-03-04",
+      "requires_russian_editorial_review": true,
+      "status": "used_as_basis_for_curated_miniapp_guidance",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-S3-009",
+      "source_file": "P2-daily-money-records.json",
+      "category": "supermarket",
+      "location": "Nha Trang",
+      "question_en": "Where is a large supermarket in Nha Trang?",
+      "question_ru": "Где в Нячанге большой супермаркет?",
+      "source_urls_official": [
+        "https://lottemart.com.vn/he-thong/"
+      ],
+      "source_urls_community": [],
+      "grok_info_type": "official",
+      "grok_confidence": "verified",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-06-02",
+      "requires_russian_editorial_review": true,
+      "status": "used_as_basis_for_curated_miniapp_guidance",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-S3-010",
+      "source_file": "P2-daily-money-records.json",
+      "category": "supermarket",
+      "location": "Da Nang",
+      "question_en": "Where is a large supermarket in Da Nang?",
+      "question_ru": "Где в Дананге большой супермаркет?",
+      "source_urls_official": [
+        "https://lottemart.com.vn/he-thong/"
+      ],
+      "source_urls_community": [],
+      "grok_info_type": "official",
+      "grok_confidence": "verified",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-06-02",
+      "requires_russian_editorial_review": true,
+      "status": "used_as_basis_for_curated_miniapp_guidance",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-S3-011",
+      "source_file": "P2-daily-money-records.json",
+      "category": "supermarket",
+      "location": "Mui Ne",
+      "question_en": "Is there a large supermarket near Mui Ne?",
+      "question_ru": "Есть ли большой супермаркет возле Муйне?",
+      "source_urls_official": [
+        "https://lottemart.com.vn/he-thong/"
+      ],
+      "source_urls_community": [],
+      "grok_info_type": "official",
+      "grok_confidence": "verified",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-06-02",
+      "requires_russian_editorial_review": true,
+      "status": "used_as_basis_for_curated_miniapp_guidance",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-S3-012",
+      "source_file": "P2-daily-money-records.json",
+      "category": "supermarket",
+      "location": "HCMC",
+      "question_en": "Where is a hypermarket in HCMC?",
+      "question_ru": "Где в Хошимине гипермаркет?",
+      "source_urls_official": [
+        "https://lottemart.com.vn/he-thong/"
+      ],
+      "source_urls_community": [],
+      "grok_info_type": "official",
+      "grok_confidence": "verified",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-06-02",
+      "requires_russian_editorial_review": true,
+      "status": "used_as_basis_for_curated_miniapp_guidance",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-S3-013",
+      "source_file": "P2-daily-money-records.json",
+      "category": "supermarket",
+      "location": "Ha Noi",
+      "question_en": "Where is a hypermarket in Hanoi?",
+      "question_ru": "Где в Ханое гипермаркет?",
+      "source_urls_official": [
+        "https://lottemart.com.vn/he-thong/"
+      ],
+      "source_urls_community": [],
+      "grok_info_type": "official",
+      "grok_confidence": "verified",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-06-02",
+      "requires_russian_editorial_review": true,
+      "status": "used_as_basis_for_curated_miniapp_guidance",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-S3-014",
+      "source_file": "P2-daily-money-records.json",
+      "category": "supermarket",
+      "location": "Phu Quoc",
+      "question_en": "Are there big chain hypermarkets on Phu Quoc?",
+      "question_ru": "Есть ли на Фукуоке крупные сетевые гипермаркеты?",
+      "source_urls_official": [
+        "https://lottemart.com.vn/he-thong/"
+      ],
+      "source_urls_community": [],
+      "grok_info_type": "reference",
+      "grok_confidence": "unverified",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-03-04",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-S3-015",
+      "source_file": "P2-daily-money-records.json",
+      "category": "pharmacy",
+      "location": "National",
+      "question_en": "Where can I buy medicine in Vietnam?",
+      "question_ru": "Где купить лекарства во Вьетнаме?",
+      "source_urls_official": [],
+      "source_urls_community": [],
+      "grok_info_type": "reference",
+      "grok_confidence": "unverified",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-03-04",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-S3-016",
+      "source_file": "P2-daily-money-records.json",
+      "category": "laundry",
+      "location": "National",
+      "question_en": "Where can I do laundry in Vietnam?",
+      "question_ru": "Где постирать вещи во Вьетнаме?",
+      "source_urls_official": [],
+      "source_urls_community": [],
+      "grok_info_type": "community_experience",
+      "grok_confidence": "unverified",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-03-04",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-S3-017",
+      "source_file": "P2-daily-money-records.json",
+      "category": "restaurant_ru_ca",
+      "location": "Nha Trang",
+      "question_en": "Where can I eat Russian or Uzbek food (plov, manti) in Nha Trang?",
+      "question_ru": "Где в Нячанге поесть русскую или узбекскую кухню (плов, манты)?",
+      "source_urls_official": [],
+      "source_urls_community": [
+        "https://www.google.com/maps"
+      ],
+      "grok_info_type": "community_experience",
+      "grok_confidence": "reference",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-03-04",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-S3-018",
+      "source_file": "P2-daily-money-records.json",
+      "category": "restaurant_ru_ca",
+      "location": "Da Nang",
+      "question_en": "Where can I find Russian food in Da Nang?",
+      "question_ru": "Где в Дананге русская кухня?",
+      "source_urls_official": [],
+      "source_urls_community": [
+        "https://www.google.com/maps"
+      ],
+      "grok_info_type": "community_experience",
+      "grok_confidence": "reference",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-03-04",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-S3-019",
+      "source_file": "P2-daily-money-records.json",
+      "category": "restaurant_ru_ca",
+      "location": "Phu Quoc",
+      "question_en": "Where can I find Russian food on Phu Quoc?",
+      "question_ru": "Где на Фукуоке русская кухня?",
+      "source_urls_official": [],
+      "source_urls_community": [
+        "https://www.google.com/maps"
+      ],
+      "grok_info_type": "community_experience",
+      "grok_confidence": "reference",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-03-04",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-S3-020",
+      "source_file": "P2-daily-money-records.json",
+      "category": "restaurant_ru_ca",
+      "location": "Mui Ne",
+      "question_en": "Where can I find Russian or Central Asian food in Mui Ne?",
+      "question_ru": "Где в Муйне русская или среднеазиатская кухня?",
+      "source_urls_official": [],
+      "source_urls_community": [
+        "https://www.google.com/maps"
+      ],
+      "grok_info_type": "community_experience",
+      "grok_confidence": "reference",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-03-04",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-S3-021",
+      "source_file": "P2-daily-money-records.json",
+      "category": "restaurant_ru_ca",
+      "location": "Ha Noi",
+      "question_en": "Where can I find Russian food in Hanoi?",
+      "question_ru": "Где в Ханое русская кухня?",
+      "source_urls_official": [],
+      "source_urls_community": [
+        "https://vietlume.com/en/places/nha-hang-xo-viet"
+      ],
+      "grok_info_type": "community_experience",
+      "grok_confidence": "unverified",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-03-04",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-S3-022",
+      "source_file": "P2-daily-money-records.json",
+      "category": "restaurant_ru_ca",
+      "location": "HCMC",
+      "question_en": "Where can I find Uzbek food (plov, lagman) in HCMC?",
+      "question_ru": "Где в Хошимине узбекская кухня (плов, лагман)?",
+      "source_urls_official": [],
+      "source_urls_community": [
+        "https://food.grab.com/vn/vi/restaurant/kazanok-2-uzbek-food-plov-manti-lagman-delivery/5-C8AAJEDYVUAYG2"
+      ],
+      "grok_info_type": "community_experience",
+      "grok_confidence": "unverified",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-03-04",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-S3-023",
+      "source_file": "P2-daily-money-records.json",
+      "category": "restaurant_ru_ca",
+      "location": "Hoi An",
+      "question_en": "Is there Russian or Uzbek food in Hoi An?",
+      "question_ru": "Есть ли в Хойане русская или узбекская кухня?",
+      "source_urls_official": [],
+      "source_urls_community": [],
+      "grok_info_type": "community_experience",
+      "grok_confidence": "unverified",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-03-04",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-S3-024",
+      "source_file": "P2-daily-money-records.json",
+      "category": "restaurant_ru_ca",
+      "location": "Hue",
+      "question_en": "Is there Russian or Uzbek food in Hue?",
+      "question_ru": "Есть ли в Хюэ русская или узбекская кухня?",
+      "source_urls_official": [],
+      "source_urls_community": [],
+      "grok_info_type": "community_experience",
+      "grok_confidence": "unverified",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-03-04",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-S3-025",
+      "source_file": "P2-daily-money-records.json",
+      "category": "free_attraction",
+      "location": "Da Nang",
+      "question_en": "When does the Dragon Bridge in Da Nang breathe fire?",
+      "question_ru": "Когда Драконий мост в Дананге извергает огонь?",
+      "source_urls_official": [
+        "https://danang.gov.vn/vi/w/cau-rong-bieu-tuong-cua-thanh-pho-ben-bo-song-han-i"
+      ],
+      "source_urls_community": [],
+      "grok_info_type": "official",
+      "grok_confidence": "verified",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-03-04",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-S3-026",
+      "source_file": "P2-daily-money-records.json",
+      "category": "free_attraction",
+      "location": "Hoi An",
+      "question_en": "How much does entry to Hoi An Ancient Town cost?",
+      "question_ru": "Сколько стоит вход в Старый город Хойана?",
+      "source_urls_official": [
+        "https://danang.gov.vn/vi/w/tu-10-8-ap-dung-muc-phi-tham-quan-20000-40000-dong-tai-cac-cong-trinh-van-hoa-tren-dia-ban-da-nang"
+      ],
+      "source_urls_community": [],
+      "grok_info_type": "official",
+      "grok_confidence": "verified",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-01-03",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-S3-027",
+      "source_file": "P2-daily-money-records.json",
+      "category": "free_attraction",
+      "location": "Ha Noi",
+      "question_en": "When is the Hoan Kiem Lake walking street open?",
+      "question_ru": "Когда работает пешеходная зона вокруг озера Хоанкьем?",
+      "source_urls_official": [],
+      "source_urls_community": [
+        "https://dantri.com.vn/thoi-su/ha-noi-dieu-chinh-thoi-gian-hoat-dong-pho-di-bo-ho-guom-20250404101353646.htm"
+      ],
+      "grok_info_type": "reference",
+      "grok_confidence": "reference",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-03-04",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-S4-001",
+      "source_file": "P2-daily-money-records.json",
+      "category": "visa",
+      "location": "National",
+      "question_en": "Do Russian citizens need a visa for Vietnam and how long can they stay visa-free?",
+      "question_ru": "Нужна ли гражданам России виза во Вьетнам и сколько можно находиться без визы?",
+      "source_urls_official": [],
+      "source_urls_community": [],
+      "grok_info_type": "official",
+      "grok_confidence": "verified",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-02-02",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-S4-002",
+      "source_file": "P2-daily-money-records.json",
+      "category": "visa",
+      "location": "National",
+      "question_en": "Do citizens of Belarus need a visa for Vietnam?",
+      "question_ru": "Нужна ли виза гражданам Беларуси?",
+      "source_urls_official": [
+        "https://mofa.gov.vn/tin-chi-tiet/chi-tiet/danh-muc-mien-thi-thuc-cua-viet-nam-voi-cac-nuoc-57162-172.html"
+      ],
+      "source_urls_community": [],
+      "grok_info_type": "official",
+      "grok_confidence": "verified",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-02-02",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-S4-003",
+      "source_file": "P2-daily-money-records.json",
+      "category": "visa",
+      "location": "National",
+      "question_en": "Do citizens of Kazakhstan need a visa for Vietnam?",
+      "question_ru": "Нужна ли виза гражданам Казахстана?",
+      "source_urls_official": [
+        "https://mofa.gov.vn/tin-chi-tiet/chi-tiet/danh-muc-mien-thi-thuc-cua-viet-nam-voi-cac-nuoc-57162-172.html"
+      ],
+      "source_urls_community": [],
+      "grok_info_type": "official",
+      "grok_confidence": "verified",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-02-02",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-S4-004",
+      "source_file": "P2-daily-money-records.json",
+      "category": "visa",
+      "location": "National",
+      "question_en": "Do citizens of Kyrgyzstan need a visa for Vietnam?",
+      "question_ru": "Нужна ли виза гражданам Кыргызстана?",
+      "source_urls_official": [
+        "https://mofa.gov.vn/tin-chi-tiet/chi-tiet/danh-muc-mien-thi-thuc-cua-viet-nam-voi-cac-nuoc-57162-172.html"
+      ],
+      "source_urls_community": [],
+      "grok_info_type": "official",
+      "grok_confidence": "verified",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-02-02",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-S4-005",
+      "source_file": "P2-daily-money-records.json",
+      "category": "visa",
+      "location": "National",
+      "question_en": "Do citizens of Uzbekistan need a visa for Vietnam?",
+      "question_ru": "Нужна ли виза гражданам Узбекистана?",
+      "source_urls_official": [],
+      "source_urls_community": [],
+      "grok_info_type": "official",
+      "grok_confidence": "verified",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-02-02",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-S4-006",
+      "source_file": "P2-daily-money-records.json",
+      "category": "visa",
+      "location": "National",
+      "question_en": "Do citizens of Tajikistan, Ukraine, Moldova, Armenia, Azerbaijan or Georgia need a visa?",
+      "question_ru": "Нужна ли виза гражданам Таджикистана, Украины, Молдовы, Армении, Азербайджана, Грузии?",
+      "source_urls_official": [],
+      "source_urls_community": [],
+      "grok_info_type": "official",
+      "grok_confidence": "reference",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-02-02",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-S4-007",
+      "source_file": "P2-daily-money-records.json",
+      "category": "visa",
+      "location": "National",
+      "question_en": "How do I get a Vietnam e-visa and for how long?",
+      "question_ru": "Как оформить электронную визу во Вьетнам и на какой срок?",
+      "source_urls_official": [],
+      "source_urls_community": [],
+      "grok_info_type": "official",
+      "grok_confidence": "verified",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-02-02",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-S4-008",
+      "source_file": "P2-daily-money-records.json",
+      "category": "visa",
+      "location": "Phu Quoc",
+      "question_en": "Can I visit Phu Quoc without a visa?",
+      "question_ru": "Можно ли прилететь на Фукуок без визы?",
+      "source_urls_official": [],
+      "source_urls_community": [],
+      "grok_info_type": "official",
+      "grok_confidence": "verified",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-02-02",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-S4-009",
+      "source_file": "P2-daily-money-records.json",
+      "category": "visa_extension",
+      "location": "National",
+      "question_en": "Can I extend a visa-free stay in Vietnam?",
+      "question_ru": "Можно ли продлить безвизовое пребывание во Вьетнаме?",
+      "source_urls_official": [],
+      "source_urls_community": [],
+      "grok_info_type": "official",
+      "grok_confidence": "verified",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-02-02",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-S4-010",
+      "source_file": "P2-daily-money-records.json",
+      "category": "overstay",
+      "location": "National",
+      "question_en": "What happens if I overstay in Vietnam?",
+      "question_ru": "Что будет, если просрочить срок пребывания во Вьетнаме?",
+      "source_urls_official": [
+        "https://congbaocdn.chinhphu.vn/CongBaoCP/VanBan/2025/10/46543/59667-1-20251583-1584282-2025-nd-cp.pdf"
+      ],
+      "source_urls_community": [],
+      "grok_info_type": "official",
+      "grok_confidence": "verified",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-02-02",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-S4-011",
+      "source_file": "P2-daily-money-records.json",
+      "category": "temporary_residence",
+      "location": "National",
+      "question_en": "Do I need to register my place of stay in Vietnam?",
+      "question_ru": "Нужно ли регистрироваться по месту проживания во Вьетнаме?",
+      "source_urls_official": [],
+      "source_urls_community": [],
+      "grok_info_type": "official",
+      "grok_confidence": "verified",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-02-02",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-S4-012",
+      "source_file": "P2-daily-money-records.json",
+      "category": "documents",
+      "location": "National",
+      "question_en": "Do I need to carry my passport in Vietnam?",
+      "question_ru": "Нужно ли носить с собой паспорт во Вьетнаме?",
+      "source_urls_official": [
+        "https://congbaocdn.chinhphu.vn/CongBaoCP/VanBan/2025/10/46543/59667-1-20251583-1584282-2025-nd-cp.pdf"
+      ],
+      "source_urls_community": [],
+      "grok_info_type": "official",
+      "grok_confidence": "verified",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-02-02",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-S4-013",
+      "source_file": "P2-daily-money-records.json",
+      "category": "cards_mir",
+      "location": "National",
+      "question_en": "Does the Russian Mir card work in Vietnam?",
+      "question_ru": "Работает ли карта «Мир» во Вьетнаме?",
+      "source_urls_official": [],
+      "source_urls_community": [],
+      "grok_info_type": "official",
+      "grok_confidence": "verified",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-01-03",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-S4-014",
+      "source_file": "P2-daily-money-records.json",
+      "category": "cards_mir",
+      "location": "National",
+      "question_en": "How much can I withdraw with Mir at a VRB ATM and what are the fees?",
+      "question_ru": "Сколько можно снять по карте «Мир» в банкомате VRB и какая комиссия?",
+      "source_urls_official": [
+        "https://napas.com.vn/napas-va-nspk-cong-bo-hoan-thanh-ket-noi-ky-thuat-he-thong-thanh-toan-the-182648.htm"
+      ],
+      "source_urls_community": [],
+      "grok_info_type": "community_experience",
+      "grok_confidence": "unverified",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-01-03",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-S4-015",
+      "source_file": "P2-daily-money-records.json",
+      "category": "cards_foreign",
+      "location": "National",
+      "question_en": "What do Vietnamese ATMs charge for foreign Visa/Mastercard withdrawals?",
+      "question_ru": "Сколько берут вьетнамские банкоматы за снятие с иностранной карты Visa/Mastercard?",
+      "source_urls_official": [
+        "https://bidv.com.vn/wps/wcm/connect/d565c3b5-b0b8-4cf0-8110-f30f9ffb2d16/BIEU%2BPHI%2BGIAO%2BDICH%2BTREN%2BATM.pdf?CACHEID=ROOTWORKSPACE-d565c3b5-b0b8-4cf0-8110-f30f9ffb2d16-mvXaYKq&MOD=AJPERES"
+      ],
+      "source_urls_community": [
+        "https://danangoi.com/money/atm-fees-vietnam-foreign-card/"
+      ],
+      "grok_info_type": "official",
+      "grok_confidence": "verified",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-01-03",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-S4-016",
+      "source_file": "P2-daily-money-records.json",
+      "category": "exchange_rub",
+      "location": "National",
+      "question_en": "Can I exchange Russian rubles for dong in Vietnam?",
+      "question_ru": "Можно ли обменять рубли на донги во Вьетнаме?",
+      "source_urls_official": [
+        "https://portal.vietcombank.com.vn/Usercontrols/TVPortal.TyGia/pXML.aspx"
+      ],
+      "source_urls_community": [],
+      "grok_info_type": "official",
+      "grok_confidence": "verified",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-01-03",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-S4-017",
+      "source_file": "P2-daily-money-records.json",
+      "category": "exchange_legal",
+      "location": "National",
+      "question_en": "Where can I legally exchange money in Vietnam? Are gold shops OK?",
+      "question_ru": "Где легально менять валюту во Вьетнаме? Можно ли в ювелирных лавках?",
+      "source_urls_official": [],
+      "source_urls_community": [
+        "https://news.tuoitre.vn/need-to-exchange-money-in-vietnam-heres-what-to-know-103261002162346744.htm"
+      ],
+      "grok_info_type": "reference",
+      "grok_confidence": "reference",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-02-02",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-S4-018",
+      "source_file": "P2-daily-money-records.json",
+      "category": "payments",
+      "location": "National",
+      "question_en": "Can I pay in US dollars or rubles in Vietnam?",
+      "question_ru": "Можно ли расплачиваться во Вьетнаме долларами или рублями?",
+      "source_urls_official": [],
+      "source_urls_community": [
+        "https://news.tuoitre.vn/need-to-exchange-money-in-vietnam-heres-what-to-know-103261002162346744.htm"
+      ],
+      "grok_info_type": "reference",
+      "grok_confidence": "reference",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-02-02",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-S4-019",
+      "source_file": "P2-daily-money-records.json",
+      "category": "payments_qr",
+      "location": "National",
+      "question_en": "Can I pay by QR code (VietQR, MoMo) as a tourist?",
+      "question_ru": "Могу ли я платить по QR-коду (VietQR, MoMo) как турист?",
+      "source_urls_official": [],
+      "source_urls_community": [],
+      "grok_info_type": "reference",
+      "grok_confidence": "reference",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-01-03",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-S4-020",
+      "source_file": "P2-daily-money-records.json",
+      "category": "sim_esim",
+      "location": "National",
+      "question_en": "How do I get a Vietnamese SIM or eSIM?",
+      "question_ru": "Как купить вьетнамскую SIM-карту или eSIM?",
+      "source_urls_official": [
+        "https://tourist.viettel.vn/"
+      ],
+      "source_urls_community": [],
+      "grok_info_type": "official",
+      "grok_confidence": "verified",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-03-04",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-S4-021",
+      "source_file": "P2-daily-money-records.json",
+      "category": "emergency",
+      "location": "National",
+      "question_en": "What are the emergency numbers in Vietnam?",
+      "question_ru": "Какие экстренные номера во Вьетнаме?",
+      "source_urls_official": [
+        "https://baochinhphu.vn/mien-phi-cac-cuoc-goi-den-so-113-114-115-102268666.htm"
+      ],
+      "source_urls_community": [],
+      "grok_info_type": "official",
+      "grok_confidence": "verified",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-06-02",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-S4-022",
+      "source_file": "P2-daily-money-records.json",
+      "category": "tourist_hotline",
+      "location": "National",
+      "question_en": "Is there a national tourist hotline in Vietnam?",
+      "question_ru": "Есть ли во Вьетнаме общенациональная горячая линия для туристов?",
+      "source_urls_official": [
+        "https://vietnamtourism.gov.vn/"
+      ],
+      "source_urls_community": [
+        "https://vietnamkb.com/vi/practical/emergency-numbers"
+      ],
+      "grok_info_type": "reference",
+      "grok_confidence": "unverified",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-03-04",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-S4-023",
+      "source_file": "P2-daily-money-records.json",
+      "category": "embassy",
+      "location": "Ha Noi",
+      "question_en": "Where is the Russian Embassy in Vietnam and what is the emergency number?",
+      "question_ru": "Где находится посольство России во Вьетнаме и какой экстренный телефон?",
+      "source_urls_official": [
+        "https://vietnam.mid.ru/ru/contacts/"
+      ],
+      "source_urls_community": [],
+      "grok_info_type": "official",
+      "grok_confidence": "verified",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-06-02",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-S4-024",
+      "source_file": "P2-daily-money-records.json",
+      "category": "embassy",
+      "location": "HCMC",
+      "question_en": "Where is the Russian Consulate General in Ho Chi Minh City?",
+      "question_ru": "Где генконсульство России в Хошимине?",
+      "source_urls_official": [],
+      "source_urls_community": [],
+      "grok_info_type": "official",
+      "grok_confidence": "reference",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-06-02",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-S4-025",
+      "source_file": "P2-daily-money-records.json",
+      "category": "embassy",
+      "location": "Da Nang",
+      "question_en": "Is there a Russian consulate in Da Nang?",
+      "question_ru": "Есть ли консульство России в Дананге?",
+      "source_urls_official": [],
+      "source_urls_community": [],
+      "grok_info_type": "official",
+      "grok_confidence": "reference",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-06-02",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-S4-026",
+      "source_file": "P2-daily-money-records.json",
+      "category": "embassy",
+      "location": "Ha Noi",
+      "question_en": "Where is the Embassy of Kazakhstan in Vietnam?",
+      "question_ru": "Где посольство Казахстана во Вьетнаме?",
+      "source_urls_official": [
+        "https://www.gov.kz/org/mfa-hanoi/contacts"
+      ],
+      "source_urls_community": [],
+      "grok_info_type": "official",
+      "grok_confidence": "verified",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-06-02",
+      "requires_russian_editorial_review": true,
+      "status": "used_as_basis_for_curated_miniapp_guidance",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-S4-027",
+      "source_file": "P2-daily-money-records.json",
+      "category": "embassy",
+      "location": "Ha Noi",
+      "question_en": "Where is the Belarus Embassy in Vietnam and how to reach it in an emergency?",
+      "question_ru": "Где посольство Беларуси во Вьетнаме и как связаться в экстренной ситуации?",
+      "source_urls_official": [
+        "https://www.vietnam.mfa.gov.by/ru/embassy/address/"
+      ],
+      "source_urls_community": [],
+      "grok_info_type": "official",
+      "grok_confidence": "verified",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-06-02",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-S4-028",
+      "source_file": "P2-daily-money-records.json",
+      "category": "embassy",
+      "location": "National",
+      "question_en": "Is there an Uzbek embassy in Vietnam?",
+      "question_ru": "Есть ли посольство Узбекистана во Вьетнаме?",
+      "source_urls_official": [
+        "https://gov.uz/ru/mfa/pages/o-zbekiston-respublikasining-xorijdagi-diplomatik-vakolatxonalari-va-konsullik-muassasalari-konsullik-okruglari-to-g-risida"
+      ],
+      "source_urls_community": [],
+      "grok_info_type": "official",
+      "grok_confidence": "verified",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-06-02",
+      "requires_russian_editorial_review": true,
+      "status": "used_as_basis_for_curated_miniapp_guidance",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-S4-029",
+      "source_file": "P2-daily-money-records.json",
+      "category": "cards_mir_atm",
+      "location": "Ha Noi",
+      "question_en": "Where can I withdraw cash with a Mir card in Hanoi?",
+      "question_ru": "Где в Ханой снять наличные по карте «Мир»?",
+      "source_urls_official": [],
+      "source_urls_community": [
+        "https://rentviet.ru/journal/karta-mir-i-valyuta-vo-vetname/"
+      ],
+      "grok_info_type": "official",
+      "grok_confidence": "verified",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-01-03",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-S4-030",
+      "source_file": "P2-daily-money-records.json",
+      "category": "cards_mir_atm",
+      "location": "HCMC",
+      "question_en": "Where can I withdraw cash with a Mir card in HCMC?",
+      "question_ru": "Где в Хошимин снять наличные по карте «Мир»?",
+      "source_urls_official": [],
+      "source_urls_community": [
+        "https://rentviet.ru/journal/karta-mir-i-valyuta-vo-vetname/"
+      ],
+      "grok_info_type": "official",
+      "grok_confidence": "verified",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-01-03",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-S4-031",
+      "source_file": "P2-daily-money-records.json",
+      "category": "cards_mir_atm",
+      "location": "Da Nang",
+      "question_en": "Where can I withdraw cash with a Mir card in Da Nang?",
+      "question_ru": "Где в Дананг снять наличные по карте «Мир»?",
+      "source_urls_official": [],
+      "source_urls_community": [
+        "https://rentviet.ru/journal/karta-mir-i-valyuta-vo-vetname/"
+      ],
+      "grok_info_type": "official",
+      "grok_confidence": "verified",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-01-03",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-S4-032",
+      "source_file": "P2-daily-money-records.json",
+      "category": "cards_mir_atm",
+      "location": "Nha Trang",
+      "question_en": "Where can I withdraw cash with a Mir card in Nha Trang?",
+      "question_ru": "Где в Нячанг снять наличные по карте «Мир»?",
+      "source_urls_official": [],
+      "source_urls_community": [
+        "https://rentviet.ru/journal/karta-mir-i-valyuta-vo-vetname/"
+      ],
+      "grok_info_type": "official",
+      "grok_confidence": "verified",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-01-03",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-S4-033",
+      "source_file": "P2-daily-money-records.json",
+      "category": "cards_mir_atm",
+      "location": "Phu Quoc",
+      "question_en": "Can I withdraw money with a Mir card on Phu Quoc?",
+      "question_ru": "Можно ли на Фукуоке снять деньги по карте «Мир»?",
+      "source_urls_official": [],
+      "source_urls_community": [],
+      "grok_info_type": "official",
+      "grok_confidence": "verified",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-01-03",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-S4-034",
+      "source_file": "P2-daily-money-records.json",
+      "category": "cards_mir_atm",
+      "location": "Mui Ne",
+      "question_en": "Can I withdraw money with a Mir card in Mui Ne?",
+      "question_ru": "Можно ли в Муйне снять деньги по карте «Мир»?",
+      "source_urls_official": [],
+      "source_urls_community": [],
+      "grok_info_type": "official",
+      "grok_confidence": "verified",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-01-03",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-S4-035",
+      "source_file": "P2-daily-money-records.json",
+      "category": "cards_mir_atm",
+      "location": "Hoi An",
+      "question_en": "Can I withdraw money with a Mir card in Hoi An?",
+      "question_ru": "Можно ли в Хойане снять деньги по карте «Мир»?",
+      "source_urls_official": [],
+      "source_urls_community": [],
+      "grok_info_type": "official",
+      "grok_confidence": "verified",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-01-03",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    },
+    {
+      "id": "P2-S4-036",
+      "source_file": "P2-daily-money-records.json",
+      "category": "cards_mir_atm",
+      "location": "Hue",
+      "question_en": "Can I withdraw money with a Mir card in Hue?",
+      "question_ru": "Можно ли в Хюэ снять деньги по карте «Мир»?",
+      "source_urls_official": [],
+      "source_urls_community": [],
+      "grok_info_type": "official",
+      "grok_confidence": "verified",
+      "grok_verified_date": "2026-12-04",
+      "grok_recheck_by": "2027-01-03",
+      "requires_russian_editorial_review": true,
+      "status": "review_required",
+      "visibility": "review_only"
+    }
+  ]
+}
