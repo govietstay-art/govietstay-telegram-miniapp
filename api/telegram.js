@@ -1,3 +1,4 @@
+import "../consultant.js";
 const BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN;
 
 if (!BOT_TOKEN) {
@@ -2023,7 +2024,20 @@ export default async function handler(req, res) {
     let result = null;
     let action = "fallback";
 
-    if (context.pendingQuestion) {
+    // Answer a clear combo follow-up before consuming a pending booking field.
+    if (message.chat?.type === "private") {
+      const prior = message.reply_to_message?.from?.username === BOT_USERNAME ? (message.reply_to_message.text || "") : "";
+      const consultation = globalThis.GVS_CONSULT?.(rawText, context, lang, prior);
+      if (consultation) {
+        const previous = context.activeCombo;
+        if (consultation.id) context.activeCombo = consultation.id;
+        const preserve = previous === context.activeCombo && context.pendingQuestion;
+        result = answer(consultation.text, preserve ? context.pendingQuestion : null, preserve ? context.pendingData : {}, true);
+        action = "consultation_combo";
+      }
+    }
+
+    if (!result && context.pendingQuestion) {
       result = handlePending(text, context, lang);
       if (result) action = "pending_followup";
     }
