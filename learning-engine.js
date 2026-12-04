@@ -1,0 +1,26 @@
+// Aggregate learning signals. No customer text, ID, or booking data leaves the classifier.
+function classifyLearning(input){
+ const lang=["ru","en","vi"].includes(input.language)?input.language:"other";
+ const q=typeof input.text==="string"?input.text.normalize("NFKC").toLowerCase().replace(/ё/g,"е").slice(0,1500):"";
+ const knownTopics=["bana","cham","hoian","hue","airport","visa","phuquoc","cruise","combo","price","booking","policy","medicine","contact","transport","money","esim","hotel"];
+ const topic=knownTopics.includes(input.topic)?input.topic:"other";
+ const act=String(input.action||"");
+ const outcome=input.delivered===false?"delivery_failed":act==="fallback"?"unanswered":act==="pending_followup"?"followup_processed":/^(consultation_|knowledge_guide|intent_)/.test(act)?"answer_attempted":act==="greeting"||act==="welcome_v8"||act==="menu"?"greeting":"other";
+ const kind=q.startsWith("/")?"command":/not correct|incorrect|wrong answer|not helpful|does not answer|неверно|неправильно|не помог|не ответ|sai rồi|không đúng/.test(q)?"negative_feedback":/^(thanks|thank you|спасибо|благодарю|cảm ơn)[.! ]*$/.test(q)?"positive_feedback":/^(actually|in fact|just to let you know|на самом деле|к сведению|вообще-то|thực ra)\b/u.test(q)||/^(на самом деле|к сведению|вообще-то)/.test(q)?"customer_information":/^(and |what about|how about|а |а если|а как|còn |nếu )/.test(q)?"followup":/\?|^(how|what|where|when|why|which|can|could|is|are|do|does|will|сколько|где|как|когда|почему|можно|что|какой|bao nhiêu|ở đâu|khi nào|tại sao)/u.test(q)?"question":"statement";
+ // Aggregate categories only. Never put raw text, identities, dates, or amounts in an event.
+ const priority=outcome==="unanswered"||kind==="negative_feedback"?"review":kind==="customer_information"?"verify":kind==="positive_feedback"?"reinforce":"observe";
+ return {v:1,language:lang,topic,kind,outcome,priority};
+}
+async function recordLearning(input){
+ const event=classifyLearning(input);
+ // Off until a verified privacy notice, retention policy and destination are configured.
+ if(process.env.GVS_LEARNING_MODE!=="anonymous_log"&&process.env.GVS_LEARNING_MODE!=="database")return false;
+ if(process.env.GVS_LEARNING_MODE==="anonymous_log"){console.info("GVS_LEARNING_V1",JSON.stringify(event));return true;}
+ const url=process.env.GVS_LEARNING_SUPABASE_URL,key=process.env.GVS_LEARNING_SERVER_KEY;
+ if(!url||!key)return false;
+ try{const base=new URL(url);if(base.protocol!=="https:"||!base.hostname.endsWith(".supabase.co"))return false;
+ const response=await fetch(new URL("/rest/v1/gvs_learning_events",base),{method:"POST",headers:{"apikey":key,"Authorization":"Bearer "+key,"Content-Type":"application/json","Prefer":"return=minimal"},body:JSON.stringify(event),signal:AbortSignal.timeout(1200)});
+ if(!response.ok)console.warn("GVS_LEARNING_WRITE_FAILED",response.status);return response.ok;
+ }catch{console.warn("GVS_LEARNING_WRITE_FAILED");return false;}
+}
+globalThis.GVS_LEARNING={classifyLearning,recordLearning};

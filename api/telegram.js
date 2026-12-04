@@ -1,3 +1,4 @@
+import "../learning-engine.js";
 import "../training.js";
 import "../consultant.js";
 import "../knowledge.js";
@@ -2096,13 +2097,19 @@ export default async function handler(req, res) {
     applyAnswer(context, result);
     saveContext(message, context);
 
-    await sendMessage(chatId, result.text, {
+    const delivery = await sendMessage(chatId, result.text, {
       reply_to_message_id: message.message_id,
       allow_sending_without_reply: true,
       reply_markup: result.showButtons
         ? buttons(lang, context)
         : undefined,
     });
+    if (message.chat?.type === "private" && WEBHOOK_SECRET) {
+      await globalThis.GVS_LEARNING?.recordLearning({
+        text:rawText,language:lang,topic:context.activeCombo?"combo":context.activeTopic||intent,
+        action,delivered:delivery?.ok===true
+      });
+    }
 
     return res.status(200).json({
       ok: true,
