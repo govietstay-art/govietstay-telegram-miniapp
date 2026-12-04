@@ -1,3 +1,5 @@
+import "../knowledge.js";
+import "../training.js";
 import "../priority-support.js";
 import "../learning-engine.js";
 import "../consultant.js";
@@ -1842,6 +1844,8 @@ export default async function handler(req, res) {
       ai_api_cost: 0,
       widget_command: "/bana",
       memory_storage: "volatile",
+      knowledge_guides: globalThis.GVS_KNOWLEDGE?.guides.length || 0,
+      version: process.env.VERCEL_GIT_COMMIT_SHA || "unavailable",
     });
   }
 
@@ -2048,6 +2052,24 @@ export default async function handler(req, res) {
         const preserve = previous === context.activeCombo && context.pendingQuestion;
         result = answer(consultation.text, preserve ? context.pendingQuestion : null, preserve ? context.pendingData : {}, true);
         action = "consultation_combo";
+      }
+    }
+
+    if (!result && message.chat?.type === "private" && !context.pendingQuestion && !detectedCombo) {
+      const guide = globalThis.GVS_KNOWLEDGE?.lookup(rawText,lang);
+      if (guide) {
+        const lines=lang==="ru"?guide.r:guide.e;
+        const stale=guide.reviewAfter && guide.reviewAfter <= new Date().toISOString().slice(0,10);
+        const warning=stale?(lang==="ru"?"Срок проверки истёк; уточните актуальные условия по источнику.":"Review due; confirm current details with the source.")+"\n\n":"";
+        const sourceLabel=lang==="ru"?"Источник / дополнительная информация: ":"Source / further information: ";
+        const source=guide.source?"\n\n"+sourceLabel+guide.source:"";
+        result=answer(warning+lines.join("\n\n")+source,null,{},true);
+        context.activeCombo=null;
+        context.activeTopic=null;
+        action="knowledge_guide";
+      } else if(!["booking","price"].includes(intent)) {
+        const trained=globalThis.GVS_TRAINING?.lookupScenario(rawText,lang);
+        if(trained){result=answer(trained.text,null,{},true);context.activeCombo=null;context.activeTopic=null;action="consultation_training";}
       }
     }
 
