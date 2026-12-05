@@ -470,11 +470,13 @@ function normalize(text = "") {
   return text
     .toLowerCase()
     .replace(/ё/g, "е")
+    .replace(/(?<=\d)\.(?=\d)/g, "/")
     .replace(/[.,!;:()[\]{}"'«»]/g, " ")
     .replace(/\s+/g, " ")
     .trim();
 }
 
+function wholePhrase(text,word){const s=" "+String(text).replace(/[^\p{L}\p{N}]+/gu," ").trim()+" ";const w=String(word).replace(/[^\p{L}\p{N}]+/gu," ").trim();return !!w&&s.includes(" "+w+" ");}
 function includesAny(text, words) {
   return words.some((word) => text.includes(word));
 }
@@ -607,15 +609,16 @@ function detectLanguage(rawText, context, telegramCode) {
     return "ru";
   }
 
-  if (/[ăâđêôơưáàảãạấầẩẫậắằẳẵặéèẻẽẹếềểễệíìỉĩịóòỏõọốồổỗộớờởỡợúùủũụứừửữựýỳỷỹỵ]/i.test(rawText)) {
+  if (/[đơưăạảấầẩẫậắằẳẵặẻẽẹếềễệỉĩịỏõọốồổỗộớờởỡợủũụứừửữựỷỹỵ]/i.test(rawText)) {
     return "vi";
   }
 
+  if (/\b(?:skolko|sto[it]|aeroporta|privet|pozhaluysta|spasibo)\b/i.test(text)) return "ru";
   const scores = { vi: 0, en: 0, ru: 0 };
 
   for (const [lang, markers] of Object.entries(LANGUAGE_MARKERS)) {
     for (const marker of markers) {
-      if (text.includes(marker)) {
+      if (wholePhrase(text, marker)) {
         scores[lang] += marker.includes(" ") ? 3 : 1;
       }
     }
@@ -861,17 +864,17 @@ function parseTravelDate(text) {
   const vn = new Date(now.getTime() + 7 * 60 * 60 * 1000);
   const iso = (date) => date.toISOString().slice(0, 10);
 
-  if (includesAny(text, ["hôm nay", "today", "сегодня"])) {
+  if (["hôm nay","today","сегодня"].some(w=>wholePhrase(text,w))) {
     return { value: iso(vn), raw: "today" };
   }
 
-  if (includesAny(text, ["ngày mai", "mai", "tomorrow", "завтра"])) {
+  if (["ngày mai","mai","tomorrow","завтра"].some(w=>wholePhrase(text,w))&&!wholePhrase(text,"day after tomorrow")) {
     const date = new Date(vn);
     date.setUTCDate(date.getUTCDate() + 1);
     return { value: iso(date), raw: "tomorrow" };
   }
 
-  if (includesAny(text, ["ngày kia", "day after tomorrow", "послезавтра"])) {
+  if (["ngày kia","day after tomorrow","послезавтра"].some(w=>wholePhrase(text,w))) {
     const date = new Date(vn);
     date.setUTCDate(date.getUTCDate() + 2);
     return { value: iso(date), raw: "day after tomorrow" };
@@ -893,6 +896,8 @@ function parseTravelDate(text) {
     return null;
   }
 
+  if (!match[3] && `${year}-${String(month).padStart(2,"0")}-${String(day).padStart(2,"0")}` < iso(vn)) year++;
+  if(new Date(Date.UTC(year,month-1,day)).getUTCDate()!==day)return null;
   return {
     value: `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`,
     raw: match[0],
@@ -1085,7 +1090,7 @@ function detectIntent(text) {
     let score = 0;
 
     for (const word of intent.words) {
-      if (text.includes(word)) {
+      if (wholePhrase(text, word)) {
         score += word.includes(" ") ? 3 : 1;
       }
     }
@@ -1742,7 +1747,7 @@ function buildLeadAnswer(context, lang) {
   const lines = {
     vi: [
       "🌿 Tôi đã tổng hợp yêu cầu của bạn:",
-      `• Dịch vụ: ${localizedTopic(context.activeTopic, lang)}`,
+      `• Dịch vụ: ${context.activeCombo?comboName(context.activeCombo,lang):localizedTopic(context.activeTopic, lang)}`,
       context.travelDate ? `• Ngày: ${context.travelDate}` : null,
       context.guestCount ? `• Số khách: ${context.guestCount}` : null,
       context.location ? `• Khu vực: ${locationName(context.location, lang)}` : null,
@@ -1753,7 +1758,7 @@ function buildLeadAnswer(context, lang) {
     ],
     en: [
       "🌿 I’ve summarized your request:",
-      `• Service: ${localizedTopic(context.activeTopic, lang)}`,
+      `• Service: ${context.activeCombo?comboName(context.activeCombo,lang):localizedTopic(context.activeTopic, lang)}`,
       context.travelDate ? `• Date: ${context.travelDate}` : null,
       context.guestCount ? `• Guests: ${context.guestCount}` : null,
       context.location ? `• Area: ${locationName(context.location, lang)}` : null,
@@ -1764,7 +1769,7 @@ function buildLeadAnswer(context, lang) {
     ],
     ru: [
       "🌿 Я собрала ваш запрос:",
-      `• Услуга: ${localizedTopic(context.activeTopic, lang)}`,
+      `• Услуга: ${context.activeCombo?comboName(context.activeCombo,lang):localizedTopic(context.activeTopic, lang)}`,
       context.travelDate ? `• Дата: ${context.travelDate}` : null,
       context.guestCount ? `• Гостей: ${context.guestCount}` : null,
       context.location ? `• Район: ${locationName(context.location, lang)}` : null,
@@ -2012,7 +2017,11 @@ export default async function handler(req, res) {
 
     const detectedCombo = detectCombo(text);
     let intent = detectIntent(text);
-
+    const service = INTENTS.filter(x=>["bana","cham","hoian","hue","airport","phuquoc","cruise"].includes(x.id)).filter(x=>x.words.some(w=>wholePhrase(text,w)));
+    if(!detectedCombo&&service.length===1&&/how much|how mch|price|cost|сколько|скока|стоимость|цена|giá|bao nhiêu/.test(text)){
+      if(context.activeTopic!==service[0].id||context.activeCombo)clearPending(context);
+      context.activeCombo=null;setTopic(context,service[0].id);intent="price";
+    }
     if (detectedCombo) {
       context.activeCombo = detectedCombo;
       intent = includesAny(text, [
@@ -2035,6 +2044,9 @@ export default async function handler(req, res) {
 
     await sendTyping(chatId);
 
+    const newGuide=message.chat?.type==="private"&&!detectedCombo?globalThis.GVS_KNOWLEDGE?.lookup(rawText,lang):null;
+    const questionLike=/\?|^(?:how|what|where|which|can|could|is|are|do|does|why|сколько|где|как|можно|какой|что|почему)\s/i.test(rawText.trim());
+    if(newGuide&&questionLike){clearPending(context);context.activeCombo=null;context.activeTopic=null;context.preferredTour=null;context.lastIntent=null;}
     if (shouldInterruptPending(intent, text, context)) {
       clearPending(context);
     }
@@ -2056,7 +2068,7 @@ export default async function handler(req, res) {
     }
 
     if (!result && message.chat?.type === "private" && !context.pendingQuestion && !detectedCombo) {
-      const guide = globalThis.GVS_KNOWLEDGE?.lookup(rawText,lang);
+      const guide = newGuide||globalThis.GVS_KNOWLEDGE?.lookup(rawText,lang);
       if (guide) {
         const lines=lang==="ru"?guide.r:guide.e;
         const stale=guide.reviewAfter && guide.reviewAfter <= new Date().toISOString().slice(0,10);
@@ -2073,7 +2085,7 @@ export default async function handler(req, res) {
       }
     }
 
-    if (!result && context.pendingQuestion) {
+    if (!result && context.pendingQuestion && !questionLike) {
       result = handlePending(text, context, lang);
       if (result) action = "pending_followup";
     }
