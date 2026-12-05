@@ -1,19 +1,33 @@
 <!doctype html>
 <html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; form-action 'none'; base-uri 'none'"><title>GoVietStay AI — Kiểm tra kết nối</title>
 <style>body{font:17px system-ui;background:#f0f4fa;color:#132c50;margin:0;padding:24px}main{max-width:540px;margin:40px auto;background:white;padding:28px;border-radius:16px;box-shadow:0 4px 24px #132c5018}label{display:block;margin:20px 0 8px}input,button{box-sizing:border-box;width:100%;font:inherit;padding:12px;border:1px solid #adb8ca;border-radius:8px}button{margin-top:14px;background:#143a6c;color:white;border:0;cursor:pointer}button:disabled{opacity:.5}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#eef3fa;padding:14px;border-radius:8px}small{color:#52627b}</style>
-<main><h1>GoVietStay AI</h1><p>Kiểm tra kết nối OpenAI trên bản Preview. Không thay đổi Bot đang hoạt động.</p><label for="secret">Mật khẩu GVS_PILOT_SECRET</label><input id="secret" type="password" autocomplete="off" spellcheck="false"><small>Không nhập OpenAI API Key. Mật khẩu không được lưu trên trang.</small><button id="run" type="button">Kiểm tra kết nối GPT</button><pre id="result" role="status" aria-live="polite">Chưa kiểm tra.</pre></main>
+<main><h1>GoVietStay AI</h1><p>Kiểm tra kết nối OpenAI trên bản Preview. Không thay đổi Bot đang hoạt động.</p><label for="secret">Mật khẩu GVS_PILOT_SECRET</label><input id="secret" type="password" autocomplete="off" spellcheck="false"><small>Không nhập OpenAI API Key. Mật khẩu không được lưu trên trang.</small><label style="display:flex;align-items:center;gap:8px;font-size:14px"><input id="show" type="checkbox" style="width:auto">Hiện mật khẩu để tự kiểm tra (không chụp ảnh khi đang hiện)</label><button id="run" type="button">Kiểm tra bảo mật miễn phí</button><button id="paid" type="button" disabled>Kiểm tra kết nối GPT (sau khi xác thực)</button><pre id="result" role="status" aria-live="polite">Chưa kiểm tra.</pre></main>
 <script>
 'use strict';
-const field=document.getElementById('secret'), button=document.getElementById('run'), result=document.getElementById('result');
-button.addEventListener('click',async()=>{
- if(field.value.length<32){result.textContent='Mật khẩu cần ít nhất 32 ký tự.';return;}
- const secret=field.value;field.value='';button.disabled=true;result.textContent='Đang kiểm tra…';
+const field=document.getElementById('secret'), button=document.getElementById('run'), paid=document.getElementById('paid'), result=document.getElementById('result'), show=document.getElementById('show');
+let approved=false;
+show.addEventListener('change',()=>{field.type=show.checked?'text':'password'});
+field.addEventListener('input',()=>{approved=false;paid.disabled=true});
+async function run(authOnly){
+ const secret=field.value.trim();
+ if(secret.length<32){result.textContent='Mật khẩu cần ít nhất 32 ký tự.';return;}
+ if(!authOnly&&!approved)return;
+ button.disabled=true;paid.disabled=true;show.checked=false;field.type='password';result.textContent='Đang kiểm tra…';
  try{
-  const r=await fetch('/api/ai-smoke',{method:'POST',headers:{Authorization:'Bearer '+secret},cache:'no-store',redirect:'error'});
-  const raw=await r.text();let data;
-  try{data=JSON.parse(raw)}catch{data={error:'Máy chủ không trả JSON. Kiểm tra deployment.'}}
-  result.textContent='HTTP '+r.status+'\n'+JSON.stringify(data,null,2);
- }catch{result.textContent='Không kết nối được. Kiểm tra Preview và thử lại.'}
- finally{button.disabled=false;}
-});
+  const p=await fetch('/api/ai-smoke',{cache:'no-store',redirect:'error'});
+  const status=await p.json();
+  if(status.diagnostic_revision!==4||!status.configuration_ready){result.textContent='Bản Preview chưa sẵn sàng. Không gọi OpenAI.';approved=false;return;}
+  const r=await fetch('/api/ai-smoke'+(authOnly?'?check=auth':''),{method:'POST',headers:{Authorization:'Bearer '+secret},cache:'no-store',redirect:'error'});
+  let data;try{data=await r.json()}catch{data={error:'Máy chủ không trả JSON.'}}
+  if(authOnly){
+   approved=r.ok&&data.ok===true&&data.paid_request===false;
+   result.textContent=approved?'Mật khẩu đúng. Chưa gọi OpenAI, chưa tốn tiền. Có thể bấm nút kiểm tra GPT.':r.status===403?'Mật khẩu chưa khớp với Vercel. Chưa gọi OpenAI.':'Không xác thực được. HTTP '+r.status;
+  }else{
+   approved=false;field.value='';
+   result.textContent='HTTP '+r.status+'\n'+JSON.stringify(data,null,2);
+  }
+ }catch{approved=false;result.textContent='Không kết nối được. Không thể xác nhận kết quả.'}
+ finally{button.disabled=false;paid.disabled=!approved;}
+}
+button.addEventListener('click',()=>run(true));paid.addEventListener('click',()=>run(false));
 </script></html>
