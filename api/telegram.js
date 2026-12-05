@@ -1,6 +1,7 @@
 import "../learning-engine.js";
 import "../consultant.js";
 import "../price-catalog.js";
+import "../phu-quoc-catalog.js";
 const livePrices=()=>globalThis.GVS_LIVE_PRICES.current();
 const priceUnavailable=lang=>({vi:"Giá hiện cần xác nhận trực tiếp với GoVietStay.",en:"Current price requires confirmation with GoVietStay.",ru:"Актуальную цену уточнит команда GoVietStay."}[lang]);
 const BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN;
@@ -1828,6 +1829,9 @@ function fallback(context, lang) {
    WEBHOOK
 ========================================================= */
 
+
+function pqCatalogAnswer(code,lang){const d=globalThis.GVS_PQ_CATALOG.find(x=>x.code===code||x.seq===code);if(!d)return null;const ru=lang==="ru",vi=lang==="vi",t=(r,e,v)=>ru?r:vi?v:e;const title=ru?d.ru:d.en;const text=[d.code+" — "+title,ru?d.shortRu:d.shortEn,t("Время по программе: ","Sample timing: ","Thời gian tham khảo: ")+d.time,t("Формат: ","Format: ","Hình thức: ")+(ru?d.formatRu:d.formatEn),"",t("В программе:","Sample inclusions:","Bao gồm theo chương trình:"),...(ru?d.includedRu:d.includedEn).map(x=>"• "+x),"",...(ru?d.prepareRu:d.prepareEn),ru?"https://www.govietstay.com/ru/tours/phu-quoc":"https://www.govietstay.com/tours/phu-quoc",t("Цена и наличие уточняются. Укажите дату, отель, взрослых, детей и их возраст, язык гида.","Price and availability require confirmation. Please share date, hotel, adults, children and ages, and guide language.","Giá và chỗ cần xác nhận. Cho biết ngày, khách sạn, số người lớn, trẻ em và tuổi, ngôn ngữ hướng dẫn viên.")].join("\n");return text;}
+
 export default async function handler(req, res) {
   if (req.method === "GET") {
     return res.status(200).json({
@@ -1883,6 +1887,8 @@ export default async function handler(req, res) {
       message.from?.language_code
     );
 
+    const pqCode=source?.match(/^(?:ru|en|vi)_johns_(0[1-9]|1[0-7])$/i)?.[1]||rawText.match(/\bPQ-(?:TRIP[234]|OPTION2|CANO|CABLE|BBQ|LUXURY|ISLAND-LIFE|CAMPING|LAND[124]|PRIVATE(?:[234]|-CUSTOM))\b/i)?.[0]?.toUpperCase();
+    if(pqCode&&message.chat?.type==="private"){const reply=pqCatalogAnswer(pqCode,lang);if(reply){setTopic(context,"phuquoc");saveContext(message,context);await sendMessage(chatId,reply,{reply_markup:buttons(lang,context)});return res.status(200).json({ok:true,action:"pq_catalog",language:lang});}}
     const explicitLanguageSwitch = detectExplicitLanguageSwitch(rawText);
 
     context.language = lang;
