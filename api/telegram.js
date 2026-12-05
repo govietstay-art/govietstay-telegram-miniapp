@@ -1,6 +1,7 @@
 import "../learning-engine.js";
 import "../consultant.js";
 import { consultAI } from "../ai-consultant.mjs";
+import { findPublicKnowledge } from "../ai-public-knowledge.mjs";
 const BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN;
 
 if (!BOT_TOKEN) {
@@ -2056,6 +2057,18 @@ export default async function handler(req, res) {
 
       result = generalIntentAnswer(intent, context, lang);
       action = `intent_${intent}`;
+    }
+
+    // Curated source-backed public directory answers precede any paid AI call.
+    // This branch is preview-only; pending booking fields and existing intents retain priority.
+    if (!result && !intent && !context.pendingQuestion && message.chat?.type === "private" &&
+        process.env.VERCEL_ENV === "preview" &&
+        process.env.VERCEL_GIT_COMMIT_REF === "feature/openai-pilot-20261205") {
+      const hit = findPublicKnowledge({ text: rawText, lang });
+      if (hit) {
+        result = answer(hit.text, null, {}, false);
+        action = "public_knowledge_preview";
+      }
     }
 
     // Generative fallback must never supersede a deterministic result or a pending booking.
