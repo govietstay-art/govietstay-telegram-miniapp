@@ -144,7 +144,8 @@ const GVS_BOOKING_DRAFT = (() => {
  if(!d||q.startsWith("/"))return null;
  // Only consume explicit facts; free-form questions fall through to the normal consultant.
  // Refuse sensitive/negated/ambiguous submissions instead of treating them as booking facts.
- if(/[?？]/.test(q)||/(?:passport|password|card number|cvv|otp|парол|паспорт|номер карты|hộ chiếu|mật khẩu|số thẻ|(?:\+?\d[\d .()-]{7,}\d))/i.test(q.replace(/\b\d{4}-\d{2}-\d{2}\b/g,"")))return null;
+ if(/(?:passport|password|card number|cvv|otp|парол|паспорт|номер карты|hộ chiếu|mật khẩu|số thẻ|(?:\+?\d[\d .()-]{7,}\d))/i.test(q.replace(/\b\d{4}-\d{2}-\d{2}\b/g,"")))return reply(({en:"Please do not send identity, contact or payment details in this test chat.",ru:"Не отправляйте личные, контактные или платёжные данные в тестовом чате.",vi:"Vui lòng không gửi giấy tờ, thông tin liên hệ hoặc thanh toán trong chat thử nghiệm."})[lang]||"Do not send personal details.","booking_draft_sensitive_blocked");
+ if(/[?？]/.test(q))return null;
  if(/(?:not|don't|instead of|cancel|не надо|не нужен|отмена|không muốn|hủy)/i.test(q))return null;
  const patch=GVS_BOOKING_DRAFT.extract(q);
  if(!Object.keys(patch).length)return null;
