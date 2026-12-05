@@ -1,3 +1,4 @@
+import "../tour-rates.js";
 import "../knowledge.js";
 import "../training.js";
 import "../priority-support.js";
@@ -30,44 +31,13 @@ globalThis.__DAO_BRAIN_V7_CONVERSATIONS__ = conversations;
 ========================================================= */
 
 const PRICE_BOOK = {
-  bana: {
-    type: "from",
-    publicPrice: 1550000,
-    currency: "VND",
-    unit: "person",
-    notes: {
-      vi: "Giá tour từ 1.550.000 VND/người. Vé cáp treo lẻ: người lớn 980.000 VND; trẻ em cao từ 1m đến dưới 1,4m: 780.000 VND. Gói cáp treo + buffet: người lớn 1.280.000 VND, trẻ em 980.000 VND. Giá tham khảo, cần xác nhận theo ngày đi.",
-      en: "Tour price starts from 1,550,000 VND per person. Cable-car ticket only: adult 980,000 VND; child 1m to under 1.4m: 780,000 VND. Cable car + buffet: adult 1,280,000 VND, child 980,000 VND. Reference prices; confirm for your travel date.",
-      ru: "Стоимость тура — от 1 550 000 VND с человека. Только канатная дорога: взрослый 980 000 VND; ребёнок ростом от 1 м до 1,4 м (не включительно): 780 000 VND. Канатная дорога + шведский стол: взрослый 1 280 000 VND, ребёнок 980 000 VND. Цены ориентировочные, уточняются на дату поездки.",
-    },
-  },
+  bana: {"type":"from","publicPrice":1550000,"currency":"VND","unit":"person","notes":{"vi":"Giá tour tham khảo/người: tiêu chuẩn người lớn từ 1 550 000 VND; trẻ em từ 1 450 000 VND. Hướng dẫn viên Nga: người lớn từ 2 200 000 VND; trẻ em từ 2 000 000 VND. Xác nhận theo ngày và điều kiện dịch vụ.","en":"Published reference tour rates per person: standard adult from 1 550 000 VND; child from 1 450 000 VND. Russian guide adult from 2 200 000 VND; child from 2 000 000 VND. Confirm date, child eligibility and availability.","ru":"Опубликованные ориентировочные цены за человека: стандарт — взрослый от 1 550 000 VND; ребёнок от 1 450 000 VND. Русскоязычный гид: взрослый от 2 200 000 VND; ребёнок от 2 000 000 VND. Уточняйте дату, условия для детей и наличие."}},
 
-  cham: {
-    type: "tiered",
-    currency: "VND",
-    sharedAdult: 950000,
-    sharedChild: 750000,
-    privateAdult: 1350000,
-    privateChild: 1050000,
-    notes: {
-      vi: "Tour ghép: người lớn 950.000 VND, trẻ em 750.000 VND. Tour riêng: người lớn 1.350.000 VND, trẻ em 1.050.000 VND. Chuyến đi phụ thuộc tình trạng biển và quyết định của cảng.",
-      en: "Shared tour: adult 950,000 VND, child 750,000 VND. Private tour: adult 1,350,000 VND, child 1,050,000 VND. The trip depends on sea conditions and port approval.",
-      ru: "Групповой тур: взрослый 950 000 VND, ребёнок 750 000 VND. Частный тур: взрослый 1 350 000 VND, ребёнок 1 050 000 VND. Поездка зависит от состояния моря и разрешения порта.",
-    },
-  },
+  cham: {"type":"from","publicPrice":950000,"currency":"VND","unit":"person","notes":{"vi":"Giá tour tham khảo/người: tiêu chuẩn người lớn từ 950 000 VND; trẻ em cần xác nhận. Hướng dẫn viên Nga: người lớn từ 1 800 000 VND; trẻ em từ 1 500 000 VND. Xác nhận theo ngày và điều kiện dịch vụ. Phụ thuộc thời tiết và cảng.","en":"Published reference tour rates per person: standard adult from 950 000 VND; child on request. Russian guide adult from 1 800 000 VND; child from 1 500 000 VND. Confirm date, child eligibility and availability. Sea conditions and port approval apply.","ru":"Опубликованные ориентировочные цены за человека: стандарт — взрослый от 950 000 VND; ребёнок по запросу. Русскоязычный гид: взрослый от 1 800 000 VND; ребёнок от 1 500 000 VND. Уточняйте дату, условия для детей и наличие. Выход в море зависит от погоды и разрешения порта."}},
 
-  hoian: {
-    type: "from",
-    publicPrice: 1250000,
-    currency: "VND",
-    unit: "person",
-    notes: {
-      vi: "Combo Rừng dừa thuyền thúng + Phố cổ Hội An từ 1.250.000 VND/người.",
-      en: "Coconut Forest basket boat + Hoi An Ancient Town starts from 1,250,000 VND per person.",
-      ru: "Кокосовый лес с лодкой-корзиной + Старый город Хойана — от 1 250 000 VND с человека.",
-    },
-  },
+  hoian: {"type":"from","publicPrice":1250000,"currency":"VND","unit":"person","notes":{"vi":"Giá tour tham khảo/người: tiêu chuẩn người lớn từ 1 250 000 VND; trẻ em từ 1 000 000 VND. Hướng dẫn viên Nga: người lớn từ 1 800 000 VND; trẻ em từ 1 600 000 VND. Xác nhận theo ngày và điều kiện dịch vụ.","en":"Published reference tour rates per person: standard adult from 1 250 000 VND; child from 1 000 000 VND. Russian guide adult from 1 800 000 VND; child from 1 600 000 VND. Confirm date, child eligibility and availability.","ru":"Опубликованные ориентировочные цены за человека: стандарт — взрослый от 1 250 000 VND; ребёнок от 1 000 000 VND. Русскоязычный гид: взрослый от 1 800 000 VND; ребёнок от 1 600 000 VND. Уточняйте дату, условия для детей и наличие."}},
 
+  hue: {"type":"from","publicPrice":1450000,"currency":"VND","unit":"person","notes":{"vi":"Giá tour tham khảo/người: tiêu chuẩn người lớn từ 1 450 000 VND; trẻ em từ 1 250 000 VND. Hướng dẫn viên Nga: người lớn từ 1 950 000 VND; trẻ em từ 1 750 000 VND. Xác nhận theo ngày và điều kiện dịch vụ.","en":"Published reference tour rates per person: standard adult from 1 450 000 VND; child from 1 250 000 VND. Russian guide adult from 1 950 000 VND; child from 1 750 000 VND. Confirm date, child eligibility and availability.","ru":"Опубликованные ориентировочные цены за человека: стандарт — взрослый от 1 450 000 VND; ребёнок от 1 250 000 VND. Русскоязычный гид: взрослый от 1 950 000 VND; ребёнок от 1 750 000 VND. Уточняйте дату, условия для детей и наличие."}},
   airport: {
     type: "from",
     publicPrice: 350000,
@@ -2013,6 +1983,19 @@ export default async function handler(req, res) {
       saveContext(message,context);
       await sendMessage(chatId,priority.text,{reply_markup:buttons(lang,null)});
       return res.status(200).json({ok:true,action:priority.action,language:lang});
+    }
+
+    const pqCode=rawText.match(/\bPQ[\s-]*(0[1-9]|1[0-7])\b/i)?.[1];
+    const pqRate=pqCode&&globalThis.GVS_RATES.pq["PQ-"+pqCode];
+    if(pqRate&&message.chat?.type==="private"){
+      const words={ru:["Групповой · взрослый / ребёнок","Центр","Север","Юг","Индивидуальный · за человека","Чартер · за группу","Цена справочная. Уточните дату, район отеля, число взрослых и возраст детей. Доступность и условия подтверждаются до оплаты.","Закатный рейс · взрослый / ребёнок"],en:["Shared · adult / child","Central","North","South","Private · per person","Charter · per group","Reference rates. Please share date, hotel area, adults and child ages. Availability and conditions must be confirmed before payment.","Sunset · adult / child"],vi:["Ghép · người lớn / trẻ em","Trung tâm","Bắc","Nam","Riêng · mỗi người","Thuê tàu · mỗi nhóm","Giá tham khảo. Vui lòng cung cấp ngày, khu vực khách sạn, số người và tuổi trẻ em.","Chuyến hoàng hôn · người lớn / trẻ em"]}[lang];
+      const rows=["PQ-"+pqCode];if(pqRate.adult){rows.push(words[0]);for(let i=0;i<3;i++)rows.push(words[i+1]+": "+formatVND(pqRate.adult[i])+" / "+formatVND(pqRate.child[i]));}
+      if(pqRate.sunsetAdult){rows.push(words[7]);for(let i=0;i<3;i++)rows.push(words[i+1]+": "+formatVND(pqRate.sunsetAdult[i])+" / "+formatVND(pqRate.sunsetChild[i]));}
+      for(const [title,rates] of [[words[4],pqRate.privateRates],[words[5],pqRate.charterRates||{}]])if(Object.keys(rates).length){rows.push(title);for(const [n,v] of Object.entries(rates))rows.push(n+": "+formatVND(v));}
+      rows.push(words[6],"https://www.govietstay.com/ru");
+      clearPending(context);context.activeCombo=null;setTopic(context,"phuquoc");saveContext(message,context);
+      await sendMessage(chatId,rows.join("\n"),{reply_markup:buttons(lang,null)});
+      return res.status(200).json({ok:true,action:"pq_rate_reference",language:lang});
     }
 
     const detectedCombo = detectCombo(text);

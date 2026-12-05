@@ -1,0 +1,2 @@
+# Audit price catalog
+Matched 6 website central tour matrices and 17 Blue Waves rate entries in official site source. Mini App displays 3 matching central detail matrices; other central products remain quote-only. PQ English detailed itineraries deferred to official site/staff, clearly labeled. Bot PQ code lookup lists reference rates without quoting totals. Group minimums, supplements, availability and age rules need confirmation. Source snapshot, not a live price feed. No release until regression and live checks.
