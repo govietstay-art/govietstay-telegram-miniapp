@@ -2066,6 +2066,18 @@ export default async function handler(req, res) {
       if (result) action = "pending_followup";
     }
 
+    // Curated source-backed public directory answers precede any paid AI call.
+    // This branch is preview-only; pending booking fields and existing intents retain priority.
+    if (!result && !intent && !context.pendingQuestion && message.chat?.type === "private" &&
+        process.env.VERCEL_ENV === "preview" &&
+        process.env.VERCEL_GIT_COMMIT_REF === "feature/openai-pilot-20261205") {
+      const hit = findPublicKnowledge({ text: rawText, lang });
+      if (hit) {
+        result = answer(hit.text, null, {}, false);
+        action = "public_knowledge_preview";
+      }
+    }
+
     // General itinerary questions can use AI only after combo/pending handling.
     // Commercial and sensitive intents still use the deterministic router.
     if (!result && (!intent || intent === "tour") && !context.pendingQuestion) {
@@ -2090,18 +2102,6 @@ export default async function handler(req, res) {
 
       result = generalIntentAnswer(intent, context, lang);
       action = `intent_${intent}`;
-    }
-
-    // Curated source-backed public directory answers precede any paid AI call.
-    // This branch is preview-only; pending booking fields and existing intents retain priority.
-    if (!result && !intent && !context.pendingQuestion && message.chat?.type === "private" &&
-        process.env.VERCEL_ENV === "preview" &&
-        process.env.VERCEL_GIT_COMMIT_REF === "feature/openai-pilot-20261205") {
-      const hit = findPublicKnowledge({ text: rawText, lang });
-      if (hit) {
-        result = answer(hit.text, null, {}, false);
-        action = "public_knowledge_preview";
-      }
     }
 
     if (!result) {
