@@ -943,7 +943,7 @@ function enrichContext(text, context) {
 const INTENTS = [
   { id: "phuquoc", words: ["phú quốc", "phu quoc", "phuquoc", "фукуок", "hon thom", "hòn thơm", "хон тхом", "vinwonders", "safari", "sunset town", "гранд ворлд", "grand world"] },
   { id: "cruise", words: ["cruise", "shore excursion", "cruise port", "chan may", "chân mây", "phu my", "phú mỹ", "phuoc an", "phước an", "tien sa", "tiên sa", "круиз", "фу ми", "чан май"] },
-  { id: "policy", words: ["deposit", "cancellation", "refund", "payment", "đặt cọc", "hoàn tiền", "hủy tour", "thanh toán", "предоплата", "отмена", "возврат", "оплата"] },
+  { id: "policy", words: ["deposit", "cancellation", "refund", "payment", "đặt cọc", "hoàn tiền", "hủy tour", "thanh toán", "предоплата", "отмена", "возврат", "оплата", "оплатить", "оплате", "оплачивать"] },
   {
     id: "bana",
     words: [
@@ -1841,7 +1841,14 @@ export default async function handler(req, res) {
       combos: 4,
       memory_hours: 6,
       ai_mode: "preview_fallback_opt_in",
-      ai_enabled: process.env.GVS_AI_ENABLED === "1" && process.env.VERCEL_ENV === "preview" && Boolean(WEBHOOK_SECRET && process.env.OPENAI_API_KEY),
+      ai_configured: process.env.GVS_AI_ENABLED === "1" &&
+        process.env.VERCEL_ENV === "preview" &&
+        process.env.VERCEL_GIT_COMMIT_REF === "feature/openai-pilot-20261205" &&
+        Boolean(WEBHOOK_SECRET && process.env.OPENAI_API_KEY &&
+          /^https:\/\/[a-z0-9-]+\.upstash\.io\/?$/i.test(process.env.UPSTASH_REDIS_REST_URL || "") &&
+          process.env.UPSTASH_REDIS_REST_TOKEN),
+      ai_runtime_verified: false, // This endpoint never invokes quota storage or OpenAI.
+
       widget_command: "/bana",
       memory_storage: "volatile",
     });
@@ -2000,6 +2007,17 @@ export default async function handler(req, res) {
 
     const detectedCombo = detectCombo(text);
     let intent = detectIntent(text);
+
+    // A direct price question can include a single service even when price wins intent scoring.
+    // Never infer a service when several are mentioned or a combo is being selected.
+    if (intent === "price" && !detectedCombo) {
+      const serviceIds = new Set(["bana", "cham", "hoian", "hue", "airport", "visa", "phuquoc", "cruise"]);
+      const matches = INTENTS.filter(entry => serviceIds.has(entry.id) && entry.words.some(word => text.includes(word)));
+      if (matches.length === 1) {
+        if (context.activeCombo) context.activeCombo = null;
+        setTopic(context, matches[0].id);
+      }
+    }
 
     if (detectedCombo) {
       context.activeCombo = detectedCombo;
