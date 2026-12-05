@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; form-action 'none'; base-uri 'none'"><title>GoVietStay AI — Kiểm tra kết nối</title>
+<style>body{font:17px system-ui;background:#f0f4fa;color:#132c50;margin:0;padding:24px}main{max-width:540px;margin:40px auto;background:white;padding:28px;border-radius:16px;box-shadow:0 4px 24px #132c5018}label{display:block;margin:20px 0 8px}input,button{box-sizing:border-box;width:100%;font:inherit;padding:12px;border:1px solid #adb8ca;border-radius:8px}button{margin-top:14px;background:#143a6c;color:white;border:0;cursor:pointer}button:disabled{opacity:.5}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#eef3fa;padding:14px;border-radius:8px}small{color:#52627b}</style>
+<main><h1>GoVietStay AI</h1><p>Kiểm tra kết nối OpenAI trên bản Preview. Không thay đổi Bot đang hoạt động.</p><label for="secret">Mật khẩu GVS_PILOT_SECRET</label><input id="secret" type="password" autocomplete="off" spellcheck="false"><small>Không nhập OpenAI API Key. Mật khẩu không được lưu trên trang.</small><button id="run" type="button">Kiểm tra kết nối GPT</button><pre id="result" role="status" aria-live="polite">Chưa kiểm tra.</pre></main>
+<script>
+'use strict';
+const field=document.getElementById('secret'), button=document.getElementById('run'), result=document.getElementById('result');
+button.addEventListener('click',async()=>{
+ if(field.value.length<32){result.textContent='Mật khẩu cần ít nhất 32 ký tự.';return;}
+ const secret=field.value;field.value='';button.disabled=true;result.textContent='Đang kiểm tra…';
+ try{
+  const r=await fetch('/api/ai-smoke',{method:'POST',headers:{Authorization:'Bearer '+secret},cache:'no-store',redirect:'error'});
+  const raw=await r.text();let data;
+  try{data=JSON.parse(raw)}catch{data={error:'Máy chủ không trả JSON. Kiểm tra deployment.'}}
+  result.textContent='HTTP '+r.status+'\n'+JSON.stringify(data,null,2);
+ }catch{result.textContent='Không kết nối được. Kiểm tra Preview và thử lại.'}
+ finally{button.disabled=false;}
+});
+</script></html>
