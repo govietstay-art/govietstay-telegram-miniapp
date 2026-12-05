@@ -120,20 +120,145 @@ const GVS_BOOKING_DRAFT = (() => {
 
 
  // Owner-only booking conversation prototype. No database writes or booking confirmation.
- const GVS_BOOKING_CHAT=(()=>{
+ const GVS_QUOTATION = (()=>{
+// Reference estimates only. Pinned public website rate snapshot; not live inventory or final quote.
+const snapshot=Object.freeze({asOf:"2026-12-05",reviewBy:"2026-12-12",sourceBlob:"a721762ce5cd41e6b4b2c1c3da5df083c2065b5d",salesBlob:"1b741a074850cf4bffa90711dd012966101f4b1f",source:"https://www.govietstay.com/tours/phu-quoc",currency:"VND"});
+const rates={
+  "PQ-TRIP2": {
+    "adult": 650000,
+    "child": 450000,
+    "name": "South Island Fishing & Snorkeling",
+    "cable": false
+  },
+  "PQ-TRIP3": {
+    "adult": 820000,
+    "child": 570000,
+    "name": "3 Islands by Boat",
+    "cable": false
+  },
+  "PQ-TRIP4": {
+    "adult": 1600000,
+    "child": 1120000,
+    "name": "3 Islands + Hon Thom Cable Car",
+    "cable": true
+  },
+  "PQ-OPTION2": {
+    "adult": 430000,
+    "child": 300000,
+    "name": "Sunset & Night Squid Fishing",
+    "cable": false
+  },
+  "PQ-CANO": {
+    "adult": 850000,
+    "child": 590000,
+    "name": "South Islands by Speedboat",
+    "cable": false
+  },
+  "PQ-CABLE": {
+    "adult": 1700000,
+    "child": 1190000,
+    "name": "4 Islands + Hon Thom Cable Car",
+    "cable": true
+  },
+  "PQ-BBQ": {
+    "adult": 1550000,
+    "child": 1050000,
+    "name": "2 Islands + Snorkeling + Sunset BBQ",
+    "cable": false
+  },
+  "PQ-LUXURY": {
+    "adult": 1320000,
+    "child": 920000,
+    "name": "Luxury 3 Islands by Speedboat",
+    "cable": false
+  },
+  "PQ-ISLAND-LIFE": {
+    "adult": 1700000,
+    "child": 1190000,
+    "name": "Discover Island Life",
+    "cable": false
+  },
+  "PQ-CAMPING": {
+    "adult": 1940000,
+    "child": 1360000,
+    "name": "May Rut Trong Camping 2D1N",
+    "cable": false
+  },
+  "PQ-LAND1": {
+    "adult": 620000,
+    "child": 430000,
+    "name": "South Phu Quoc — Top 8 Sightseeing",
+    "cable": false
+  },
+  "PQ-LAND2": {
+    "adult": 990000,
+    "child": 690000,
+    "name": "North Phu Quoc + Kayaking + Lunch",
+    "cable": false
+  },
+  "PQ-LAND4": {
+    "adult": 1480000,
+    "child": 1250000,
+    "name": "Cable Car + South Phu Quoc",
+    "cable": true
+  }
+};
+const privateIds=["PQ-PRIVATE2","PQ-PRIVATE3","PQ-PRIVATE4","PQ-PRIVATE-CUSTOM"];
+
+const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
+const validDate=x=>typeof x==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&Number.isFinite(Date.parse(x+"T00:00:00Z"))&&new Date(Date.parse(x+"T00:00:00Z")).toISOString().slice(0,10)===x;
+function estimatePhuQuoc(input={},now=Date.now()){
+ const manual=reason=>({ok:false,status:"manual_quote_required",reason});
+ if(!Number.isFinite(now))return manual("invalid_clock");
+ const today=new Date(now+7*3600000).toISOString().slice(0,10);
+ if(today<snapshot.asOf||today>=snapshot.reviewBy)return manual("rate_review_required");
+ const {productCode,format,guideLanguage,date,adults,children,childAges}=input;
+ if(privateIds.includes(productCode)||format!=="join_in")return manual("private_or_custom");
+ if(!own(rates,productCode))return manual("unknown_product");
+ if(guideLanguage!=="en")return manual("guide_language_requires_confirmation");
+ if(!validDate(date)||date<today||date>"2027-12-31")return manual("travel_date_requires_confirmation");
+ if(!Number.isInteger(adults)||adults<1||!Number.isInteger(children)||children<0||adults+children>40)return manual("party_requires_confirmation");
+ if(!Array.isArray(childAges)||childAges.length!==children||childAges.some(a=>!Number.isInteger(a)||a<0||a>17))return manual("child_ages_required");
+ const r=rates[productCode];
+ if(children>0&&r.cable)return manual("cable_car_child_age_height_review");
+ if(childAges.some(a=>a<4||a>9))return manual("child_tariff_requires_confirmation");
+ // Do not take prices, discounts, deposits or payment status from model/user input.
+ const adultSubtotal=adults*r.adult,childSubtotal=children*r.child,total=adultSubtotal+childSubtotal;
+ const estimatedDeposit=Math.round(total*0.30);
+ return {ok:true,status:"reference_only",productCode,name:r.name,date,currency:"VND",adults,children,adultRate:r.adult,childRate:r.child,adultSubtotal,childSubtotal,total,estimatedDeposit,estimatedRemaining:total-estimatedDeposit,source:snapshot.source,sourceBlob:snapshot.sourceBlob,asOf:snapshot.asOf,reviewBy:snapshot.reviewBy,availabilityVerified:false,paymentRequested:false,depositPaidVerified:false,requires:["supplier availability","child tariff where applicable","pickup area and surcharges","holiday surcharges","current cancellation terms","final written quote"]};
+}
+function quotationCatalog(){return {priced:Object.keys(rates),manual:[...privateIds],snapshot:{...snapshot}};}
+
+return Object.freeze({estimatePhuQuoc});
+})();
+const GVS_BOOKING_CHAT=(()=>{
  const labels={
  en:{service:"Service",date:"Date (YYYY-MM-DD)",adults:"Adults",children:"Children",childAges:"Child ages",pickup:"Pickup / hotel",dropoff:"Drop-off",format:"Format",guideLanguage:"Guide language",notes:"Notes",title:"Booking draft — TEST ONLY",missing:"Still needed",saved:"Draft updated.",review:"Review this draft. To mark reviewed, send /booking_review. Nothing is sent to Admin.",reviewed:"Draft reviewed for testing. No booking or payment has been created.",cancel:"Draft deleted.",empty:"No active draft. Send /booking tour or /booking transfer.",invalid:"Some fields were not accepted; please check them.",help:"Send /booking tour or /booking transfer. You can enter several fields in one message. Use Service: ..., 2026-12-30, 2 adults, no children, Pickup: ..., Format: private, Guide language: en. For children use Child ages: 8, 10. No personal or payment details. Draft expires after six hours.",active:"There is already a draft. Use /booking_status or /booking_cancel.",volatile:"Private test draft; not saved to Admin. No price, availability or payment confirmed."},
  ru:{service:"Услуга",date:"Дата (ГГГГ-ММ-ДД)",adults:"Взрослые",children:"Дети",childAges:"Возраст детей",pickup:"Отель / место встречи",dropoff:"Место назначения",format:"Формат",guideLanguage:"Язык гида",notes:"Пожелания",title:"Черновик бронирования — ТЕСТ",missing:"Нужно уточнить",saved:"Черновик обновлён.",review:"Проверьте данные и отправьте /booking_review. В Admin ничего не отправляется.",reviewed:"Черновик проверен в тестовом режиме. Бронирование и оплата не созданы.",cancel:"Черновик удалён.",empty:"Нет черновика. Отправьте /booking tour или /booking transfer.",invalid:"Некоторые поля не приняты, проверьте их.",help:"Отправьте /booking tour или /booking transfer. Можно указать несколько полей сразу: Услуга: ..., 2026-12-30, 2 взрослых, без детей, Отель: ..., Тип тура: private, Язык гида: ru. Возраст детей: 8, 10. Не отправляйте личные или платёжные данные. Срок хранения черновика — шесть часов.",active:"Черновик уже существует. /booking_status или /booking_cancel.",volatile:"Закрытый тестовый черновик; не сохранён в Admin. Цена, наличие и оплата не подтверждены."},
  vi:{service:"Dịch vụ",date:"Ngày (YYYY-MM-DD)",adults:"Người lớn",children:"Trẻ em",childAges:"Tuổi trẻ em",pickup:"Điểm đón / khách sạn",dropoff:"Điểm trả",format:"Hình thức",guideLanguage:"Ngôn ngữ HDV",notes:"Ghi chú",title:"Booking nháp — CHỈ THỬ NGHIỆM",missing:"Còn thiếu",saved:"Đã cập nhật bản nháp.",review:"Kiểm tra thông tin, gửi /booking_review để đánh dấu đã duyệt. Chưa gửi Admin.",reviewed:"Đã duyệt bản nháp thử nghiệm. Chưa tạo booking hoặc thanh toán.",cancel:"Đã xóa bản nháp.",empty:"Chưa có bản nháp. Gửi /booking tour hoặc /booking transfer.",invalid:"Một số trường không hợp lệ, vui lòng kiểm tra.",help:"Gửi /booking tour hoặc /booking transfer. Có thể nhập nhiều trường: Dịch vụ: ..., 2026-12-30, 2 người lớn, không có trẻ em, Điểm đón: ..., Hình thức: private, Ngôn ngữ hướng dẫn viên: en. Tuổi trẻ em: 8, 10. Không gửi dữ liệu cá nhân hoặc thanh toán. Bản nháp hết hạn sau sáu giờ.",active:"Đang có bản nháp. Dùng /booking_status hoặc /booking_cancel.",volatile:"Bản nháp thử nghiệm riêng; chưa lưu Admin. Chưa xác nhận giá, chỗ hoặc thanh toán."}};
  function handle(raw,context,lang,now=Date.now()){
  const t=labels[lang]||labels.en, q=String(raw||"").trim(), cmd=q.match(/^\/booking(?:@govietstay_travel_bot)?(?:\s+(tour|transfer))?$/i);
- const command=/^\/booking(?:_status|_review|_cancel)?(?:@govietstay_travel_bot)?(?:\s|$)/i.test(q);
+ const command=/^\/booking(?:_status|_review|_cancel|_quote)?(?:@govietstay_travel_bot)?(?:\s|$)/i.test(q);
  let d=context.bookingDraft;
  if(d&&now-d.updatedAt>6*3600000){delete context.bookingDraft;d=null;}
  const reply=(text,action)=>({text,action});
  const summary=()=>[t.title,...Object.entries(d.fields).map(([k,v])=>(t[k]||k)+": "+(Array.isArray(v)?v.join(", "):v)),...(GVS_BOOKING_DRAFT.missing(d).length?[t.missing+": "+GVS_BOOKING_DRAFT.missing(d).map(k=>t[k]).join(", ")]:[t.review]),t.volatile].join("\n");
  if(/^\/booking_cancel(?:@govietstay_travel_bot)?$/i.test(q)){delete context.bookingDraft;return reply(t.cancel,"booking_draft_cancelled");}
  if(cmd){if(!cmd[1])return reply(t.help,"booking_draft_help");if(d)return reply(t.active,"booking_draft_active");d=GVS_BOOKING_DRAFT.create(cmd[1].toLowerCase(),now);context.bookingDraft=d;return reply(summary()+"\n\n"+t.help,"booking_draft_started");}
+ if(/^\/booking_quote(?:@govietstay_travel_bot)?$/i.test(q)){
+ if(!d)return reply(t.empty,"booking_quote_missing");
+ const prompt={en:"Review a complete draft first using /booking_review. Set Service to the exact Phu Quoc product code, e.g. PQ-TRIP2.",ru:"Сначала заполните и проверьте черновик командой /booking_review. Укажите точный код тура, например PQ-TRIP2.",vi:"Hoàn tất và duyệt bản nháp bằng /booking_review. Nhập mã tour Phú Quốc chính xác tại trường Dịch vụ, ví dụ PQ-TRIP2."}[lang]||t.review;
+ if(d.reviewedRevision!==d.revision||GVS_BOOKING_DRAFT.missing(d).length)return reply(prompt,"booking_quote_review_required");
+ const f=d.fields;
+ const result=GVS_QUOTATION.estimatePhuQuoc({productCode:f.service,format:f.format,guideLanguage:f.guideLanguage,date:f.date,adults:f.adults,children:f.children,childAges:f.childAges||[]},now);
+ if(!result.ok){
+ const manual={en:"This request needs a manual quote. No amount or payment has been generated.",ru:"Для этого запроса нужен индивидуальный расчёт. Сумма и оплата не созданы.",vi:"Yêu cầu này cần báo giá riêng. Chưa tạo số tiền hoặc yêu cầu thanh toán."}[lang];
+ return reply(manual+" ("+result.reason+")","booking_quote_manual");
+ }
+ const money=n=>new Intl.NumberFormat(lang==="ru"?"ru-RU":lang==="vi"?"vi-VN":"en-US").format(n)+" VND";
+ const lines={en:["Reference estimate — TEST ONLY","Adults","Children","Estimated total","Indicative 30% deposit","Estimated balance","Availability, child rules, pickup, holiday fees and cancellation must be confirmed. Do not pay from this estimate."],ru:["Предварительный расчёт — ТЕСТ","Взрослые","Дети","Ориентировочная сумма","Ориентировочный депозит 30%","Остаток","Наличие мест, детские условия, трансфер, праздничные доплаты и отмена требуют подтверждения. Не оплачивайте этот расчёт."],vi:["Dự toán tham khảo — CHỈ THỬ NGHIỆM","Người lớn","Trẻ em","Tổng dự kiến","Cọc dự kiến 30%","Còn lại dự kiến","Cần xác nhận chỗ, quy tắc trẻ em, điểm đón, phụ thu lễ và điều kiện hủy. Không thanh toán theo dự toán này."]}[lang];
+ return reply([lines[0],result.productCode,lines[1]+": "+result.adults+" × "+money(result.adultRate),lines[2]+": "+result.children+" × "+money(result.childRate),lines[3]+": "+money(result.total),lines[4]+": "+money(result.estimatedDeposit),lines[5]+": "+money(result.estimatedRemaining),lines[6],result.source].join("\n"),"booking_quote_reference");
+ }
  if(/^\/booking_status(?:@govietstay_travel_bot)?$/i.test(q))return reply(d?summary():t.empty,"booking_draft_status");
  if(/^\/booking_review(?:@govietstay_travel_bot)?$/i.test(q)){
  if(!d)return reply(t.empty,"booking_draft_missing");
