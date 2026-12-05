@@ -1,0 +1,3118 @@
+{
+  "sourceCommit": "da8603fb3a5367c7943204eadf83750c0e80c105",
+  "method": "Original Grok J01–J34 inputs, actual planner functions, fixed reference date 2026-12-05; no independent quality score or real device test.",
+  "summary": {
+    "cases": 34,
+    "validationCorrect": 34,
+    "valid": 31,
+    "lockedCorrect": 31,
+    "rainCorrect": 31,
+    "winterCham": [],
+    "noEstimate": [
+      "J01",
+      "J02",
+      "J04",
+      "J06",
+      "J08",
+      "J09",
+      "J10",
+      "J11",
+      "J12",
+      "J13",
+      "J14",
+      "J15",
+      "J16",
+      "J17",
+      "J18",
+      "J19",
+      "J20",
+      "J21",
+      "J22",
+      "J23",
+      "J24",
+      "J25",
+      "J27",
+      "J28",
+      "J29",
+      "J30",
+      "J31"
+    ],
+    "freeDays": [
+      [
+        "J06",
+        1
+      ],
+      [
+        "J11",
+        2
+      ],
+      [
+        "J13",
+        6
+      ],
+      [
+        "J14",
+        9
+      ],
+      [
+        "J15",
+        10
+      ],
+      [
+        "J16",
+        4
+      ],
+      [
+        "J17",
+        2
+      ],
+      [
+        "J18",
+        2
+      ],
+      [
+        "J25",
+        2
+      ]
+    ]
+  },
+  "results": [
+    {
+      "id": "J01",
+      "valid": true,
+      "expected": true,
+      "schedule": [
+        "beach"
+      ],
+      "slots": [
+        [
+          [
+            "Свободное время и отдых",
+            "Free time and rest"
+          ],
+          [
+            "Обед рядом с маршрутом",
+            "Lunch near your route"
+          ],
+          [
+            "Пляж и закат",
+            "Beach and sunset"
+          ]
+        ]
+      ],
+      "offers": [],
+      "combos": [],
+      "lockedCorrect": true,
+      "winterCham": false,
+      "rainCorrect": true,
+      "noEstimate": true,
+      "freeDays": 0
+    },
+    {
+      "id": "J02",
+      "valid": true,
+      "expected": true,
+      "schedule": [
+        "old",
+        "river",
+        "museum"
+      ],
+      "slots": [
+        [
+          [
+            "Старый город Хойана",
+            "Hoi An Old Town"
+          ],
+          [
+            "Отдых или прогулка рядом (по желанию)",
+            "Rest or a nearby walk (optional)"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ],
+        [
+          [
+            "Набережная Хан",
+            "Han River waterfront"
+          ],
+          [
+            "Отдых или прогулка рядом (по желанию)",
+            "Rest or a nearby walk (optional)"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ],
+        [
+          [
+            "Музей чамской скульптуры",
+            "Cham Museum"
+          ],
+          [
+            "Отдых или прогулка рядом (по желанию)",
+            "Rest or a nearby walk (optional)"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ]
+      ],
+      "offers": [],
+      "combos": [
+        {
+          "id": 1,
+          "days": 2,
+          "ru": "Классический Дананг",
+          "en": "Classic Da Nang",
+          "price": 2660000
+        },
+        {
+          "id": 4,
+          "days": 3,
+          "ru": "Культурное путешествие",
+          "en": "Central Vietnam Heritage",
+          "price": 3995000
+        }
+      ],
+      "lockedCorrect": true,
+      "winterCham": false,
+      "rainCorrect": true,
+      "noEstimate": true,
+      "freeDays": 0
+    },
+    {
+      "id": "J03",
+      "valid": true,
+      "expected": true,
+      "schedule": [
+        "beach",
+        "food",
+        "old",
+        "show",
+        "bana"
+      ],
+      "slots": [
+        [
+          [
+            "Пляж Анбанг",
+            "An Bang beach"
+          ],
+          [
+            "Отдых или прогулка рядом (по желанию)",
+            "Rest or a nearby walk (optional)"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ],
+        [
+          [
+            "Местная кухня и кафе",
+            "Local food and cafes"
+          ],
+          [
+            "Отдых или прогулка рядом (по желанию)",
+            "Rest or a nearby walk (optional)"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ],
+        [
+          [
+            "Старый город",
+            "Hoi An Old Town"
+          ],
+          [
+            "Отдых или прогулка рядом (по желанию)",
+            "Rest or a nearby walk (optional)"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ],
+        [
+          [
+            "Свободное время и отдых",
+            "Free time and rest"
+          ],
+          [
+            "Обед рядом с маршрутом",
+            "Lunch near your route"
+          ],
+          [
+            "Hoi An Memories",
+            "Hoi An Memories"
+          ]
+        ],
+        [
+          [
+            "Начало экскурсии: Бана Хиллс и Золотой мост",
+            "Start excursion: Ba Na Hills & Golden Bridge"
+          ],
+          [
+            "Продолжение экскурсии и возвращение",
+            "Continue excursion and return"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ]
+      ],
+      "offers": [
+        {
+          "id": "bana",
+          "ru": "Бана Хиллс",
+          "en": "Ba Na Hills",
+          "price": 1550000
+        }
+      ],
+      "combos": [
+        {
+          "id": 1,
+          "days": 2,
+          "ru": "Классический Дананг",
+          "en": "Classic Da Nang",
+          "price": 2660000
+        },
+        {
+          "id": 4,
+          "days": 3,
+          "ru": "Культурное путешествие",
+          "en": "Central Vietnam Heritage",
+          "price": 3995000
+        }
+      ],
+      "lockedCorrect": true,
+      "winterCham": false,
+      "rainCorrect": true,
+      "noEstimate": false,
+      "freeDays": 0
+    },
+    {
+      "id": "J04",
+      "valid": true,
+      "expected": true,
+      "schedule": [
+        "beach",
+        "grand",
+        "market",
+        "sunset",
+        "honthom",
+        "safari",
+        "vin"
+      ],
+      "slots": [
+        [
+          [
+            "Свободное время и отдых",
+            "Free time and rest"
+          ],
+          [
+            "Обед рядом с маршрутом",
+            "Lunch near your route"
+          ],
+          [
+            "Пляж и закат",
+            "Beach and sunset"
+          ]
+        ],
+        [
+          [
+            "Grand World",
+            "Grand World"
+          ],
+          [
+            "Отдых или прогулка рядом (по желанию)",
+            "Rest or a nearby walk (optional)"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ],
+        [
+          [
+            "Рынок Зыонгдонг",
+            "Duong Dong market"
+          ],
+          [
+            "Отдых или прогулка рядом (по желанию)",
+            "Rest or a nearby walk (optional)"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ],
+        [
+          [
+            "Свободное время и отдых",
+            "Free time and rest"
+          ],
+          [
+            "Обед рядом с маршрутом",
+            "Lunch near your route"
+          ],
+          [
+            "Sunset Town",
+            "Sunset Town"
+          ]
+        ],
+        [
+          [
+            "Начало экскурсии: Канатная дорога Хон Тхом",
+            "Start excursion: Hon Thom cable car"
+          ],
+          [
+            "Продолжение экскурсии и возвращение",
+            "Continue excursion and return"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ],
+        [
+          [
+            "Начало экскурсии: Safari",
+            "Start excursion: Safari"
+          ],
+          [
+            "Продолжение экскурсии и возвращение",
+            "Continue excursion and return"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ],
+        [
+          [
+            "Начало экскурсии: VinWonders",
+            "Start excursion: VinWonders"
+          ],
+          [
+            "Продолжение экскурсии и возвращение",
+            "Continue excursion and return"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ]
+      ],
+      "offers": [],
+      "combos": [],
+      "lockedCorrect": true,
+      "winterCham": false,
+      "rainCorrect": true,
+      "noEstimate": true,
+      "freeDays": 0
+    },
+    {
+      "id": "J05",
+      "valid": true,
+      "expected": true,
+      "schedule": [
+        "boat",
+        "beach",
+        "food",
+        "old",
+        "river"
+      ],
+      "slots": [
+        [
+          [
+            "Кокосовый лес Камтхань",
+            "Cam Thanh coconut forest"
+          ],
+          [
+            "Отдых или прогулка рядом (по желанию)",
+            "Rest or a nearby walk (optional)"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ],
+        [
+          [
+            "Пляж Микхе",
+            "My Khe beach"
+          ],
+          [
+            "Отдых или прогулка рядом (по желанию)",
+            "Rest or a nearby walk (optional)"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ],
+        [
+          [
+            "Местная кухня",
+            "Local food"
+          ],
+          [
+            "Отдых или прогулка рядом (по желанию)",
+            "Rest or a nearby walk (optional)"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ],
+        [
+          [
+            "Старый город Хойана",
+            "Hoi An Old Town"
+          ],
+          [
+            "Отдых или прогулка рядом (по желанию)",
+            "Rest or a nearby walk (optional)"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ],
+        [
+          [
+            "Набережная Хан",
+            "Han River waterfront"
+          ],
+          [
+            "Отдых или прогулка рядом (по желанию)",
+            "Rest or a nearby walk (optional)"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ]
+      ],
+      "offers": [
+        {
+          "id": "hoian",
+          "ru": "Кокосовый лес + Хойан",
+          "en": "Coconut Forest + Hoi An",
+          "price": 1250000
+        }
+      ],
+      "combos": [],
+      "lockedCorrect": true,
+      "winterCham": false,
+      "rainCorrect": true,
+      "noEstimate": false,
+      "freeDays": 0
+    },
+    {
+      "id": "J06",
+      "valid": true,
+      "expected": true,
+      "schedule": [
+        "safari",
+        "beach",
+        "grand",
+        "market",
+        "sunset",
+        "honthom",
+        "rest"
+      ],
+      "slots": [
+        [
+          [
+            "Начало экскурсии: Safari",
+            "Start excursion: Safari"
+          ],
+          [
+            "Продолжение экскурсии и возвращение",
+            "Continue excursion and return"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ],
+        [
+          [
+            "Свободное время и отдых",
+            "Free time and rest"
+          ],
+          [
+            "Обед рядом с маршрутом",
+            "Lunch near your route"
+          ],
+          [
+            "Пляж и закат",
+            "Beach and sunset"
+          ]
+        ],
+        [
+          [
+            "Grand World",
+            "Grand World"
+          ],
+          [
+            "Отдых или прогулка рядом (по желанию)",
+            "Rest or a nearby walk (optional)"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ],
+        [
+          [
+            "Рынок Зыонгдонг",
+            "Duong Dong market"
+          ],
+          [
+            "Отдых или прогулка рядом (по желанию)",
+            "Rest or a nearby walk (optional)"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ],
+        [
+          [
+            "Свободное время и отдых",
+            "Free time and rest"
+          ],
+          [
+            "Обед рядом с маршрутом",
+            "Lunch near your route"
+          ],
+          [
+            "Sunset Town",
+            "Sunset Town"
+          ]
+        ],
+        [
+          [
+            "Начало экскурсии: Канатная дорога Хон Тхом",
+            "Start excursion: Hon Thom cable car"
+          ],
+          [
+            "Продолжение экскурсии и возвращение",
+            "Continue excursion and return"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ],
+        [
+          [
+            "Свободное время и отдых",
+            "Free time and rest"
+          ],
+          [
+            "Обед рядом с маршрутом",
+            "Lunch near your route"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ]
+      ],
+      "offers": [],
+      "combos": [],
+      "lockedCorrect": true,
+      "winterCham": false,
+      "rainCorrect": true,
+      "noEstimate": true,
+      "freeDays": 1
+    },
+    {
+      "id": "J07",
+      "valid": true,
+      "expected": true,
+      "schedule": [
+        "bana",
+        "boat",
+        "beach",
+        "food"
+      ],
+      "slots": [
+        [
+          [
+            "Начало экскурсии: Бана Хиллс и Золотой мост",
+            "Start excursion: Ba Na Hills & Golden Bridge"
+          ],
+          [
+            "Продолжение экскурсии и возвращение",
+            "Continue excursion and return"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ],
+        [
+          [
+            "Лодки Камтхань",
+            "Cam Thanh basket boats"
+          ],
+          [
+            "Отдых или прогулка рядом (по желанию)",
+            "Rest or a nearby walk (optional)"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ],
+        [
+          [
+            "Пляж Анбанг",
+            "An Bang beach"
+          ],
+          [
+            "Отдых или прогулка рядом (по желанию)",
+            "Rest or a nearby walk (optional)"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ],
+        [
+          [
+            "Местная кухня и кафе",
+            "Local food and cafes"
+          ],
+          [
+            "Отдых или прогулка рядом (по желанию)",
+            "Rest or a nearby walk (optional)"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ]
+      ],
+      "offers": [
+        {
+          "id": "bana",
+          "ru": "Бана Хиллс",
+          "en": "Ba Na Hills",
+          "price": 1550000
+        }
+      ],
+      "combos": [
+        {
+          "id": 1,
+          "days": 2,
+          "ru": "Классический Дананг",
+          "en": "Classic Da Nang",
+          "price": 2660000
+        },
+        {
+          "id": 4,
+          "days": 3,
+          "ru": "Культурное путешествие",
+          "en": "Central Vietnam Heritage",
+          "price": 3995000
+        }
+      ],
+      "lockedCorrect": true,
+      "winterCham": false,
+      "rainCorrect": true,
+      "noEstimate": false,
+      "freeDays": 0
+    },
+    {
+      "id": "J08",
+      "valid": true,
+      "expected": true,
+      "schedule": [
+        "beach",
+        "food",
+        "old",
+        "river",
+        "museum"
+      ],
+      "slots": [
+        [
+          [
+            "Пляж Микхе",
+            "My Khe beach"
+          ],
+          [
+            "Свободное время и отдых",
+            "Free time and rest"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ],
+        [
+          [
+            "Местная кухня",
+            "Local food"
+          ],
+          [
+            "Свободное время и отдых",
+            "Free time and rest"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ],
+        [
+          [
+            "Старый город Хойана",
+            "Hoi An Old Town"
+          ],
+          [
+            "Свободное время и отдых",
+            "Free time and rest"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ],
+        [
+          [
+            "Набережная Хан",
+            "Han River waterfront"
+          ],
+          [
+            "Свободное время и отдых",
+            "Free time and rest"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ],
+        [
+          [
+            "Музей чамской скульптуры",
+            "Cham Museum"
+          ],
+          [
+            "Свободное время и отдых",
+            "Free time and rest"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ]
+      ],
+      "offers": [],
+      "combos": [],
+      "lockedCorrect": true,
+      "winterCham": false,
+      "rainCorrect": true,
+      "noEstimate": true,
+      "freeDays": 0
+    },
+    {
+      "id": "J09",
+      "valid": true,
+      "expected": true,
+      "schedule": [
+        "pagoda",
+        "imperial",
+        "food"
+      ],
+      "slots": [
+        [
+          [
+            "Пагода Тхиен Му",
+            "Thien Mu Pagoda"
+          ],
+          [
+            "Свободное время и отдых",
+            "Free time and rest"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ],
+        [
+          [
+            "Императорский город — короткий маршрут с остановками",
+            "Imperial City — short route with rest stops"
+          ],
+          [
+            "Уточните доступность электрокара и ступеней на месте",
+            "Confirm electric-cart availability and step access locally"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ],
+        [
+          [
+            "Кухня Хюэ",
+            "Hue cuisine"
+          ],
+          [
+            "Свободное время и отдых",
+            "Free time and rest"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ]
+      ],
+      "offers": [],
+      "combos": [],
+      "lockedCorrect": true,
+      "winterCham": false,
+      "rainCorrect": true,
+      "noEstimate": true,
+      "freeDays": 0
+    },
+    {
+      "id": "J10",
+      "valid": true,
+      "expected": true,
+      "schedule": [
+        "center",
+        "food",
+        "market"
+      ],
+      "slots": [
+        [
+          [
+            "Прогулка по центру",
+            "Central Saigon walk"
+          ],
+          [
+            "Отдых или прогулка рядом (по желанию)",
+            "Rest or a nearby walk (optional)"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ],
+        [
+          [
+            "Местная кухня и кофе",
+            "Local food and coffee"
+          ],
+          [
+            "Отдых или прогулка рядом (по желанию)",
+            "Rest or a nearby walk (optional)"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ],
+        [
+          [
+            "Рынок Бен Тхань",
+            "Ben Thanh Market"
+          ],
+          [
+            "Отдых или прогулка рядом (по желанию)",
+            "Rest or a nearby walk (optional)"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ]
+      ],
+      "offers": [],
+      "combos": [],
+      "lockedCorrect": true,
+      "winterCham": false,
+      "rainCorrect": true,
+      "noEstimate": true,
+      "freeDays": 0
+    },
+    {
+      "id": "J11",
+      "valid": true,
+      "expected": true,
+      "schedule": [
+        "beach",
+        "food",
+        "old",
+        "river",
+        "pagoda",
+        "rest",
+        "rest"
+      ],
+      "slots": [
+        [
+          [
+            "Пляж Микхе",
+            "My Khe beach"
+          ],
+          [
+            "Отдых или прогулка рядом (по желанию)",
+            "Rest or a nearby walk (optional)"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ],
+        [
+          [
+            "Местная кухня",
+            "Local food"
+          ],
+          [
+            "Отдых или прогулка рядом (по желанию)",
+            "Rest or a nearby walk (optional)"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ],
+        [
+          [
+            "Старый город Хойана",
+            "Hoi An Old Town"
+          ],
+          [
+            "Отдых или прогулка рядом (по желанию)",
+            "Rest or a nearby walk (optional)"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ],
+        [
+          [
+            "Набережная Хан",
+            "Han River waterfront"
+          ],
+          [
+            "Отдых или прогулка рядом (по желанию)",
+            "Rest or a nearby walk (optional)"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ],
+        [
+          [
+            "Пагода Линь Унг",
+            "Linh Ung Pagoda"
+          ],
+          [
+            "Отдых или прогулка рядом (по желанию)",
+            "Rest or a nearby walk (optional)"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ],
+        [
+          [
+            "Свободное время и отдых",
+            "Free time and rest"
+          ],
+          [
+            "Обед рядом с маршрутом",
+            "Lunch near your route"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ],
+        [
+          [
+            "Свободное время и отдых",
+            "Free time and rest"
+          ],
+          [
+            "Обед рядом с маршрутом",
+            "Lunch near your route"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ]
+      ],
+      "offers": [],
+      "combos": [],
+      "lockedCorrect": true,
+      "winterCham": false,
+      "rainCorrect": true,
+      "noEstimate": true,
+      "freeDays": 2
+    },
+    {
+      "id": "J12",
+      "valid": true,
+      "expected": true,
+      "schedule": [
+        "beach",
+        "food",
+        "old"
+      ],
+      "slots": [
+        [
+          [
+            "Пляж Микхе",
+            "My Khe beach"
+          ],
+          [
+            "Отдых или прогулка рядом (по желанию)",
+            "Rest or a nearby walk (optional)"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ],
+        [
+          [
+            "Местная кухня",
+            "Local food"
+          ],
+          [
+            "Отдых или прогулка рядом (по желанию)",
+            "Rest or a nearby walk (optional)"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ],
+        [
+          [
+            "Старый город Хойана",
+            "Hoi An Old Town"
+          ],
+          [
+            "Отдых или прогулка рядом (по желанию)",
+            "Rest or a nearby walk (optional)"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ]
+      ],
+      "offers": [],
+      "combos": [
+        {
+          "id": 1,
+          "days": 2,
+          "ru": "Классический Дананг",
+          "en": "Classic Da Nang",
+          "price": 2660000
+        },
+        {
+          "id": 4,
+          "days": 3,
+          "ru": "Культурное путешествие",
+          "en": "Central Vietnam Heritage",
+          "price": 3995000
+        }
+      ],
+      "lockedCorrect": true,
+      "winterCham": false,
+      "rainCorrect": true,
+      "noEstimate": true,
+      "freeDays": 0
+    },
+    {
+      "id": "J13",
+      "valid": true,
+      "expected": true,
+      "schedule": [
+        "beach",
+        "grand",
+        "market",
+        "sunset",
+        "honthom",
+        "safari",
+        "sea",
+        "vin",
+        "rest",
+        "rest",
+        "rest",
+        "rest",
+        "rest",
+        "rest"
+      ],
+      "slots": [
+        [
+          [
+            "Свободное время и отдых",
+            "Free time and rest"
+          ],
+          [
+            "Обед рядом с маршрутом",
+            "Lunch near your route"
+          ],
+          [
+            "Пляж и закат",
+            "Beach and sunset"
+          ]
+        ],
+        [
+          [
+            "Grand World",
+            "Grand World"
+          ],
+          [
+            "Отдых или прогулка рядом (по желанию)",
+            "Rest or a nearby walk (optional)"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ],
+        [
+          [
+            "Рынок Зыонгдонг",
+            "Duong Dong market"
+          ],
+          [
+            "Отдых или прогулка рядом (по желанию)",
+            "Rest or a nearby walk (optional)"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ],
+        [
+          [
+            "Свободное время и отдых",
+            "Free time and rest"
+          ],
+          [
+            "Обед рядом с маршрутом",
+            "Lunch near your route"
+          ],
+          [
+            "Sunset Town",
+            "Sunset Town"
+          ]
+        ],
+        [
+          [
+            "Начало экскурсии: Канатная дорога Хон Тхом",
+            "Start excursion: Hon Thom cable car"
+          ],
+          [
+            "Продолжение экскурсии и возвращение",
+            "Continue excursion and return"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ],
+        [
+          [
+            "Начало экскурсии: Safari",
+            "Start excursion: Safari"
+          ],
+          [
+            "Продолжение экскурсии и возвращение",
+            "Continue excursion and return"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ],
+        [
+          [
+            "Начало экскурсии: Южные острова",
+            "Start excursion: Southern island boat trip"
+          ],
+          [
+            "Продолжение экскурсии и возвращение",
+            "Continue excursion and return"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ],
+        [
+          [
+            "Начало экскурсии: VinWonders",
+            "Start excursion: VinWonders"
+          ],
+          [
+            "Продолжение экскурсии и возвращение",
+            "Continue excursion and return"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ],
+        [
+          [
+            "Свободное время и отдых",
+            "Free time and rest"
+          ],
+          [
+            "Обед рядом с маршрутом",
+            "Lunch near your route"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ],
+        [
+          [
+            "Свободное время и отдых",
+            "Free time and rest"
+          ],
+          [
+            "Обед рядом с маршрутом",
+            "Lunch near your route"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ],
+        [
+          [
+            "Свободное время и отдых",
+            "Free time and rest"
+          ],
+          [
+            "Обед рядом с маршрутом",
+            "Lunch near your route"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ],
+        [
+          [
+            "Свободное время и отдых",
+            "Free time and rest"
+          ],
+          [
+            "Обед рядом с маршрутом",
+            "Lunch near your route"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ],
+        [
+          [
+            "Свободное время и отдых",
+            "Free time and rest"
+          ],
+          [
+            "Обед рядом с маршрутом",
+            "Lunch near your route"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ],
+        [
+          [
+            "Свободное время и отдых",
+            "Free time and rest"
+          ],
+          [
+            "Обед рядом с маршрутом",
+            "Lunch near your route"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ]
+      ],
+      "offers": [],
+      "combos": [],
+      "lockedCorrect": true,
+      "winterCham": false,
+      "rainCorrect": true,
+      "noEstimate": true,
+      "freeDays": 6
+    },
+    {
+      "id": "J14",
+      "valid": true,
+      "expected": true,
+      "schedule": [
+        "food",
+        "pagoda",
+        "river",
+        "imperial",
+        "tomb",
+        "rest",
+        "rest",
+        "rest",
+        "rest",
+        "rest",
+        "rest",
+        "rest",
+        "rest",
+        "rest"
+      ],
+      "slots": [
+        [
+          [
+            "Кухня Хюэ",
+            "Hue cuisine"
+          ],
+          [
+            "Отдых или прогулка рядом (по желанию)",
+            "Rest or a nearby walk (optional)"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ],
+        [
+          [
+            "Пагода Тхиен Му",
+            "Thien Mu Pagoda"
+          ],
+          [
+            "Отдых или прогулка рядом (по желанию)",
+            "Rest or a nearby walk (optional)"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ],
+        [
+          [
+            "Набережная Хыонг",
+            "Perfume River waterfront"
+          ],
+          [
+            "Отдых или прогулка рядом (по желанию)",
+            "Rest or a nearby walk (optional)"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ],
+        [
+          [
+            "Императорский город",
+            "Imperial City"
+          ],
+          [
+            "Отдых или прогулка рядом (по желанию)",
+            "Rest or a nearby walk (optional)"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ],
+        [
+          [
+            "Гробница Кхай Диня",
+            "Khai Dinh Tomb"
+          ],
+          [
+            "Возвращение и отдых",
+            "Return and rest"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ],
+        [
+          [
+            "Свободное время и отдых",
+            "Free time and rest"
+          ],
+          [
+            "Обед рядом с маршрутом",
+            "Lunch near your route"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ],
+        [
+          [
+            "Свободное время и отдых",
+            "Free time and rest"
+          ],
+          [
+            "Обед рядом с маршрутом",
+            "Lunch near your route"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ],
+        [
+          [
+            "Свободное время и отдых",
+            "Free time and rest"
+          ],
+          [
+            "Обед рядом с маршрутом",
+            "Lunch near your route"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ],
+        [
+          [
+            "Свободное время и отдых",
+            "Free time and rest"
+          ],
+          [
+            "Обед рядом с маршрутом",
+            "Lunch near your route"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ],
+        [
+          [
+            "Свободное время и отдых",
+            "Free time and rest"
+          ],
+          [
+            "Обед рядом с маршрутом",
+            "Lunch near your route"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ],
+        [
+          [
+            "Свободное время и отдых",
+            "Free time and rest"
+          ],
+          [
+            "Обед рядом с маршрутом",
+            "Lunch near your route"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ],
+        [
+          [
+            "Свободное время и отдых",
+            "Free time and rest"
+          ],
+          [
+            "Обед рядом с маршрутом",
+            "Lunch near your route"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ],
+        [
+          [
+            "Свободное время и отдых",
+            "Free time and rest"
+          ],
+          [
+            "Обед рядом с маршрутом",
+            "Lunch near your route"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ],
+        [
+          [
+            "Свободное время и отдых",
+            "Free time and rest"
+          ],
+          [
+            "Обед рядом с маршрутом",
+            "Lunch near your route"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ]
+      ],
+      "offers": [],
+      "combos": [],
+      "lockedCorrect": true,
+      "winterCham": false,
+      "rainCorrect": true,
+      "noEstimate": true,
+      "freeDays": 9
+    },
+    {
+      "id": "J15",
+      "valid": true,
+      "expected": true,
+      "schedule": [
+        "beach",
+        "food",
+        "village",
+        "dunes",
+        "rest",
+        "rest",
+        "rest",
+        "rest",
+        "rest",
+        "rest",
+        "rest",
+        "rest",
+        "rest",
+        "rest"
+      ],
+      "slots": [
+        [
+          [
+            "Прогулка у моря",
+            "Beach walk"
+          ],
+          [
+            "Отдых или прогулка рядом (по желанию)",
+            "Rest or a nearby walk (optional)"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ],
+        [
+          [
+            "Местная кухня и морепродукты",
+            "Local food and seafood"
+          ],
+          [
+            "Отдых или прогулка рядом (по желанию)",
+            "Rest or a nearby walk (optional)"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ],
+        [
+          [
+            "Рыбацкая деревня",
+            "Fishing village"
+          ],
+          [
+            "Отдых или прогулка рядом (по желанию)",
+            "Rest or a nearby walk (optional)"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ],
+        [
+          [
+            "Песчаные дюны",
+            "Sand dunes"
+          ],
+          [
+            "Возвращение и отдых",
+            "Return and rest"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ],
+        [
+          [
+            "Свободное время и отдых",
+            "Free time and rest"
+          ],
+          [
+            "Обед рядом с маршрутом",
+            "Lunch near your route"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ],
+        [
+          [
+            "Свободное время и отдых",
+            "Free time and rest"
+          ],
+          [
+            "Обед рядом с маршрутом",
+            "Lunch near your route"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ],
+        [
+          [
+            "Свободное время и отдых",
+            "Free time and rest"
+          ],
+          [
+            "Обед рядом с маршрутом",
+            "Lunch near your route"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ],
+        [
+          [
+            "Свободное время и отдых",
+            "Free time and rest"
+          ],
+          [
+            "Обед рядом с маршрутом",
+            "Lunch near your route"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ],
+        [
+          [
+            "Свободное время и отдых",
+            "Free time and rest"
+          ],
+          [
+            "Обед рядом с маршрутом",
+            "Lunch near your route"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ],
+        [
+          [
+            "Свободное время и отдых",
+            "Free time and rest"
+          ],
+          [
+            "Обед рядом с маршрутом",
+            "Lunch near your route"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ],
+        [
+          [
+            "Свободное время и отдых",
+            "Free time and rest"
+          ],
+          [
+            "Обед рядом с маршрутом",
+            "Lunch near your route"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ],
+        [
+          [
+            "Свободное время и отдых",
+            "Free time and rest"
+          ],
+          [
+            "Обед рядом с маршрутом",
+            "Lunch near your route"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ],
+        [
+          [
+            "Свободное время и отдых",
+            "Free time and rest"
+          ],
+          [
+            "Обед рядом с маршрутом",
+            "Lunch near your route"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ],
+        [
+          [
+            "Свободное время и отдых",
+            "Free time and rest"
+          ],
+          [
+            "Обед рядом с маршрутом",
+            "Lunch near your route"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ]
+      ],
+      "offers": [],
+      "combos": [],
+      "lockedCorrect": true,
+      "winterCham": false,
+      "rainCorrect": true,
+      "noEstimate": true,
+      "freeDays": 10
+    },
+    {
+      "id": "J16",
+      "valid": true,
+      "expected": true,
+      "schedule": [
+        "market",
+        "rest",
+        "rest",
+        "rest",
+        "rest"
+      ],
+      "slots": [
+        [
+          [
+            "Рынок Зыонгдонг",
+            "Duong Dong market"
+          ],
+          [
+            "Отдых в помещении",
+            "Indoor rest"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ],
+        [
+          [
+            "Свободное время и отдых",
+            "Free time and rest"
+          ],
+          [
+            "Обед рядом с маршрутом",
+            "Lunch near your route"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ],
+        [
+          [
+            "Свободное время и отдых",
+            "Free time and rest"
+          ],
+          [
+            "Обед рядом с маршрутом",
+            "Lunch near your route"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ],
+        [
+          [
+            "Свободное время и отдых",
+            "Free time and rest"
+          ],
+          [
+            "Обед рядом с маршрутом",
+            "Lunch near your route"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ],
+        [
+          [
+            "Свободное время и отдых",
+            "Free time and rest"
+          ],
+          [
+            "Обед рядом с маршрутом",
+            "Lunch near your route"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ]
+      ],
+      "offers": [],
+      "combos": [],
+      "lockedCorrect": true,
+      "winterCham": false,
+      "rainCorrect": true,
+      "noEstimate": true,
+      "freeDays": 4
+    },
+    {
+      "id": "J17",
+      "valid": true,
+      "expected": true,
+      "schedule": [
+        "food",
+        "museum",
+        "rest",
+        "rest"
+      ],
+      "slots": [
+        [
+          [
+            "Местная кухня",
+            "Local food"
+          ],
+          [
+            "Отдых в помещении",
+            "Indoor rest"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ],
+        [
+          [
+            "Музей чамской скульптуры",
+            "Cham Museum"
+          ],
+          [
+            "Отдых в помещении",
+            "Indoor rest"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ],
+        [
+          [
+            "Свободное время и отдых",
+            "Free time and rest"
+          ],
+          [
+            "Обед рядом с маршрутом",
+            "Lunch near your route"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ],
+        [
+          [
+            "Свободное время и отдых",
+            "Free time and rest"
+          ],
+          [
+            "Обед рядом с маршрутом",
+            "Lunch near your route"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ]
+      ],
+      "offers": [],
+      "combos": [],
+      "lockedCorrect": true,
+      "winterCham": false,
+      "rainCorrect": true,
+      "noEstimate": true,
+      "freeDays": 2
+    },
+    {
+      "id": "J18",
+      "valid": true,
+      "expected": true,
+      "schedule": [
+        "food",
+        "rest",
+        "rest"
+      ],
+      "slots": [
+        [
+          [
+            "Кухня Хюэ",
+            "Hue cuisine"
+          ],
+          [
+            "Отдых в помещении",
+            "Indoor rest"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ],
+        [
+          [
+            "Свободное время и отдых",
+            "Free time and rest"
+          ],
+          [
+            "Обед рядом с маршрутом",
+            "Lunch near your route"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ],
+        [
+          [
+            "Свободное время и отдых",
+            "Free time and rest"
+          ],
+          [
+            "Обед рядом с маршрутом",
+            "Lunch near your route"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ]
+      ],
+      "offers": [],
+      "combos": [],
+      "lockedCorrect": true,
+      "winterCham": false,
+      "rainCorrect": true,
+      "noEstimate": true,
+      "freeDays": 2
+    },
+    {
+      "id": "J19",
+      "valid": true,
+      "expected": true,
+      "schedule": [
+        "rest",
+        "rest"
+      ],
+      "slots": [
+        [
+          [
+            "Свободное время и отдых",
+            "Free time and rest"
+          ],
+          [
+            "Прибытие / заселение",
+            "Arrival / check-in"
+          ],
+          [
+            "Свободное время и отдых",
+            "Free time and rest"
+          ]
+        ],
+        [
+          [
+            "Свободное время и отдых",
+            "Free time and rest"
+          ],
+          [
+            "Выезд / сборы",
+            "Departure / packing"
+          ],
+          [
+            "Свободное время и отдых",
+            "Free time and rest"
+          ]
+        ]
+      ],
+      "offers": [],
+      "combos": [],
+      "lockedCorrect": true,
+      "winterCham": false,
+      "rainCorrect": true,
+      "noEstimate": true,
+      "freeDays": 0
+    },
+    {
+      "id": "J20",
+      "valid": true,
+      "expected": true,
+      "schedule": [
+        "rest",
+        "beach",
+        "rest"
+      ],
+      "slots": [
+        [
+          [
+            "Свободное время и отдых",
+            "Free time and rest"
+          ],
+          [
+            "Прибытие / заселение",
+            "Arrival / check-in"
+          ],
+          [
+            "Свободное время и отдых",
+            "Free time and rest"
+          ]
+        ],
+        [
+          [
+            "Свободное время и отдых",
+            "Free time and rest"
+          ],
+          [
+            "Обед рядом с маршрутом",
+            "Lunch near your route"
+          ],
+          [
+            "Пляж и закат",
+            "Beach and sunset"
+          ]
+        ],
+        [
+          [
+            "Свободное время и отдых",
+            "Free time and rest"
+          ],
+          [
+            "Выезд / сборы",
+            "Departure / packing"
+          ],
+          [
+            "Свободное время и отдых",
+            "Free time and rest"
+          ]
+        ]
+      ],
+      "offers": [],
+      "combos": [],
+      "lockedCorrect": true,
+      "winterCham": false,
+      "rainCorrect": true,
+      "noEstimate": true,
+      "freeDays": 0
+    },
+    {
+      "id": "J21",
+      "valid": true,
+      "expected": true,
+      "schedule": [
+        "rest"
+      ],
+      "slots": [
+        [
+          [
+            "Свободное время и отдых",
+            "Free time and rest"
+          ],
+          [
+            "Прибытие / заселение",
+            "Arrival / check-in"
+          ],
+          [
+            "Свободное время и отдых",
+            "Free time and rest"
+          ]
+        ]
+      ],
+      "offers": [],
+      "combos": [],
+      "lockedCorrect": true,
+      "winterCham": false,
+      "rainCorrect": true,
+      "noEstimate": true,
+      "freeDays": 0
+    },
+    {
+      "id": "J22",
+      "valid": true,
+      "expected": true,
+      "schedule": [
+        "pagoda",
+        "marble",
+        "beach",
+        "food",
+        "old",
+        "rest"
+      ],
+      "slots": [
+        [
+          [
+            "Пагода Линь Унг",
+            "Linh Ung Pagoda"
+          ],
+          [
+            "Отдых или прогулка рядом (по желанию)",
+            "Rest or a nearby walk (optional)"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ],
+        [
+          [
+            "Мраморные горы",
+            "Marble Mountains"
+          ],
+          [
+            "Возвращение и отдых",
+            "Return and rest"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ],
+        [
+          [
+            "Пляж Микхе",
+            "My Khe beach"
+          ],
+          [
+            "Отдых или прогулка рядом (по желанию)",
+            "Rest or a nearby walk (optional)"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ],
+        [
+          [
+            "Местная кухня",
+            "Local food"
+          ],
+          [
+            "Отдых или прогулка рядом (по желанию)",
+            "Rest or a nearby walk (optional)"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ],
+        [
+          [
+            "Старый город Хойана",
+            "Hoi An Old Town"
+          ],
+          [
+            "Отдых или прогулка рядом (по желанию)",
+            "Rest or a nearby walk (optional)"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ],
+        [
+          [
+            "Свободное время и отдых",
+            "Free time and rest"
+          ],
+          [
+            "Выезд / сборы",
+            "Departure / packing"
+          ],
+          [
+            "Свободное время и отдых",
+            "Free time and rest"
+          ]
+        ]
+      ],
+      "offers": [],
+      "combos": [
+        {
+          "id": 1,
+          "days": 2,
+          "ru": "Классический Дананг",
+          "en": "Classic Da Nang",
+          "price": 2660000
+        },
+        {
+          "id": 4,
+          "days": 3,
+          "ru": "Культурное путешествие",
+          "en": "Central Vietnam Heritage",
+          "price": 3995000
+        }
+      ],
+      "lockedCorrect": true,
+      "winterCham": false,
+      "rainCorrect": true,
+      "noEstimate": true,
+      "freeDays": 0
+    },
+    {
+      "id": "J23",
+      "valid": true,
+      "expected": true,
+      "schedule": [
+        "boat",
+        "beach",
+        "food"
+      ],
+      "slots": [
+        [
+          [
+            "Кокосовый лес Камтхань",
+            "Cam Thanh coconut forest"
+          ],
+          [
+            "Отдых или прогулка рядом (по желанию)",
+            "Rest or a nearby walk (optional)"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ],
+        [
+          [
+            "Пляж Микхе",
+            "My Khe beach"
+          ],
+          [
+            "Отдых или прогулка рядом (по желанию)",
+            "Rest or a nearby walk (optional)"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ],
+        [
+          [
+            "Местная кухня",
+            "Local food"
+          ],
+          [
+            "Отдых или прогулка рядом (по желанию)",
+            "Rest or a nearby walk (optional)"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ]
+      ],
+      "offers": [],
+      "combos": [],
+      "lockedCorrect": true,
+      "winterCham": false,
+      "rainCorrect": true,
+      "noEstimate": true,
+      "freeDays": 0
+    },
+    {
+      "id": "J24",
+      "valid": true,
+      "expected": true,
+      "schedule": [
+        "dunes",
+        "beach",
+        "food"
+      ],
+      "slots": [
+        [
+          [
+            "Песчаные дюны",
+            "Sand dunes"
+          ],
+          [
+            "Возвращение и отдых",
+            "Return and rest"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ],
+        [
+          [
+            "Прогулка у моря",
+            "Beach walk"
+          ],
+          [
+            "Отдых или прогулка рядом (по желанию)",
+            "Rest or a nearby walk (optional)"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ],
+        [
+          [
+            "Местная кухня и морепродукты",
+            "Local food and seafood"
+          ],
+          [
+            "Отдых или прогулка рядом (по желанию)",
+            "Rest or a nearby walk (optional)"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ]
+      ],
+      "offers": [],
+      "combos": [],
+      "lockedCorrect": true,
+      "winterCham": false,
+      "rainCorrect": true,
+      "noEstimate": true,
+      "freeDays": 0
+    },
+    {
+      "id": "J25",
+      "valid": true,
+      "expected": true,
+      "schedule": [
+        "center",
+        "food",
+        "market",
+        "street",
+        "museum",
+        "rest",
+        "rest"
+      ],
+      "slots": [
+        [
+          [
+            "Прогулка по центру",
+            "Central Saigon walk"
+          ],
+          [
+            "Отдых или прогулка рядом (по желанию)",
+            "Rest or a nearby walk (optional)"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ],
+        [
+          [
+            "Местная кухня и кофе",
+            "Local food and coffee"
+          ],
+          [
+            "Отдых или прогулка рядом (по желанию)",
+            "Rest or a nearby walk (optional)"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ],
+        [
+          [
+            "Рынок Бен Тхань",
+            "Ben Thanh Market"
+          ],
+          [
+            "Отдых или прогулка рядом (по желанию)",
+            "Rest or a nearby walk (optional)"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ],
+        [
+          [
+            "Свободное время и отдых",
+            "Free time and rest"
+          ],
+          [
+            "Обед рядом с маршрутом",
+            "Lunch near your route"
+          ],
+          [
+            "Улица Нгуен Хюэ",
+            "Nguyen Hue walking street"
+          ]
+        ],
+        [
+          [
+            "Музеи города",
+            "City museums"
+          ],
+          [
+            "Отдых или прогулка рядом (по желанию)",
+            "Rest or a nearby walk (optional)"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ],
+        [
+          [
+            "Свободное время и отдых",
+            "Free time and rest"
+          ],
+          [
+            "Обед рядом с маршрутом",
+            "Lunch near your route"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ],
+        [
+          [
+            "Свободное время и отдых",
+            "Free time and rest"
+          ],
+          [
+            "Обед рядом с маршрутом",
+            "Lunch near your route"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ]
+      ],
+      "offers": [],
+      "combos": [],
+      "lockedCorrect": true,
+      "winterCham": false,
+      "rainCorrect": true,
+      "noEstimate": true,
+      "freeDays": 2
+    },
+    {
+      "id": "J26",
+      "valid": true,
+      "expected": true,
+      "schedule": [
+        "old",
+        "river",
+        "museum",
+        "beach",
+        "food",
+        "pagoda",
+        "bana"
+      ],
+      "slots": [
+        [
+          [
+            "Старый город Хойана",
+            "Hoi An Old Town"
+          ],
+          [
+            "Отдых или прогулка рядом (по желанию)",
+            "Rest or a nearby walk (optional)"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ],
+        [
+          [
+            "Набережная Хан",
+            "Han River waterfront"
+          ],
+          [
+            "Отдых или прогулка рядом (по желанию)",
+            "Rest or a nearby walk (optional)"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ],
+        [
+          [
+            "Музей чамской скульптуры",
+            "Cham Museum"
+          ],
+          [
+            "Отдых или прогулка рядом (по желанию)",
+            "Rest or a nearby walk (optional)"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ],
+        [
+          [
+            "Пляж Микхе",
+            "My Khe beach"
+          ],
+          [
+            "Отдых или прогулка рядом (по желанию)",
+            "Rest or a nearby walk (optional)"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ],
+        [
+          [
+            "Местная кухня",
+            "Local food"
+          ],
+          [
+            "Отдых или прогулка рядом (по желанию)",
+            "Rest or a nearby walk (optional)"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ],
+        [
+          [
+            "Пагода Линь Унг",
+            "Linh Ung Pagoda"
+          ],
+          [
+            "Отдых или прогулка рядом (по желанию)",
+            "Rest or a nearby walk (optional)"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ],
+        [
+          [
+            "Начало экскурсии: Бана Хиллс",
+            "Start excursion: Ba Na Hills"
+          ],
+          [
+            "Продолжение экскурсии и возвращение",
+            "Continue excursion and return"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ]
+      ],
+      "offers": [
+        {
+          "id": "bana",
+          "ru": "Бана Хиллс",
+          "en": "Ba Na Hills",
+          "price": 1550000
+        }
+      ],
+      "combos": [
+        {
+          "id": 1,
+          "days": 2,
+          "ru": "Классический Дананг",
+          "en": "Classic Da Nang",
+          "price": 2660000
+        },
+        {
+          "id": 4,
+          "days": 3,
+          "ru": "Культурное путешествие",
+          "en": "Central Vietnam Heritage",
+          "price": 3995000
+        }
+      ],
+      "lockedCorrect": true,
+      "winterCham": false,
+      "rainCorrect": true,
+      "noEstimate": false,
+      "freeDays": 0
+    },
+    {
+      "id": "J27",
+      "valid": true,
+      "expected": true,
+      "schedule": [
+        "beach",
+        "food",
+        "old"
+      ],
+      "slots": [
+        [
+          [
+            "Пляж Микхе",
+            "My Khe beach"
+          ],
+          [
+            "Отдых или прогулка рядом (по желанию)",
+            "Rest or a nearby walk (optional)"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ],
+        [
+          [
+            "Местная кухня",
+            "Local food"
+          ],
+          [
+            "Отдых или прогулка рядом (по желанию)",
+            "Rest or a nearby walk (optional)"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ],
+        [
+          [
+            "Старый город Хойана",
+            "Hoi An Old Town"
+          ],
+          [
+            "Отдых или прогулка рядом (по желанию)",
+            "Rest or a nearby walk (optional)"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ]
+      ],
+      "offers": [],
+      "combos": [
+        {
+          "id": 1,
+          "days": 2,
+          "ru": "Классический Дананг",
+          "en": "Classic Da Nang",
+          "price": 2660000
+        },
+        {
+          "id": 4,
+          "days": 3,
+          "ru": "Культурное путешествие",
+          "en": "Central Vietnam Heritage",
+          "price": 3995000
+        }
+      ],
+      "lockedCorrect": true,
+      "winterCham": false,
+      "rainCorrect": true,
+      "noEstimate": true,
+      "freeDays": 0
+    },
+    {
+      "id": "J28",
+      "valid": true,
+      "expected": true,
+      "schedule": [
+        "beach",
+        "food",
+        "old",
+        "river"
+      ],
+      "slots": [
+        [
+          [
+            "Пляж Микхе",
+            "My Khe beach"
+          ],
+          [
+            "Отдых или прогулка рядом (по желанию)",
+            "Rest or a nearby walk (optional)"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ],
+        [
+          [
+            "Местная кухня",
+            "Local food"
+          ],
+          [
+            "Отдых или прогулка рядом (по желанию)",
+            "Rest or a nearby walk (optional)"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ],
+        [
+          [
+            "Старый город Хойана",
+            "Hoi An Old Town"
+          ],
+          [
+            "Отдых или прогулка рядом (по желанию)",
+            "Rest or a nearby walk (optional)"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ],
+        [
+          [
+            "Набережная Хан",
+            "Han River waterfront"
+          ],
+          [
+            "Отдых или прогулка рядом (по желанию)",
+            "Rest or a nearby walk (optional)"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ]
+      ],
+      "offers": [],
+      "combos": [
+        {
+          "id": 1,
+          "days": 2,
+          "ru": "Классический Дананг",
+          "en": "Classic Da Nang",
+          "price": 2660000
+        },
+        {
+          "id": 4,
+          "days": 3,
+          "ru": "Культурное путешествие",
+          "en": "Central Vietnam Heritage",
+          "price": 3995000
+        }
+      ],
+      "lockedCorrect": true,
+      "winterCham": false,
+      "rainCorrect": true,
+      "noEstimate": true,
+      "freeDays": 0
+    },
+    {
+      "id": "J29",
+      "valid": true,
+      "expected": true,
+      "schedule": [
+        "rest",
+        "beach",
+        "food",
+        "old",
+        "show"
+      ],
+      "slots": [
+        [
+          [
+            "Свободное время и отдых",
+            "Free time and rest"
+          ],
+          [
+            "Прибытие / заселение",
+            "Arrival / check-in"
+          ],
+          [
+            "Свободное время и отдых",
+            "Free time and rest"
+          ]
+        ],
+        [
+          [
+            "Пляж Анбанг",
+            "An Bang beach"
+          ],
+          [
+            "Свободное время и отдых",
+            "Free time and rest"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ],
+        [
+          [
+            "Местная кухня и кафе",
+            "Local food and cafes"
+          ],
+          [
+            "Свободное время и отдых",
+            "Free time and rest"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ],
+        [
+          [
+            "Старый город",
+            "Hoi An Old Town"
+          ],
+          [
+            "Свободное время и отдых",
+            "Free time and rest"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ],
+        [
+          [
+            "Свободное время и отдых",
+            "Free time and rest"
+          ],
+          [
+            "Обед рядом с маршрутом",
+            "Lunch near your route"
+          ],
+          [
+            "Hoi An Memories",
+            "Hoi An Memories"
+          ]
+        ]
+      ],
+      "offers": [],
+      "combos": [],
+      "lockedCorrect": true,
+      "winterCham": false,
+      "rainCorrect": true,
+      "noEstimate": true,
+      "freeDays": 0
+    },
+    {
+      "id": "J30",
+      "valid": true,
+      "expected": true,
+      "schedule": [
+        "food",
+        "beach",
+        "rest"
+      ],
+      "slots": [
+        [
+          [
+            "Местная кухня и кафе",
+            "Local food and cafes"
+          ],
+          [
+            "Отдых или прогулка рядом (по желанию)",
+            "Rest or a nearby walk (optional)"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ],
+        [
+          [
+            "Пляж Анбанг",
+            "An Bang beach"
+          ],
+          [
+            "Отдых или прогулка рядом (по желанию)",
+            "Rest or a nearby walk (optional)"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ],
+        [
+          [
+            "Свободное время и отдых",
+            "Free time and rest"
+          ],
+          [
+            "Выезд / сборы",
+            "Departure / packing"
+          ],
+          [
+            "Свободное время и отдых",
+            "Free time and rest"
+          ]
+        ]
+      ],
+      "offers": [],
+      "combos": [
+        {
+          "id": 1,
+          "days": 2,
+          "ru": "Классический Дананг",
+          "en": "Classic Da Nang",
+          "price": 2660000
+        }
+      ],
+      "lockedCorrect": true,
+      "winterCham": false,
+      "rainCorrect": true,
+      "noEstimate": true,
+      "freeDays": 0
+    },
+    {
+      "id": "J31",
+      "valid": true,
+      "expected": true,
+      "schedule": [
+        "honthom",
+        "sea",
+        "beach",
+        "grand"
+      ],
+      "slots": [
+        [
+          [
+            "Начало экскурсии: Канатная дорога Хон Тхом",
+            "Start excursion: Hon Thom cable car"
+          ],
+          [
+            "Продолжение экскурсии и возвращение",
+            "Continue excursion and return"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ],
+        [
+          [
+            "Начало экскурсии: Южные острова",
+            "Start excursion: Southern island boat trip"
+          ],
+          [
+            "Продолжение экскурсии и возвращение",
+            "Continue excursion and return"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ],
+        [
+          [
+            "Свободное время и отдых",
+            "Free time and rest"
+          ],
+          [
+            "Обед рядом с маршрутом",
+            "Lunch near your route"
+          ],
+          [
+            "Пляж и закат",
+            "Beach and sunset"
+          ]
+        ],
+        [
+          [
+            "Grand World",
+            "Grand World"
+          ],
+          [
+            "Отдых или прогулка рядом (по желанию)",
+            "Rest or a nearby walk (optional)"
+          ],
+          [
+            "Ужин рядом с отелем, отдых",
+            "Dinner near your hotel, rest"
+          ]
+        ]
+      ],
+      "offers": [],
+      "combos": [],
+      "lockedCorrect": true,
+      "winterCham": false,
+      "rainCorrect": true,
+      "noEstimate": true,
+      "freeDays": 0
+    },
+    {
+      "id": "J32",
+      "valid": false,
+      "expected": false
+    },
+    {
+      "id": "J33",
+      "valid": false,
+      "expected": false
+    },
+    {
+      "id": "J34",
+      "valid": false,
+      "expected": false
+    }
+  ]
+}
