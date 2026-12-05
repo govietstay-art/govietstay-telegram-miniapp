@@ -1,5 +1,7 @@
 import "../learning-engine.js";
 import "../consultant.js";
+import "../price-catalog.js";
+const publishedPrices=globalThis.GVS_PRICE_CATALOG;
 const BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN;
 
 if (!BOT_TOKEN) {
@@ -29,39 +31,37 @@ globalThis.__DAO_BRAIN_V7_CONVERSATIONS__ = conversations;
 const PRICE_BOOK = {
   bana: {
     type: "from",
-    publicPrice: 1550000,
+    publicPrice: publishedPrices.tours.bana.adult,
     currency: "VND",
     unit: "person",
     notes: {
-      vi: "Giá tour từ 1.550.000 VND/người. Vé cáp treo lẻ: người lớn 980.000 VND; trẻ em cao từ 1m đến dưới 1,4m: 780.000 VND. Gói cáp treo + buffet: người lớn 1.280.000 VND, trẻ em 980.000 VND. Giá tham khảo, cần xác nhận theo ngày đi.",
-      en: "Tour price starts from 1,550,000 VND per person. Cable-car ticket only: adult 980,000 VND; child 1m to under 1.4m: 780,000 VND. Cable car + buffet: adult 1,280,000 VND, child 980,000 VND. Reference prices; confirm for your travel date.",
-      ru: "Стоимость тура — от 1 550 000 VND с человека. Только канатная дорога: взрослый 980 000 VND; ребёнок ростом от 1 м до 1,4 м (не включительно): 780 000 VND. Канатная дорога + шведский стол: взрослый 1 280 000 VND, ребёнок 980 000 VND. Цены ориентировочные, уточняются на дату поездки.",
+      vi: `Giá tour từ ${publishedPrices.tours.bana.adult.toLocaleString("vi-VN")} VND/người. Vé cáp treo lẻ: người lớn 980.000 VND; trẻ em cao từ 1m đến dưới 1,4m: 780.000 VND. Gói cáp treo + buffet: người lớn 1.280.000 VND, trẻ em 980.000 VND. Giá tham khảo, cần xác nhận theo ngày đi.`,
+      en: `Tour price starts from ${publishedPrices.tours.bana.adult.toLocaleString("en-US")} VND per person. Cable-car ticket only: adult 980,000 VND; child 1m to under 1.4m: 780,000 VND. Cable car + buffet: adult 1,280,000 VND, child 980,000 VND. Reference prices; confirm for your travel date.`,
+      ru: `Стоимость тура — от ${publishedPrices.tours.bana.adult.toLocaleString("ru-RU")} VND с человека. Только канатная дорога: взрослый 980 000 VND; ребёнок ростом от 1 м до 1,4 м (не включительно): 780 000 VND. Канатная дорога + шведский стол: взрослый 1 280 000 VND, ребёнок 980 000 VND. Цены ориентировочные, уточняются на дату поездки.`,
     },
   },
 
   cham: {
-    type: "tiered",
+    type: "from",
     currency: "VND",
-    sharedAdult: 950000,
-    sharedChild: 750000,
-    privateAdult: 1350000,
-    privateChild: 1050000,
+    sharedAdult: publishedPrices.tours.cham.adult,
+    sharedChild: publishedPrices.tours.cham.child,
     notes: {
-      vi: "Tour ghép: người lớn 950.000 VND, trẻ em 750.000 VND. Tour riêng: người lớn 1.350.000 VND, trẻ em 1.050.000 VND. Chuyến đi phụ thuộc tình trạng biển và quyết định của cảng.",
-      en: "Shared tour: adult 950,000 VND, child 750,000 VND. Private tour: adult 1,350,000 VND, child 1,050,000 VND. The trip depends on sea conditions and port approval.",
-      ru: "Групповой тур: взрослый 950 000 VND, ребёнок 750 000 VND. Частный тур: взрослый 1 350 000 VND, ребёнок 1 050 000 VND. Поездка зависит от состояния моря и разрешения порта.",
+      vi: `Tour ghép người lớn từ ${publishedPrices.tours.cham.adult.toLocaleString("vi-VN")} VND/người. Giá trẻ em, tour riêng và hướng dẫn viên tiếng Nga cần xác nhận. Chuyến đi phụ thuộc tình trạng biển và quyết định của cảng.`,
+      en: `Shared tour starts from ${publishedPrices.tours.cham.adult.toLocaleString("en-US")} VND per adult. Child rates, private tours and Russian-speaking guides require confirmation. The trip depends on sea conditions and port approval.`,
+      ru: `Групповой тур — от ${publishedPrices.tours.cham.adult.toLocaleString("ru-RU")} VND за взрослого. Детские цены, индивидуальные туры и русскоговорящий гид уточняются. Поездка зависит от состояния моря и разрешения порта.`,
     },
   },
 
   hoian: {
     type: "from",
-    publicPrice: 1250000,
+    publicPrice: publishedPrices.tours.hoian.adult,
     currency: "VND",
     unit: "person",
     notes: {
-      vi: "Combo Rừng dừa thuyền thúng + Phố cổ Hội An từ 1.250.000 VND/người.",
-      en: "Coconut Forest basket boat + Hoi An Ancient Town starts from 1,250,000 VND per person.",
-      ru: "Кокосовый лес с лодкой-корзиной + Старый город Хойана — от 1 250 000 VND с человека.",
+      vi: `Combo Rừng dừa thuyền thúng + Phố cổ Hội An từ ${publishedPrices.tours.hoian.adult.toLocaleString("vi-VN")} VND/người.`,
+      en: `Coconut Forest basket boat + Hoi An Ancient Town starts from ${publishedPrices.tours.hoian.adult.toLocaleString("en-US")} VND per person.`,
+      ru: `Кокосовый лес с лодкой-корзиной + Старый город Хойана — от ${publishedPrices.tours.hoian.adult.toLocaleString("ru-RU")} VND с человека.`,
     },
   },
 
@@ -100,9 +100,9 @@ const COMBO_BOOK = {
     id: "combo1",
     code: "COMBO 1",
     duration: { days: 2, nights: 1 },
-    pricePerPerson: 2660000,
-    individualTotal: 2800000,
-    savingPerPerson: 140000,
+    pricePerPerson: publishedPrices.combos.combo1.price,
+    individualTotal: publishedPrices.combos.combo1.price + publishedPrices.combos.combo1.saving,
+    savingPerPerson: publishedPrices.combos.combo1.saving,
     discountPercent: 5,
     tours: ["bana", "hoian"],
     aliases: [
@@ -131,9 +131,9 @@ const COMBO_BOOK = {
     id: "combo2",
     code: "COMBO 2",
     duration: { days: 2, nights: 1 },
-    pricePerPerson: 2090000,
-    individualTotal: 2200000,
-    savingPerPerson: 110000,
+    pricePerPerson: publishedPrices.combos.combo2.price,
+    individualTotal: publishedPrices.combos.combo2.price + publishedPrices.combos.combo2.saving,
+    savingPerPerson: publishedPrices.combos.combo2.saving,
     discountPercent: 5,
     tours: ["cham", "hoian"],
     aliases: [
@@ -163,9 +163,9 @@ const COMBO_BOOK = {
     id: "combo3",
     code: "COMBO 3",
     duration: { days: 3, nights: 2 },
-    pricePerPerson: 3500000,
-    individualTotal: 3750000,
-    savingPerPerson: 250000,
+    pricePerPerson: publishedPrices.combos.combo3.price,
+    individualTotal: publishedPrices.combos.combo3.price + publishedPrices.combos.combo3.saving,
+    savingPerPerson: publishedPrices.combos.combo3.saving,
     discountPercent: 6.5,
     tours: ["bana", "cham", "hoian"],
     aliases: [
@@ -196,9 +196,9 @@ const COMBO_BOOK = {
     id: "combo4",
     code: "COMBO 4",
     duration: { days: 3, nights: 2 },
-    pricePerPerson: 3995000,
-    individualTotal: 4250000,
-    savingPerPerson: 255000,
+    pricePerPerson: publishedPrices.combos.combo4.price,
+    individualTotal: publishedPrices.combos.combo4.price + publishedPrices.combos.combo4.saving,
+    savingPerPerson: publishedPrices.combos.combo4.saving,
     discountPercent: 6,
     tours: ["bana", "hoian", "hue"],
     aliases: [
