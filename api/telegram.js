@@ -2066,6 +2066,21 @@ export default async function handler(req, res) {
       if (result) action = "pending_followup";
     }
 
+    // General itinerary questions can use AI only after combo/pending handling.
+    // Commercial and sensitive intents still use the deterministic router.
+    if (!result && (!intent || intent === "tour") && !context.pendingQuestion) {
+      const aiText = await consultAI({
+        text: rawText, lang, intent, pending: context.pendingQuestion,
+        activeTopic: context.activeTopic,
+        chatType: message.chat?.type,
+        verified: Boolean(WEBHOOK_SECRET && req.headers?.["x-telegram-bot-api-secret-token"] === WEBHOOK_SECRET),
+        env: process.env
+      }, fetch, AbortSignal.timeout(8000));
+      if (aiText) {
+        result = answer(aiText, null, {}, false);
+        action = "ai_fallback_preview";
+      }
+    }
     if (!result && intent) {
       context.lastIntent = intent;
 
@@ -2089,19 +2104,6 @@ export default async function handler(req, res) {
       }
     }
 
-    // Generative fallback must never supersede a deterministic result or a pending booking.
-    if (!result && !intent && !context.pendingQuestion) {
-      const aiText = await consultAI({
-        text: rawText, lang, intent, pending: context.pendingQuestion,
-        chatType: message.chat?.type,
-        verified: Boolean(WEBHOOK_SECRET && req.headers?.["x-telegram-bot-api-secret-token"] === WEBHOOK_SECRET),
-        env: process.env
-      }, fetch, AbortSignal.timeout(8000));
-      if (aiText) {
-        result = answer(aiText, null, {}, false);
-        action = "ai_fallback_preview";
-      }
-    }
     if (!result) {
       result = fallback(context, lang);
     }
