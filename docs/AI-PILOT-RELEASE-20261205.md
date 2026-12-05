@@ -22,3 +22,12 @@
 7. Implement reviewed production rollout and rollback; do not expose a paid public API until controls are verified.
 
 Reproduce module regression: node --test tests/ai-consultant.test.mjs
+
+## Follow-up — 2026-12-05
+- General itinerary requests may now reach GPT before generic tour boilerplate; sourced directory responses still precede paid calls. Corrected Russian direct-price service detection and payment inflections.
+- Added owner-only production pilot code. It remains OFF unless explicitly enabled and configured with a verified webhook, matching private Telegram account, valid update ID, OpenAI key and shared quota. No public-customer AI mode is enabled. Production branch unchanged.
+- Redis reservation now includes update-ID deduplication for 48 hours. This prevents a repeated paid request, not all duplicate Telegram deliveries. Real Redis atomicity and deployment configuration remain unverified.
+- Replayed 20 webhook scenarios and 19 module checks against fetched code (39/39); reran 21/21 module tests after persisting new owner/itinerary checks. All network services mocked; no charge or customer messages generated. Previous 11/12 issue corrected.
+- Existing GoVietStay database discovered via read-only schema inspection. No DB mutations, no new paid service, no privileged database credentials copied into Bot. Do not reuse core booking administrator credentials for AI quota.
+- GitHub Vercel check for commit 411f68a reported success. Direct Vercel project/deployment access continues to return 404. Latest commit runtime not yet verified. No merge or production activation.
+- Remaining: source review for 149 records, privacy/retention and persistent memory, real quota configuration, credential exposure remediation, verified live owner pilot, full public release checks and website/Mini App rollout.
