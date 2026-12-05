@@ -25,8 +25,9 @@ function runLookup(raw,lang,rules){if(!["en","ru"].includes(lang)||typeof raw!==
 function learningSignal(action,language,topic,scenario,rules){const allowed=new Set(["bana","cham","hoian","hue","airport","visa","phuquoc","cruise","combo","price","booking","policy"]);return {v:1,kind:"consultation_gap",language:["ru","en","vi"].includes(language)?language:"other",topic:allowed.has(topic)?topic:"other",scenario:rules.some(r=>r.id===scenario)?scenario:null,reason:action==="fallback"?"unanswered":"feedback"}}
 const scenarioLibrary={lookupScenario:(raw,lang)=>runLookup(raw,lang,TRAINING_RULES),learningSignal:(action,lang,topic,scenario)=>learningSignal(action,lang,topic,scenario,TRAINING_RULES)};
 
+const areaGuidance = [["P2-STAY-012","nt","Compare the central beachfront and the north around Pham Van Dong. For a quieter stay, check transport, actual beach access and nearby shops.","Сравните центр у пляжа и север вдоль Phạm Văn Đồng. Для спокойного проживания проверьте транспорт, доступ к пляжу и магазины.","https://nyachang.com/rajony"],["P2-STAY-013","dn","An Thuong is convenient for beach walks and cafes; check noise and construction. Compare central Hai Chau and quieter parts of Son Tra, depending on the street.","Ан Тхыонг удобен для прогулок к пляжу и кафе; проверьте шум и стройки. Сравните центральный Хайчау и более спокойные места на Шонча.","https://vietnamspot.ru/blog/da-nang-districts"],["P2-STAY-014","pq","Compare central Long Beach for beaches and cafes, Duong Dong for town services, Ong Lang for quiet, and northern or southern resort areas for their attractions. Check actual travel distances and beach access.","Сравните центральный Лонг-Бич для пляжа и кафе, Зыонгдонг для городских услуг, Онгланг для спокойствия, а северные и южные курортные районы — для их развлечений. Проверьте расстояния и доступ к пляжу.","https://viet-life.ru/gid/zhilyo/v-kakom-rayone-fukuoka-luchshe-zhit/"],["P2-STAY-015","sg","Compare central District 1 for sightseeing, Binh Thanh or Phu Nhuan for longer stays, and Thao Dien or Phu My Hung for residential amenities. Check the exact commute and noise.","Для прогулок сравните центральный район 1; для длительного проживания — Биньтхань или Фунюан; для жилой инфраструктуры — Тхаодьен или Фумихынг. Проверьте дорогу и шум.","https://vietnamspot.ru/blog/ho-chi-minh-districts"],["P2-STAY-016","hn","Compare the Old Quarter for sightseeing with Tay Ho for longer stays and cafe/work amenities. Check noise, transport and the actual apartment.","Сравните Старый квартал для прогулок с районом Тайхо для длительного проживания и работы в кафе. Проверьте шум, транспорт и саму квартиру.","https://dai-nam.com/ru/guides/best-areas-to-live-in-hanoi"],["P2-STAY-017","ha","Compare the Old Town for walkability, An Bang for beach time, Cua Dai for resort stays and Cam Thanh for quiet. Check flood history and transport at the exact property.","Сравните Старый город для прогулок, Анбанг для пляжа, Кыадай для курортного отдыха и Камтхань для спокойствия. Уточните историю подтоплений и транспорт у конкретного жилья.","https://breezevietnam.com/ru/where-to-stay-in-hoi-an-ru/"],["P2-STAY-018","mn","Compare central Ham Tien for cafes and shops with Phan Thiet for city services. Check the beach at the specific hotel; coastline and access vary.","Сравните центральный Хамтьен с кафе и магазинами и Фантьет с городской инфраструктурой. Проверьте пляж у конкретного отеля: берег и доступ различаются.","https://svoivsegda.com/articles/mui-ne/rayony/"],["P2-STAY-019","hue","Compare the south bank of the Perfume River for visitor amenities with the north bank near the Citadel for quiet. Long-stay rental evidence is limited; check the actual property.","Сравните южный берег Ароматной реки с туристической инфраструктурой и северный берег у Цитадели для спокойствия. Данных о длительной аренде мало; проверьте конкретное жильё.","https://vietotvet.ru/hue-oteli-gde-zhit/"]];
 const norm = s => String(s||"").toLowerCase().normalize("NFC").replace(/ё/g,"е").trim();
-const cityRules=[["pq",/phu quoc|phuquoc|фукуок|phú quốc/i],["dn",/da nang|danang|дананг|đà nẵng/i],["ha",/hoi an|hoian|хойан|hội an/i],["hue",/\bhue\b|хюэ|huế/i],["sg",/saigon|sai gon|ho chi minh|hcmc|сайгон|хошимин|sài gòn|hồ chí minh/i],["mn",/mui ne|muine|муйн|mũi né/i]];
+const cityRules=[["nt",/nha trang|nhatrang|нячанг/i],["hn",/hanoi|ha noi|ханой|ханое|хà nội/i],["pq",/phu quoc|phuquoc|фукуок|phú quốc/i],["dn",/da nang|danang|дананг|đà nẵng/i],["ha",/hoi an|hoian|хойан|hội an/i],["hue",/\bhue\b|хюэ|huế/i],["sg",/saigon|sai gon|ho chi minh|hcmc|сайгон|хошимин|sài gòn|hồ chí minh/i],["mn",/mui ne|muine|муйн|mũi né/i]];
 function general(q){return typeof q==="string"&&q.length>=5&&q.length<=800&&!/^\s*\//.test(q)&&!/(https?:|www\.|@|\d{5,}|passport|credit card|password|medical|emergency|visa|паспорт|парол|врач|срочно|виз[ауы]|hộ chiếu|mật khẩu|bác sĩ|khẩn cấp)/i.test(q)}
 function commercial(q){return /price|how much|cost|book|availability|pay|refund|discount|цен[ауы]|сколько стоит|стоимост|брони|оплат|наличие|возврат|скид|giá|bao nhiêu|chi phí|đặt|thanh toán|hoàn tiền/i.test(q)}
 function contextFor(q,lang){
@@ -38,10 +39,14 @@ function contextFor(q,lang){
 }
 function lookup(q,lang){
  if(!general(q)||!["ru","en"].includes(lang))return null;
+ const n=norm(q);
+ const areaCities=cityRules.filter(([,re])=>re.test(n)).map(([id])=>id);
+ if(!commercial(q)&&areaCities.length===1&&/where.*stay|which area|which district|neighborhood|neighbourhood|район|где.*останов|где.*жить/i.test(n)&&!/(202[0-9]|now|today|tomorrow|сегодня|завтра)/i.test(n)&&new Date().toISOString().slice(0,10)<="2027-03-04"){
+  const x=areaGuidance.find(a=>a[1]===areaCities[0]);if(x)return {kind:"area_reference",id:x[0],text:(lang==="ru"?x[3]:x[2])+"\n\n"+(lang==="ru"?"Это ориентир из путеводителя, а не проверка жилья. Источник: ":"Planning guidance from a travel guide, not a verified property recommendation. Source: ")+x[4]};
+ }
  const scenario=scenarioLibrary.lookupScenario(q,lang);
  if(scenario)return {kind:"scenario",id:scenario.id,text:scenario.text};
  if(commercial(q))return null;
- const n=norm(q);
  const exact=catalog.filter(x=>[x.code,x.en,x.ru].some(v=>norm(v)===n||n.includes(norm(v))));
  if(exact.length===1){
   const x=exact[0],ru=lang==="ru";
@@ -59,7 +64,7 @@ function lookup(q,lang){
  if(guide.length===1){const x=guide[0];return {kind:"guide",id:x.id,text:(lang==="ru"?x.r:x.e).join("\n\n")+(x.source?"\n\n"+(lang==="ru"?"Источник: ":"Source: ")+x.source:"")};}
  return null;
 }
-return Object.freeze({principles:Object.freeze(principles),contextFor,lookup,counts:Object.freeze({catalog:catalog.length,guides:guides.length,scenarios:TRAINING_RULES.length})});
+return Object.freeze({principles:Object.freeze(principles),contextFor,lookup,counts:Object.freeze({catalog:catalog.length,guides:guides.length,scenarios:TRAINING_RULES.length,areaReferences:areaGuidance.length})});
 })();
 
 // Self-contained AI pilot: avoid cross-format serverless module imports.
@@ -2271,22 +2276,14 @@ export default async function handler(req, res) {
       if (result) action = "pending_followup";
     }
 
-    // Curated source-backed public directory answers precede any paid AI call.
-    // This branch is preview-only; pending booking fields and existing intents retain priority.
-    if (!result && !intent && !context.pendingQuestion && message.chat?.type === "private" &&
-        process.env.VERCEL_ENV === "preview" &&
-        process.env.VERCEL_GIT_COMMIT_REF === "feature/openai-pilot-20261205") {
-      const hit = findPublicKnowledge({ text: rawText, lang });
-      if (hit) {
-        result = answer(hit.text, null, {}, false);
-        action = "public_knowledge_preview";
-      }
-    }
-
     // Owner pilot only: no changes to other customers or pending booking flow.
     const ownerExperience = process.env.VERCEL_ENV === "production" && process.env.GVS_AI_MODE === "owner_pilot" && process.env.GVS_AI_ENABLED === "1" &&
       /^[1-9][0-9]{4,14}$/.test(process.env.GVS_AI_PILOT_TELEGRAM_ID||"") && Boolean(WEBHOOK_SECRET) &&
       message.chat?.type === "private" && String(message.from?.id) === process.env.GVS_AI_PILOT_TELEGRAM_ID && String(chatId) === process.env.GVS_AI_PILOT_TELEGRAM_ID;
+    if (!result && !intent && !context.pendingQuestion && ownerExperience) {
+      const hit=findPublicKnowledge({text:rawText,lang});
+      if(hit){result=answer(hit.text,null,{},false);action="experience_directory";}
+    }
     if (!result && !context.pendingQuestion && ownerExperience && !["price","booking","policy","visa","medicine"].includes(intent)) {
       const hit=GVS_EXPERIENCE.lookup(rawText,lang);
       if(hit){result=answer(hit.text,null,{},true);action="experience_"+hit.kind;}
