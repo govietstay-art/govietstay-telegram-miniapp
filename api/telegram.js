@@ -1862,6 +1862,14 @@ export default async function handler(req, res) {
 
     const chatId = message.chat.id;
     const rawText = message.text || "";
+    // Private self-identification; no account lookup, logging or paid AI.
+    if (/^\/myid(?:@govietstay_travel_bot)?\s*$/i.test(rawText)) {
+      if (!WEBHOOK_SECRET || message.chat?.type !== "private" ||
+          !Number.isSafeInteger(message.from?.id) || message.from.id <= 0 ||
+          chatId !== message.from.id) return res.status(200).json({ok:true,action:"self_id_denied"});
+      await sendMessage(chatId, "Telegram ID: " + String(message.from.id));
+      return res.status(200).json({ok:true,action:"self_id"});
+    }
     if (message.chat?.type !== "private" && !rawText.toLowerCase().includes(`@${BOT_USERNAME}`) && !wasReplyToDao(message)) return res.status(200).json({ok:true,action:"group_silent"});
 
     if (!rawText) {
