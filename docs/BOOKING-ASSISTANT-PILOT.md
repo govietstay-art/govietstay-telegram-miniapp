@@ -16,3 +16,11 @@ Main website app/api/phu-quoc-booking-request/route.ts (blob 4faf7b21874ee7a2ceb
 6. Add specific cruise, hotel, private/custom multi-day and transfer fields; verify regression and owner acceptance before public rollout.
 7. Complete experience library source review, persistent privacy-minimized context, credential remediation, RU/EN quality and quota checks.
 Production remains unchanged. No customer record was created by this implementation.
+
+## Durable draft storage increment
+- Added private owner-only storage in the existing Supabase project, isolated from Booking Master. RLS enabled; public/anon/authenticated have neither schema usage nor RPC execute. Only server role can read/update the allowlisted owner row; no production customer records imported.
+- Storage RPC is SECURITY INVOKER and enforces compare-and-swap, stale update rejection, owner allowlist, and draft-only state. Six-hour expiry; private draft payload cleared by scheduled cleanup every 15 minutes. Tombstone retains version and last update ID; no full conversation archive.
+- Real SQL transaction tested nine conditions, including read/write round trip, stale revision and replay rejection, authorization, state guard, clear and expiry. Test changes rolled back; zero active drafts after test. Security advisor reports informational RLS-without-policy only for this private table; intentionally no client policies.
+- Deployed separate gvs-owner-booking-draft Edge function, version 1 ACTIVE, with cryptographically verified Vercel OIDC restricted to production project identity and server RPC allowlist. Does not change quota Edge function. Runtime authenticated HTTP handshake not yet verified.
+- Telegram integration c73e490 uses persistent store as authoritative source, not in-memory fallback; 17/17 simulated webhook checks passed including fresh instances on every message, concurrent revision conflict, storage outage, cancellation and other-account isolation. Vercel Preview build succeeded. No live customer or paid API calls in these tests.
+- Production Bot not changed. Remaining acceptance: live owner-only roundtrip through deployed Edge/Telegram, verify actual cleanup execution, broader regression and then Admin intake. General consultation memory, free-form extraction beyond explicit fields, real quotation/payment and booking confirmations remain separate work.
