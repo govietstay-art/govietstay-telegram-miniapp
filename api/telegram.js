@@ -1,6 +1,7 @@
 import "../learning-engine.js";
 import "../consultant.js";
 import { consultAI } from "../ai-consultant.mjs";
+import { identityPresent, reserveSupabaseQuota } from "../ai-quota-supabase.mjs";
 import { findPublicKnowledge } from "../ai-public-knowledge.mjs";
 const BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN;
 
@@ -1844,9 +1845,8 @@ export default async function handler(req, res) {
       ai_configured: process.env.GVS_AI_ENABLED === "1" &&
         ((process.env.VERCEL_ENV === "preview" && process.env.VERCEL_GIT_COMMIT_REF === "feature/openai-pilot-20261205") ||
           (process.env.VERCEL_ENV === "production" && process.env.GVS_AI_MODE === "owner_pilot" && /^[1-9][0-9]{4,14}$/.test(process.env.GVS_AI_PILOT_TELEGRAM_ID || ""))) &&
-        Boolean(WEBHOOK_SECRET && process.env.OPENAI_API_KEY &&
-          /^https:\/\/[a-z0-9-]+\.upstash\.io\/?$/i.test(process.env.UPSTASH_REDIS_REST_URL || "") &&
-          process.env.UPSTASH_REDIS_REST_TOKEN),
+        Boolean(WEBHOOK_SECRET && process.env.OPENAI_API_KEY && identityPresent(req.headers?.["x-vercel-oidc-token"])),
+      quota_backend: "supabase_oidc",
       ai_runtime_verified: false, // This endpoint never invokes quota storage or OpenAI.
 
       widget_command: "/bana",
@@ -2087,7 +2087,7 @@ export default async function handler(req, res) {
         chatType: message.chat?.type,
         verified: Boolean(WEBHOOK_SECRET && req.headers?.["x-telegram-bot-api-secret-token"] === WEBHOOK_SECRET),
         env: process.env
-      }, fetch, AbortSignal.timeout(8000));
+      }, fetch, AbortSignal.timeout(12000), (_env, _fetch, _now, updateId) => reserveSupabaseQuota(req.headers?.["x-vercel-oidc-token"], updateId));
       if (aiText) {
         result = answer(aiText, null, {}, false);
         action = process.env.VERCEL_ENV === "production" ? "ai_owner_pilot" : "ai_fallback_preview";
