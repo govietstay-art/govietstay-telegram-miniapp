@@ -1,5 +1,6 @@
 import "../learning-engine.js";
 import "../consultant.js";
+import {saigonStart} from "./saigon-handoff.mjs";
 const BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN;
 
 if (!BOT_TOKEN) {
@@ -1873,6 +1874,19 @@ export default async function handler(req, res) {
     const firstName = message.from?.first_name || "friend";
     const context = getContext(message);
     if (source) context.source = source;
+
+    const saigon = saigonStart(source);
+    if (saigon && message.chat?.type === "private") {
+      if (!WEBHOOK_SECRET) return res.status(503).json({ok:false,error:"Webhook not configured"});
+      clearPending(context);
+      context.language = saigon.lang;
+      // Source reference is not retained in learning or used as an authorization token.
+      delete context.source;
+      openConversation(context);
+      saveContext(message, context);
+      const delivery = await sendMessage(chatId, saigon.text);
+      return res.status(delivery?.ok ? 200 : 502).json({ok:delivery?.ok===true,action:"saigon_handoff",language:saigon.locale});
+    }
 
     const sourceLang = source?.match(/^(ru|en|vi)(?:_|$)/)?.[1];
     const lang = sourceLang || detectLanguage(

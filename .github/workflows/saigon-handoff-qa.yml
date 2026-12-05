@@ -1,0 +1,18 @@
+name: Saigon Telegram handoff QA
+on:
+  push:
+    branches: [feature/saigon-inquiry-handoff-20261205]
+  pull_request:
+    branches: [main]
+    paths: ['api/telegram.js','api/saigon-handoff.mjs','tests/saigon-handoff.test.mjs','.github/workflows/saigon-handoff-qa.yml']
+permissions:
+  contents: read
+jobs:
+  handoff:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: node --check api/telegram.js
+      - run: node --test tests/saigon-handoff.test.mjs tests/consultant.test.mjs
