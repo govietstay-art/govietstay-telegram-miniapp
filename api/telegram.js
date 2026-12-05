@@ -1,8 +1,5 @@
 import "../learning-engine.js";
 import "../consultant.js";
-import { consultAI } from "../ai-consultant.mjs";
-import { identityPresent, reserveSupabaseQuota } from "../ai-quota-supabase.mjs";
-import { findPublicKnowledge } from "../ai-public-knowledge.mjs";
 const BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN;
 
 if (!BOT_TOKEN) {
@@ -944,7 +941,7 @@ function enrichContext(text, context) {
 const INTENTS = [
   { id: "phuquoc", words: ["phú quốc", "phu quoc", "phuquoc", "фукуок", "hon thom", "hòn thơm", "хон тхом", "vinwonders", "safari", "sunset town", "гранд ворлд", "grand world"] },
   { id: "cruise", words: ["cruise", "shore excursion", "cruise port", "chan may", "chân mây", "phu my", "phú mỹ", "phuoc an", "phước an", "tien sa", "tiên sa", "круиз", "фу ми", "чан май"] },
-  { id: "policy", words: ["deposit", "cancellation", "refund", "payment", "đặt cọc", "hoàn tiền", "hủy tour", "thanh toán", "предоплата", "отмена", "возврат", "оплата", "оплатить", "оплате", "оплачивать"] },
+  { id: "policy", words: ["deposit", "cancellation", "refund", "payment", "đặt cọc", "hoàn tiền", "hủy tour", "thanh toán", "предоплата", "отмена", "возврат", "оплата"] },
   {
     id: "bana",
     words: [
@@ -1841,14 +1838,7 @@ export default async function handler(req, res) {
       combo_book: true,
       combos: 4,
       memory_hours: 6,
-      ai_mode: process.env.VERCEL_ENV === "production" ? "owner_pilot_opt_in" : "preview_fallback_opt_in",
-      ai_configured: process.env.GVS_AI_ENABLED === "1" &&
-        ((process.env.VERCEL_ENV === "preview" && process.env.VERCEL_GIT_COMMIT_REF === "feature/openai-pilot-20261205") ||
-          (process.env.VERCEL_ENV === "production" && process.env.GVS_AI_MODE === "owner_pilot" && /^[1-9][0-9]{4,14}$/.test(process.env.GVS_AI_PILOT_TELEGRAM_ID || ""))) &&
-        Boolean(WEBHOOK_SECRET && process.env.OPENAI_API_KEY && identityPresent(req.headers?.["x-vercel-oidc-token"])),
-      quota_backend: "supabase_oidc",
-      ai_runtime_verified: false, // This endpoint never invokes quota storage or OpenAI.
-
+      ai_api_cost: 0,
       widget_command: "/bana",
       memory_storage: "volatile",
     });
@@ -1862,8 +1852,6 @@ export default async function handler(req, res) {
   }
 
   try {
-    // Preview may share the production Bot token. Reject every unauthenticated POST there.
-    if (process.env.VERCEL_ENV === "preview" && !WEBHOOK_SECRET) return res.status(403).json({ok:false,error:"Preview webhook disabled"});
     if (WEBHOOK_SECRET && req.headers?.["x-telegram-bot-api-secret-token"] !== WEBHOOK_SECRET) return res.status(403).json({ok:false,error:"Forbidden"});
     const update = req.body || {};
     const message = update.message;
@@ -2016,17 +2004,6 @@ export default async function handler(req, res) {
     const detectedCombo = detectCombo(text);
     let intent = detectIntent(text);
 
-    // A direct price question can include a single service even when price wins intent scoring.
-    // Never infer a service when several are mentioned or a combo is being selected.
-    if (intent === "price" && !detectedCombo) {
-      const serviceIds = new Set(["bana", "cham", "hoian", "hue", "airport", "visa", "phuquoc", "cruise"]);
-      const matches = INTENTS.filter(entry => serviceIds.has(entry.id) && entry.words.some(word => text.includes(word)));
-      if (matches.length === 1) {
-        if (context.activeCombo) context.activeCombo = null;
-        setTopic(context, matches[0].id);
-      }
-    }
-
     if (detectedCombo) {
       context.activeCombo = detectedCombo;
       intent = includesAny(text, [
@@ -2074,33 +2051,6 @@ export default async function handler(req, res) {
       if (result) action = "pending_followup";
     }
 
-    // Curated source-backed public directory answers precede any paid AI call.
-    // This branch is preview-only; pending booking fields and existing intents retain priority.
-    if (!result && !intent && !context.pendingQuestion && message.chat?.type === "private" &&
-        process.env.VERCEL_ENV === "preview" &&
-        process.env.VERCEL_GIT_COMMIT_REF === "feature/openai-pilot-20261205") {
-      const hit = findPublicKnowledge({ text: rawText, lang });
-      if (hit) {
-        result = answer(hit.text, null, {}, false);
-        action = "public_knowledge_preview";
-      }
-    }
-
-    // General itinerary questions can use AI only after combo/pending handling.
-    // Commercial and sensitive intents still use the deterministic router.
-    if (!result && (!intent || intent === "tour") && !context.pendingQuestion) {
-      const aiText = await consultAI({
-        text: rawText, lang, intent, pending: context.pendingQuestion,
-        actorId: message.from?.id, chatId: message.chat?.id, updateId: update.update_id,
-        chatType: message.chat?.type,
-        verified: Boolean(WEBHOOK_SECRET && req.headers?.["x-telegram-bot-api-secret-token"] === WEBHOOK_SECRET),
-        env: process.env
-      }, fetch, AbortSignal.timeout(12000), (_env, _fetch, _now, updateId) => reserveSupabaseQuota(req.headers?.["x-vercel-oidc-token"], updateId));
-      if (aiText) {
-        result = answer(aiText, null, {}, false);
-        action = process.env.VERCEL_ENV === "production" ? "ai_owner_pilot" : "ai_fallback_preview";
-      }
-    }
     if (!result && intent) {
       context.lastIntent = intent;
 
