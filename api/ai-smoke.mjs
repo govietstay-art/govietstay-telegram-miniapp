@@ -35,7 +35,9 @@ export default async function handler(req,res) {
         openai_error_code:safe(body?.error?.code),
         openai_error_type:safe(body?.error?.type),
         request_id:safe(upstream.headers.get('x-request-id')),
-        diagnostic_revision:2
+        diagnostic_revision:3,
+        key_suffix:key.slice(-4),
+        deployment:process.env.VERCEL_URL || null
       });
     }
     const data=await upstream.json();
