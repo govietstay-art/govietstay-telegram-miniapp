@@ -9,12 +9,21 @@ function equal(a,b) {
 export default async function handler(req,res) {
   res.setHeader('Cache-Control','no-store');
   res.setHeader('X-Content-Type-Options','nosniff');
-  if (req.method !== 'POST') return res.status(405).json({error:'method not allowed'});
   const secret=process.env.GVS_PILOT_SECRET;
-  if (process.env.VERCEL_ENV !== 'preview' || process.env.VERCEL_GIT_COMMIT_REF !== 'feature/openai-pilot-20261205' ||
-      !secret || secret.length<32 || !equal(req.headers?.authorization,'Bearer '+secret)) {
-    return res.status(403).json({error:'pilot unavailable'});
+  const correctPreview=process.env.VERCEL_ENV === 'preview' && process.env.VERCEL_GIT_COMMIT_REF === 'feature/openai-pilot-20261205';
+  const configured=Boolean(secret && secret.length>=32 && process.env.OPENAI_API_KEY);
+  // Read-only preflight, deliberately no values, lengths, suffixes, or OpenAI requests.
+  if (req.method === 'GET') return res.status(200).json({
+    diagnostic_revision:4,
+    preview_ok:correctPreview,
+    configuration_ready:correctPreview && configured,
+    paid_request:false
+  });
+  if (req.method !== 'POST') return res.status(405).json({error:'method not allowed'});
+  if (!correctPreview || !configured || !equal(req.headers?.authorization,'Bearer '+secret)) {
+    return res.status(403).json({error:'pilot unavailable',diagnostic_revision:4});
   }
+  if (req.query?.check === 'auth') return res.status(200).json({ok:true,diagnostic_revision:4,paid_request:false});
   const key=process.env.OPENAI_API_KEY;
   if (!key) return res.status(503).json({error:'API key missing'});
   try {
@@ -35,7 +44,7 @@ export default async function handler(req,res) {
         openai_error_code:safe(body?.error?.code),
         openai_error_type:safe(body?.error?.type),
         request_id:safe(upstream.headers.get('x-request-id')),
-        diagnostic_revision:3,
+        diagnostic_revision:4,
         key_suffix:key.slice(-4),
         deployment:process.env.VERCEL_URL || null
       });
