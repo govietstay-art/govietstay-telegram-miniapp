@@ -24,7 +24,20 @@ export default async function handler(req,res) {
       body:JSON.stringify({model:'gpt-6-luna',store:false,reasoning:{effort:'low'},max_output_tokens:400,input:'Reply in Russian with a short greeting and say you can help plan a trip to Vietnam. Do not give prices or current facts.'}),
       signal:AbortSignal.timeout(20000)
     });
-    if(!upstream.ok) return res.status(502).json({error:'OpenAI request failed',upstream_status:upstream.status});
+    if(!upstream.ok) {
+      // Only expose machine-readable diagnostic values after pilot authentication.
+      // Never return upstream messages, headers containing credentials, or raw bodies.
+      const body=await upstream.json().catch(()=>null);
+      const safe=v=>typeof v==='string'&&/^[a-zA-Z0-9_-]{1,100}$/.test(v)?v:null;
+      return res.status(502).json({
+        error:'OpenAI request failed',
+        upstream_status:upstream.status,
+        openai_error_code:safe(body?.error?.code),
+        openai_error_type:safe(body?.error?.type),
+        request_id:safe(upstream.headers.get('x-request-id')),
+        diagnostic_revision:2
+      });
+    }
     const data=await upstream.json();
     const answer=(data.output||[]).filter(x=>x.type==='message').flatMap(x=>x.content||[]).filter(x=>x.type==='output_text').map(x=>x.text).join('\n').trim();
     if(data.status!=='completed'||!answer) return res.status(502).json({error:'Incomplete model response'});
