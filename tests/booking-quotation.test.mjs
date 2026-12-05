@@ -1,0 +1,13 @@
+import {test} from "node:test";
+import assert from "node:assert/strict";
+import {estimatePhuQuoc as estimate,quotationCatalog} from "../booking-quotation.mjs";
+const now=Date.parse("2026-12-05T16:00:00Z");
+const base={productCode:"PQ-TRIP2",format:"join_in",guideLanguage:"en",date:"2026-12-20",adults:2,children:1,childAges:[8]};
+test("catalog splits 13 join-in and 4 quote-only products",()=>{assert.equal(quotationCatalog().priced.length,13);assert.equal(quotationCatalog().manual.length,4);});
+test("estimate and 30% calculation",()=>{const q=estimate(base,now);assert.equal(q.total,1750000);assert.equal(q.estimatedDeposit,525000);assert.equal(q.estimatedRemaining,1225000);assert.equal(q.status,"reference_only");assert.equal(q.paymentRequested,false);assert.equal(q.availabilityVerified,false);});
+test("each published product supports adult-only reference estimate",()=>{for(const productCode of quotationCatalog().priced)assert.equal(estimate({...base,productCode,children:0,childAges:[]},now).ok,true);});
+test("private and Russian-guide requests need manual quotation",()=>{for(const productCode of quotationCatalog().manual)assert.equal(estimate({...base,productCode},now).ok,false);assert.equal(estimate({...base,guideLanguage:"ru"},now).ok,false);});
+test("child age and cable car rules",()=>{for(const childAges of [[3],[10],[]])assert.equal(estimate({...base,childAges},now).ok,false);for(const productCode of ["PQ-TRIP4","PQ-CABLE","PQ-LAND4"])assert.equal(estimate({...base,productCode},now).ok,false);});
+test("reject expired source, past or impossible dates",()=>{assert.equal(estimate(base,now+7*86400000).ok,false);for(const date of ["2026-12-01","2027-02-30"])assert.equal(estimate({...base,date},now).ok,false);});
+test("cannot override price, deposit or force a confirmation",()=>{const q=estimate({...base,total:1,discount:100,estimatedDeposit:1,status:"confirmed"},now);assert.equal(q.total,1750000);assert.equal(q.estimatedDeposit,525000);assert.equal(q.status,"reference_only");});
+test("invalid party or unrecognized product rejected",()=>{assert.equal(estimate({...base,adults:40},now).ok,false);assert.equal(estimate({...base,productCode:"__proto__"},now).ok,false);});
