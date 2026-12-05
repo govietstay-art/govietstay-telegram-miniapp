@@ -67,6 +67,93 @@ function lookup(q,lang){
 return Object.freeze({principles:Object.freeze(principles),contextFor,lookup,counts:Object.freeze({catalog:catalog.length,guides:guides.length,scenarios:TRAINING_RULES.length,areaReferences:areaGuidance.length})});
 })();
 
+// Booking draft core: no network, no prices, no customer records in source.
+// A draft is not a reservation, supplier commitment or payment confirmation.
+const GVS_BOOKING_DRAFT = (() => {
+ const fields = ["service","date","adults","children","childAges","pickup","dropoff","guideLanguage","format","notes"];
+ const kinds = ["tour","transfer","stay","cruise","custom"];
+ const clean = x => String(x??"").trim().replace(/[\x00-\x1f\x7f]/g," ").slice(0,180);
+ const today = now => new Date(now+7*3600000).toISOString().slice(0,10);
+ function validDate(x,now){if(typeof x!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(x))return false;const t=Date.parse(x+"T00:00:00Z");return Number.isFinite(t)&&new Date(t).toISOString().slice(0,10)===x&&x>=today(now)&&t<Date.parse(today(now))+731*86400000;}
+ function create(kind="custom",now=Date.now()){if(!kinds.includes(kind))throw Error("invalid kind");return {version:1,kind,status:"draft",revision:0,fields:{},updatedAt:now,reviewedRevision:null};}
+ function merge(d,patch,now=Date.now()){
+  if(!d||d.version!==1||d.status!=="draft"||now-d.updatedAt>6*3600000)throw Error("draft expired or invalid");
+  const next={...d,fields:{...d.fields},updatedAt:now,revision:d.revision+1,reviewedRevision:null};
+  const rejected=[];
+  for(const [key,value] of Object.entries(patch||{})){
+   if(!fields.includes(key)){rejected.push(key);continue;}
+   if(value===null){delete next.fields[key];continue;}
+   let v=value;
+   if(key==="date"){if(!validDate(v,now)){rejected.push(key);continue;}}
+   else if(["adults","children"].includes(key)){if(!Number.isInteger(v)||v<0||v>100||(key==="adults"&&v===0)){rejected.push(key);continue;}}
+   else if(key==="childAges"){if(!Array.isArray(v)||v.length>100||v.some(a=>!Number.isInteger(a)||a<0||a>17)){rejected.push(key);continue;}v=[...v];}
+   else if(key==="format"){if(!["private","join_in","driver_only","undecided"].includes(v)){rejected.push(key);continue;}}
+   else if(key==="guideLanguage"){if(!["ru","en","vi","other","none","undecided"].includes(v)){rejected.push(key);continue;}}
+   else {if(typeof v!=="string"||!clean(v)||/(?:https?:|@|\b\d{8,}\b)/i.test(v)){rejected.push(key);continue;}v=clean(v);}
+   if(key==="children"&&v!==next.fields.children)delete next.fields.childAges;
+   next.fields[key]=v;
+  }
+  if(next.fields.childAges&&next.fields.children!==next.fields.childAges.length){delete next.fields.childAges;rejected.push("childAges");}
+  return {draft:next,rejected};
+ }
+ function missing(d){const x=d.fields;const required=["service","date","adults","children","pickup","format","guideLanguage"];if(d.kind==="transfer")required.push("dropoff");if(Number.isInteger(x.children)&&x.children>0)required.push("childAges");return required.filter(k=>x[k]===undefined||x[k]==="undecided");}
+ function review(d,now=Date.now()){if(now-d.updatedAt>6*3600000)throw Error("draft expired");return {...d,reviewedRevision:d.revision,updatedAt:now};}
+ function request(d,revision,now=Date.now()){if(!["tour","transfer"].includes(d.kind))return {ok:false,reason:"specialized_workflow_required"};if(d.status!=="draft"||now-d.updatedAt>6*3600000||d.reviewedRevision!==revision||d.revision!==revision||missing(d).length) return {ok:false,reason:"review_or_fields_required"};return {ok:true,draft:{...d,status:"ready_for_handoff",updatedAt:now},handoff:{type:"booking_request",kind:d.kind,fields:{...d.fields},status:"pending_admin",paymentStatus:"unverified",quoteStatus:"not_quoted",supplierStatus:"unverified"}};}
+ // Conservative explicit facts only; no guessed relative dates, prices or approvals.
+ function extract(raw){
+  const t=String(raw||"").slice(0,1500),p={};
+  if(/(?:passport|password|card number|cvv|otp|парол|паспорт|номер карты|hộ chiếu|mật khẩu|số thẻ)/i.test(t))return p;
+  const dates=[...t.matchAll(/\b\d{4}-\d{2}-\d{2}\b/g)].map(m=>m[0]);if(new Set(dates).size===1)p.date=dates[0];
+  const count=(re)=>{const m=[...t.matchAll(re)].map(x=>Number(x[1]));return m.length&&new Set(m).size===1?m[0]:undefined;};
+  const a=count(/(?:^|[\s,;])(\d{1,3})\s*(?:adults?\b|взросл[а-яё]*|người lớn)/gi);
+  const c=count(/(?:^|[\s,;])(\d{1,3})\s*(?:children\b|kids?\b|child\b|дет[а-яё]*|реб[её]н[а-яё]*|trẻ em)/gi);
+  if(a!==undefined)p.adults=a;if(c!==undefined)p.children=c;
+  if(/(?:no children|без детей|không có trẻ em)/i.test(t))p.children=0;
+  const lang=t.match(/(?:guide language|language of guide|язык гида|ngôn ngữ hướng dẫn viên)\s*[:=]\s*(ru|en|vi|none|other)\b/i);if(lang)p.guideLanguage=lang[1].toLowerCase();
+  const format=t.match(/(?:format|тип тура|hình thức)\s*[:=]\s*(private|join_in|driver_only|undecided)\b/i);if(format)p.format=format[1].toLowerCase();
+  for(const [k,re] of [["service",/^(?:service|tour|услуга|тур|dịch vụ)\s*[:=]\s*(.+)$/i],["pickup",/^(?:pickup|hotel|отель|место встречи|điểm đón|khách sạn)\s*[:=]\s*(.+)$/i],["dropoff",/^(?:dropoff|destination|место назначения|điểm trả)\s*[:=]\s*(.+)$/i],["notes",/^(?:notes|пожелания|ghi chú)\s*[:=]\s*(.+)$/i]]){const m=t.split(/\r?\n/).map(l=>l.match(re)).filter(Boolean);if(m.length===1)p[k]=m[0][1].trim();}
+  const age=t.match(/(?:child ages|возраст детей|tuổi trẻ em)\s*[:=]\s*(\d{1,2}(?:\s*,\s*\d{1,2})*)\s*(?:\n|$)/i);if(age)p.childAges=age[1].split(",").map(Number);
+  return p;
+ }
+ return Object.freeze({create,merge,missing,review,request,extract});
+})();
+
+
+ // Owner-only booking conversation prototype. No database writes or booking confirmation.
+ const GVS_BOOKING_CHAT=(()=>{
+ const labels={
+ en:{service:"Service",date:"Date (YYYY-MM-DD)",adults:"Adults",children:"Children",childAges:"Child ages",pickup:"Pickup / hotel",dropoff:"Drop-off",format:"Format",guideLanguage:"Guide language",notes:"Notes",title:"Booking draft — TEST ONLY",missing:"Still needed",saved:"Draft updated.",review:"Review this draft. To mark reviewed, send /booking_review. Nothing is sent to Admin.",reviewed:"Draft reviewed for testing. No booking or payment has been created.",cancel:"Draft deleted.",empty:"No active draft. Send /booking tour or /booking transfer.",invalid:"Some fields were not accepted; please check them.",help:"Send /booking tour or /booking transfer. You can enter several fields in one message. Use Service: ..., 2026-12-30, 2 adults, no children, Pickup: ..., Format: private, Guide language: en. For children use Child ages: 8, 10. No personal or payment details. Draft may disappear on server restart.",active:"There is already a draft. Use /booking_status or /booking_cancel.",volatile:"Temporary test draft; not saved to Admin. No price, availability or payment confirmed."},
+ ru:{service:"Услуга",date:"Дата (ГГГГ-ММ-ДД)",adults:"Взрослые",children:"Дети",childAges:"Возраст детей",pickup:"Отель / место встречи",dropoff:"Место назначения",format:"Формат",guideLanguage:"Язык гида",notes:"Пожелания",title:"Черновик бронирования — ТЕСТ",missing:"Нужно уточнить",saved:"Черновик обновлён.",review:"Проверьте данные и отправьте /booking_review. В Admin ничего не отправляется.",reviewed:"Черновик проверен в тестовом режиме. Бронирование и оплата не созданы.",cancel:"Черновик удалён.",empty:"Нет черновика. Отправьте /booking tour или /booking transfer.",invalid:"Некоторые поля не приняты, проверьте их.",help:"Отправьте /booking tour или /booking transfer. Можно указать несколько полей сразу: Услуга: ..., 2026-12-30, 2 взрослых, без детей, Отель: ..., Тип тура: private, Язык гида: ru. Возраст детей: 8, 10. Не отправляйте личные или платёжные данные. Черновик может исчезнуть при перезапуске.",active:"Черновик уже существует. /booking_status или /booking_cancel.",volatile:"Временный тестовый черновик; не сохранён в Admin. Цена, наличие и оплата не подтверждены."},
+ vi:{service:"Dịch vụ",date:"Ngày (YYYY-MM-DD)",adults:"Người lớn",children:"Trẻ em",childAges:"Tuổi trẻ em",pickup:"Điểm đón / khách sạn",dropoff:"Điểm trả",format:"Hình thức",guideLanguage:"Ngôn ngữ HDV",notes:"Ghi chú",title:"Booking nháp — CHỈ THỬ NGHIỆM",missing:"Còn thiếu",saved:"Đã cập nhật bản nháp.",review:"Kiểm tra thông tin, gửi /booking_review để đánh dấu đã duyệt. Chưa gửi Admin.",reviewed:"Đã duyệt bản nháp thử nghiệm. Chưa tạo booking hoặc thanh toán.",cancel:"Đã xóa bản nháp.",empty:"Chưa có bản nháp. Gửi /booking tour hoặc /booking transfer.",invalid:"Một số trường không hợp lệ, vui lòng kiểm tra.",help:"Gửi /booking tour hoặc /booking transfer. Có thể nhập nhiều trường: Dịch vụ: ..., 2026-12-30, 2 người lớn, không có trẻ em, Điểm đón: ..., Hình thức: private, Ngôn ngữ hướng dẫn viên: en. Tuổi trẻ em: 8, 10. Không gửi dữ liệu cá nhân hoặc thanh toán. Bản nháp có thể mất khi máy chủ khởi động lại.",active:"Đang có bản nháp. Dùng /booking_status hoặc /booking_cancel.",volatile:"Bản nháp thử nghiệm tạm thời; chưa lưu Admin. Chưa xác nhận giá, chỗ hoặc thanh toán."}};
+ function handle(raw,context,lang,now=Date.now()){
+ const t=labels[lang]||labels.en, q=String(raw||"").trim(), cmd=q.match(/^\/booking(?:@govietstay_travel_bot)?(?:\s+(tour|transfer))?$/i);
+ const command=/^\/booking(?:_status|_review|_cancel)?(?:@govietstay_travel_bot)?(?:\s|$)/i.test(q);
+ let d=context.bookingDraft;
+ if(d&&now-d.updatedAt>6*3600000){delete context.bookingDraft;d=null;}
+ const reply=(text,action)=>({text,action});
+ const summary=()=>[t.title,...Object.entries(d.fields).map(([k,v])=>(t[k]||k)+": "+(Array.isArray(v)?v.join(", "):v)),...(GVS_BOOKING_DRAFT.missing(d).length?[t.missing+": "+GVS_BOOKING_DRAFT.missing(d).map(k=>t[k]).join(", ")]:[t.review]),t.volatile].join("\n");
+ if(/^\/booking_cancel(?:@govietstay_travel_bot)?$/i.test(q)){delete context.bookingDraft;return reply(t.cancel,"booking_draft_cancelled");}
+ if(cmd){if(!cmd[1])return reply(t.help,"booking_draft_help");if(d)return reply(t.active,"booking_draft_active");d=GVS_BOOKING_DRAFT.create(cmd[1].toLowerCase(),now);context.bookingDraft=d;return reply(summary()+"\n\n"+t.help,"booking_draft_started");}
+ if(/^\/booking_status(?:@govietstay_travel_bot)?$/i.test(q))return reply(d?summary():t.empty,"booking_draft_status");
+ if(/^\/booking_review(?:@govietstay_travel_bot)?$/i.test(q)){
+ if(!d)return reply(t.empty,"booking_draft_missing");
+ if(GVS_BOOKING_DRAFT.missing(d).length)return reply(summary(),"booking_draft_incomplete");
+ context.bookingDraft=GVS_BOOKING_DRAFT.review(d,now);return reply(t.reviewed+"\n\n"+summary(),"booking_draft_reviewed");
+ }
+ if(command)return reply(t.help,"booking_draft_help");
+ if(!d||q.startsWith("/"))return null;
+ // Only consume explicit facts; free-form questions fall through to the normal consultant.
+ // Refuse sensitive/negated/ambiguous submissions instead of treating them as booking facts.
+ if(/[?？]/.test(q)||/(?:passport|password|card number|cvv|otp|парол|паспорт|номер карты|hộ chiếu|mật khẩu|số thẻ|(?:\+?\d[\d .()-]{7,}\d))/i.test(q.replace(/\b\d{4}-\d{2}-\d{2}\b/g,"")))return null;
+ if(/(?:not|don't|instead of|cancel|не надо|не нужен|отмена|không muốn|hủy)/i.test(q))return null;
+ const patch=GVS_BOOKING_DRAFT.extract(q);
+ if(!Object.keys(patch).length)return null;
+ const m=GVS_BOOKING_DRAFT.merge(d,patch,now);d=m.draft;context.bookingDraft=d;
+ return reply((m.rejected.length?t.invalid:t.saved)+"\n\n"+summary(),"booking_draft_updated");
+ }
+ return Object.freeze({handle});
+ })();
+
 // Self-contained AI pilot: avoid cross-format serverless module imports.
 const GVS_AI_PILOT = (() => {
 // Preview-only generative fallback; no booking or account actions.
@@ -2053,6 +2140,7 @@ export default async function handler(req, res) {
 
       widget_command: "/bana",
       memory_storage: "volatile",
+      booking_draft_preview: "owner_only_volatile_no_admin_write",
     });
   }
 
@@ -2106,6 +2194,22 @@ export default async function handler(req, res) {
     const explicitLanguageSwitch = detectExplicitLanguageSwitch(rawText);
 
     context.language = lang;
+    // Never accept booking pilot data in public groups or from non-owner accounts.
+    const bookingPilot = process.env.VERCEL_ENV === "production" && process.env.GVS_AI_MODE === "owner_pilot" &&
+      process.env.GVS_AI_ENABLED === "1" && Boolean(WEBHOOK_SECRET) &&
+      /^[1-9][0-9]{4,14}$/.test(process.env.GVS_AI_PILOT_TELEGRAM_ID||"") &&
+      message.chat?.type === "private" && String(message.from?.id) === process.env.GVS_AI_PILOT_TELEGRAM_ID &&
+      String(chatId) === process.env.GVS_AI_PILOT_TELEGRAM_ID;
+    if (bookingPilot) {
+      const draftReply=GVS_BOOKING_CHAT.handle(rawText,context,lang);
+      if(draftReply){
+        saveContext(message,context);
+        await sendMessage(chatId,draftReply.text,{reply_to_message_id:message.message_id,allow_sending_without_reply:true});
+        return res.status(200).json({ok:true,action:draftReply.action,language:lang});
+      }
+    } else if (/^\/booking(?:_|@|\s|$)/i.test(rawText)) {
+      return res.status(200).json({ok:true,action:"booking_pilot_unavailable"});
+    }
     enrichContext(text, context);
 
     if (message.chat?.type === "private" && (text === "/bana" || text.startsWith("/bana@") || /^(?:(?:ru|en|vi)_)?bana_widget$/.test(source || ""))) {
