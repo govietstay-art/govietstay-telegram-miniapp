@@ -1,5 +1,6 @@
 import "../learning-engine.js";
 import "../consultant.js";
+import { consultAI } from "../ai-consultant.mjs";
 const BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN;
 
 if (!BOT_TOKEN) {
@@ -1838,7 +1839,8 @@ export default async function handler(req, res) {
       combo_book: true,
       combos: 4,
       memory_hours: 6,
-      ai_api_cost: 0,
+      ai_mode: "preview_fallback_opt_in",
+      ai_enabled: process.env.GVS_AI_ENABLED === "1" && process.env.VERCEL_ENV === "preview" && Boolean(WEBHOOK_SECRET && process.env.OPENAI_API_KEY),
       widget_command: "/bana",
       memory_storage: "volatile",
     });
@@ -1852,6 +1854,8 @@ export default async function handler(req, res) {
   }
 
   try {
+    // Preview may share the production Bot token. Reject every unauthenticated POST there.
+    if (process.env.VERCEL_ENV === "preview" && !WEBHOOK_SECRET) return res.status(403).json({ok:false,error:"Preview webhook disabled"});
     if (WEBHOOK_SECRET && req.headers?.["x-telegram-bot-api-secret-token"] !== WEBHOOK_SECRET) return res.status(403).json({ok:false,error:"Forbidden"});
     const update = req.body || {};
     const message = update.message;
@@ -2054,6 +2058,19 @@ export default async function handler(req, res) {
       action = `intent_${intent}`;
     }
 
+    // Generative fallback must never supersede a deterministic result or a pending booking.
+    if (!result && !intent && !context.pendingQuestion) {
+      const aiText = await consultAI({
+        text: rawText, lang, intent, pending: context.pendingQuestion,
+        chatType: message.chat?.type,
+        verified: Boolean(WEBHOOK_SECRET && req.headers?.["x-telegram-bot-api-secret-token"] === WEBHOOK_SECRET),
+        env: process.env
+      }, fetch, AbortSignal.timeout(8000));
+      if (aiText) {
+        result = answer(aiText, null, {}, false);
+        action = "ai_fallback_preview";
+      }
+    }
     if (!result) {
       result = fallback(context, lang);
     }
