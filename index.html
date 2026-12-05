@@ -783,7 +783,8 @@ function journeyOffers(p){
  if(["dn","ha"].includes(p.city)){
  if(p.schedule.includes("bana"))offers.push({id:"bana",ru:"Бана Хиллс",en:"Ba Na Hills",price:globalThis.GVS_LIVE_PRICES.current().tours.bana.adult});
  if(p.schedule.includes("cham"))offers.push({id:"cham",ru:"Остров Чам",en:"Cham Island",price:globalThis.GVS_LIVE_PRICES.current().tours.cham.adult});
- if(p.schedule.includes("boat")&&p.schedule.includes("old"))offers.push({id:"hoian",ru:"Кокосовый лес + Хойан",en:"Coconut Forest + Hoi An",price:globalThis.GVS_LIVE_PRICES.current().tours.hoian.adult});}
+ // Combined Coconut Forest + Old Town product is not equivalent to published basket boat starting price.
+ }
  // Website Hue price refers to a different departure context; quote locally on request.
  return offers;
 }

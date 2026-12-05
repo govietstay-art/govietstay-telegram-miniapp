@@ -60,9 +60,9 @@ const PRICE_BOOK = {
     currency: "VND",
     unit: "person",
     notes: {
-      get vi(){return livePrices()?`Combo Rừng dừa thuyền thúng + Phố cổ Hội An từ ${livePrices().tours.hoian.adult.toLocaleString("vi-VN")} VND/người.`:priceUnavailable("vi");},
-      get en(){return livePrices()?`Coconut Forest basket boat + Hoi An Ancient Town starts from ${livePrices().tours.hoian.adult.toLocaleString("en-US")} VND per person.`:priceUnavailable("en");},
-      get ru(){return livePrices()?`Кокосовый лес с лодкой-корзиной + Старый город Хойана — от ${livePrices().tours.hoian.adult.toLocaleString("ru-RU")} VND с человека.`:priceUnavailable("ru");},
+      get vi(){return livePrices()?`Tour thuyền thúng Rừng dừa từ ${livePrices().tours.hoian.adult.toLocaleString("vi-VN")} VND/người. Nếu muốn kết hợp Phố cổ Hội An, vui lòng xác nhận chương trình và giá.`:priceUnavailable("vi");},
+      get en(){return livePrices()?`Coconut Forest basket boat tour starts from ${livePrices().tours.hoian.adult.toLocaleString("en-US")} VND per person. A combined Old Town itinerary and price require confirmation.`:priceUnavailable("en");},
+      get ru(){return livePrices()?`Кокосовый лес с лодкой-корзиной — от ${livePrices().tours.hoian.adult.toLocaleString("ru-RU")} VND с человека. Маршрут со Старым городом Хойана и его цена уточняются.`:priceUnavailable("ru");},
     },
   },
 
