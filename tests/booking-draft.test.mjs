@@ -1,0 +1,18 @@
+import {test} from "node:test";
+import assert from "node:assert/strict";
+import {GVS_BOOKING_DRAFT as B} from "../booking-draft.mjs";
+const now=Date.parse("2026-12-05T16:00:00Z");
+const draft=()=>B.create("tour",now);
+const complete=()=>B.merge(draft(),B.extract("Service: Ba Na Hills\n2026-12-30, 2 adults, 1 child\nPickup: Demo Hotel\nFormat: private\nGuide language: en\nChild ages: 8"),now).draft;
+test("merge multiple messages",()=>{let d=draft();for(const text of ["Service: Ba Na Hills","2026-12-30","2 adults, 1 child","Pickup: Demo Hotel\nFormat: private\nGuide language: en","Child ages: 8"])d=B.merge(d,B.extract(text),now).draft;assert.equal(B.missing(d).length,0);for(const [k,v] of Object.entries(complete().fields))assert.deepEqual(d.fields[k],v);});
+test("Russian and Vietnamese counts",()=>{assert.deepEqual(B.extract("2 взрослых, 1 ребёнок"),{adults:2,children:1});assert.deepEqual(B.extract("2 người lớn, 1 trẻ em"),{adults:2,children:1});});
+test("ambiguous dates and party composition not guessed",()=>{assert.equal(B.extract("2026-12-30 or 2027-01-01").date,undefined);assert.equal(B.extract("4 people").adults,undefined);});
+test("reject past and impossible dates",()=>{for(const date of ["2026-12-04","2027-02-30"])assert.deepEqual(B.merge(draft(),{date},now).rejected,["date"]);});
+test("children correction invalidates age list",()=>{assert.equal(B.merge(complete(),{children:2},now).draft.fields.childAges,undefined);});
+test("cannot set payment, quote or booking status from a patch",()=>{assert.equal(B.merge(draft(),{paid:true,price:1,status:"confirmed"},now).rejected.length,3);});
+test("transfer must have dropoff",()=>assert.ok(B.missing(B.create("transfer",now)).includes("dropoff")));
+test("sensitive input is not extracted",()=>assert.deepEqual(B.extract("passport 12345678, 2 adults"),{}));
+test("review required and edit invalidates review",()=>{const d=complete();assert.equal(B.request(d,d.revision,now).ok,false);const r=B.review(d,now);const e=B.merge(r,{adults:3},now).draft;assert.equal(B.request(e,r.revision,now).ok,false);});
+test("handoff pending only",()=>{const d=B.review(complete(),now);const r=B.request(d,d.revision,now);assert.equal(r.ok,true);assert.equal(r.handoff.status,"pending_admin");assert.equal(r.handoff.quoteStatus,"not_quoted");assert.equal(r.handoff.paymentStatus,"unverified");assert.equal(r.handoff.supplierStatus,"unverified");assert.equal(B.request(r.draft,d.revision,now).ok,false);});
+test("expired draft not handed off",()=>{const d=B.review(complete(),now);assert.equal(B.request(d,d.revision,now+7*3600000).ok,false);});
+test("specialized workflows blocked until implemented",()=>{for(const kind of ["stay","cruise","custom"])assert.equal(B.request(B.create(kind,now),0,now).reason,"specialized_workflow_required");});
