@@ -1,0 +1,34 @@
+import { timingSafeEqual } from 'node:crypto';
+
+// Fixed synthetic connectivity test only. No booking, customer data, web tools or chat input.
+function equal(a,b) {
+  if (typeof a !== 'string' || typeof b !== 'string') return false;
+  const x=Buffer.from(a), y=Buffer.from(b);
+  return x.length===y.length && timingSafeEqual(x,y);
+}
+export default async function handler(req,res) {
+  res.setHeader('Cache-Control','no-store');
+  res.setHeader('X-Content-Type-Options','nosniff');
+  if (req.method !== 'POST') return res.status(405).json({error:'method not allowed'});
+  const secret=process.env.GVS_PILOT_SECRET;
+  if (process.env.VERCEL_ENV !== 'preview' || process.env.VERCEL_GIT_COMMIT_REF !== 'feature/openai-pilot-20261205' ||
+      !secret || secret.length<32 || !equal(req.headers?.authorization,'Bearer '+secret)) {
+    return res.status(403).json({error:'pilot unavailable'});
+  }
+  const key=process.env.OPENAI_API_KEY;
+  if (!key) return res.status(503).json({error:'API key missing'});
+  try {
+    const upstream=await fetch('https://api.openai.com/v1/responses',{
+      method:'POST',
+      headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},
+      body:JSON.stringify({model:'gpt-6-luna',store:false,reasoning:{effort:'low'},max_output_tokens:400,input:'Reply in Russian with a short greeting and say you can help plan a trip to Vietnam. Do not give prices or current facts.'}),
+      signal:AbortSignal.timeout(20000)
+    });
+    if(!upstream.ok) return res.status(502).json({error:'OpenAI request failed',upstream_status:upstream.status});
+    const data=await upstream.json();
+    const answer=(data.output||[]).filter(x=>x.type==='message').flatMap(x=>x.content||[]).filter(x=>x.type==='output_text').map(x=>x.text).join('\n').trim();
+    if(data.status!=='completed'||!answer) return res.status(502).json({error:'Incomplete model response'});
+    const u=data.usage||{};
+    return res.status(200).json({ok:true,model:data.model,answer,usage:{input_tokens:u.input_tokens,output_tokens:u.output_tokens},estimated_text_usd:Number.isFinite(u.input_tokens)&&Number.isFinite(u.output_tokens)?(u.input_tokens*.10+u.output_tokens*.50)/1e6:null});
+  }catch{return res.status(502).json({error:'Connection failed or timed out'});}
+}
