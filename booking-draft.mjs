@@ -29,7 +29,7 @@ const GVS_BOOKING_DRAFT = (() => {
  }
  function missing(d){const x=d.fields;const required=["service","date","adults","children","pickup","format","guideLanguage"];if(d.kind==="transfer")required.push("dropoff");if(Number.isInteger(x.children)&&x.children>0)required.push("childAges");return required.filter(k=>x[k]===undefined||x[k]==="undecided");}
  function review(d,now=Date.now()){if(now-d.updatedAt>6*3600000)throw Error("draft expired");return {...d,reviewedRevision:d.revision,updatedAt:now};}
- function request(d,revision,now=Date.now()){if(d.status!=="draft"||now-d.updatedAt>6*3600000||d.reviewedRevision!==revision||d.revision!==revision||missing(d).length) return {ok:false,reason:"review_or_fields_required"};return {ok:true,draft:{...d,status:"ready_for_handoff",updatedAt:now},handoff:{type:"booking_request",kind:d.kind,fields:{...d.fields},status:"pending_admin",paymentStatus:"unverified",quoteStatus:"not_quoted",supplierStatus:"unverified"}};}
+ function request(d,revision,now=Date.now()){if(!["tour","transfer"].includes(d.kind))return {ok:false,reason:"specialized_workflow_required"};if(d.status!=="draft"||now-d.updatedAt>6*3600000||d.reviewedRevision!==revision||d.revision!==revision||missing(d).length) return {ok:false,reason:"review_or_fields_required"};return {ok:true,draft:{...d,status:"ready_for_handoff",updatedAt:now},handoff:{type:"booking_request",kind:d.kind,fields:{...d.fields},status:"pending_admin",paymentStatus:"unverified",quoteStatus:"not_quoted",supplierStatus:"unverified"}};}
  // Conservative explicit facts only; no guessed relative dates, prices or approvals.
  function extract(raw){
   const t=String(raw||"").slice(0,1500),p={};
