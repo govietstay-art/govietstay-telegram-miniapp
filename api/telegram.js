@@ -122,9 +122,9 @@ const GVS_BOOKING_DRAFT = (() => {
  // Owner-only booking conversation prototype. No database writes or booking confirmation.
  const GVS_BOOKING_CHAT=(()=>{
  const labels={
- en:{service:"Service",date:"Date (YYYY-MM-DD)",adults:"Adults",children:"Children",childAges:"Child ages",pickup:"Pickup / hotel",dropoff:"Drop-off",format:"Format",guideLanguage:"Guide language",notes:"Notes",title:"Booking draft — TEST ONLY",missing:"Still needed",saved:"Draft updated.",review:"Review this draft. To mark reviewed, send /booking_review. Nothing is sent to Admin.",reviewed:"Draft reviewed for testing. No booking or payment has been created.",cancel:"Draft deleted.",empty:"No active draft. Send /booking tour or /booking transfer.",invalid:"Some fields were not accepted; please check them.",help:"Send /booking tour or /booking transfer. You can enter several fields in one message. Use Service: ..., 2026-12-30, 2 adults, no children, Pickup: ..., Format: private, Guide language: en. For children use Child ages: 8, 10. No personal or payment details. Draft may disappear on server restart.",active:"There is already a draft. Use /booking_status or /booking_cancel.",volatile:"Temporary test draft; not saved to Admin. No price, availability or payment confirmed."},
- ru:{service:"Услуга",date:"Дата (ГГГГ-ММ-ДД)",adults:"Взрослые",children:"Дети",childAges:"Возраст детей",pickup:"Отель / место встречи",dropoff:"Место назначения",format:"Формат",guideLanguage:"Язык гида",notes:"Пожелания",title:"Черновик бронирования — ТЕСТ",missing:"Нужно уточнить",saved:"Черновик обновлён.",review:"Проверьте данные и отправьте /booking_review. В Admin ничего не отправляется.",reviewed:"Черновик проверен в тестовом режиме. Бронирование и оплата не созданы.",cancel:"Черновик удалён.",empty:"Нет черновика. Отправьте /booking tour или /booking transfer.",invalid:"Некоторые поля не приняты, проверьте их.",help:"Отправьте /booking tour или /booking transfer. Можно указать несколько полей сразу: Услуга: ..., 2026-12-30, 2 взрослых, без детей, Отель: ..., Тип тура: private, Язык гида: ru. Возраст детей: 8, 10. Не отправляйте личные или платёжные данные. Черновик может исчезнуть при перезапуске.",active:"Черновик уже существует. /booking_status или /booking_cancel.",volatile:"Временный тестовый черновик; не сохранён в Admin. Цена, наличие и оплата не подтверждены."},
- vi:{service:"Dịch vụ",date:"Ngày (YYYY-MM-DD)",adults:"Người lớn",children:"Trẻ em",childAges:"Tuổi trẻ em",pickup:"Điểm đón / khách sạn",dropoff:"Điểm trả",format:"Hình thức",guideLanguage:"Ngôn ngữ HDV",notes:"Ghi chú",title:"Booking nháp — CHỈ THỬ NGHIỆM",missing:"Còn thiếu",saved:"Đã cập nhật bản nháp.",review:"Kiểm tra thông tin, gửi /booking_review để đánh dấu đã duyệt. Chưa gửi Admin.",reviewed:"Đã duyệt bản nháp thử nghiệm. Chưa tạo booking hoặc thanh toán.",cancel:"Đã xóa bản nháp.",empty:"Chưa có bản nháp. Gửi /booking tour hoặc /booking transfer.",invalid:"Một số trường không hợp lệ, vui lòng kiểm tra.",help:"Gửi /booking tour hoặc /booking transfer. Có thể nhập nhiều trường: Dịch vụ: ..., 2026-12-30, 2 người lớn, không có trẻ em, Điểm đón: ..., Hình thức: private, Ngôn ngữ hướng dẫn viên: en. Tuổi trẻ em: 8, 10. Không gửi dữ liệu cá nhân hoặc thanh toán. Bản nháp có thể mất khi máy chủ khởi động lại.",active:"Đang có bản nháp. Dùng /booking_status hoặc /booking_cancel.",volatile:"Bản nháp thử nghiệm tạm thời; chưa lưu Admin. Chưa xác nhận giá, chỗ hoặc thanh toán."}};
+ en:{service:"Service",date:"Date (YYYY-MM-DD)",adults:"Adults",children:"Children",childAges:"Child ages",pickup:"Pickup / hotel",dropoff:"Drop-off",format:"Format",guideLanguage:"Guide language",notes:"Notes",title:"Booking draft — TEST ONLY",missing:"Still needed",saved:"Draft updated.",review:"Review this draft. To mark reviewed, send /booking_review. Nothing is sent to Admin.",reviewed:"Draft reviewed for testing. No booking or payment has been created.",cancel:"Draft deleted.",empty:"No active draft. Send /booking tour or /booking transfer.",invalid:"Some fields were not accepted; please check them.",help:"Send /booking tour or /booking transfer. You can enter several fields in one message. Use Service: ..., 2026-12-30, 2 adults, no children, Pickup: ..., Format: private, Guide language: en. For children use Child ages: 8, 10. No personal or payment details. Draft expires after six hours.",active:"There is already a draft. Use /booking_status or /booking_cancel.",volatile:"Private test draft; not saved to Admin. No price, availability or payment confirmed."},
+ ru:{service:"Услуга",date:"Дата (ГГГГ-ММ-ДД)",adults:"Взрослые",children:"Дети",childAges:"Возраст детей",pickup:"Отель / место встречи",dropoff:"Место назначения",format:"Формат",guideLanguage:"Язык гида",notes:"Пожелания",title:"Черновик бронирования — ТЕСТ",missing:"Нужно уточнить",saved:"Черновик обновлён.",review:"Проверьте данные и отправьте /booking_review. В Admin ничего не отправляется.",reviewed:"Черновик проверен в тестовом режиме. Бронирование и оплата не созданы.",cancel:"Черновик удалён.",empty:"Нет черновика. Отправьте /booking tour или /booking transfer.",invalid:"Некоторые поля не приняты, проверьте их.",help:"Отправьте /booking tour или /booking transfer. Можно указать несколько полей сразу: Услуга: ..., 2026-12-30, 2 взрослых, без детей, Отель: ..., Тип тура: private, Язык гида: ru. Возраст детей: 8, 10. Не отправляйте личные или платёжные данные. Срок хранения черновика — шесть часов.",active:"Черновик уже существует. /booking_status или /booking_cancel.",volatile:"Закрытый тестовый черновик; не сохранён в Admin. Цена, наличие и оплата не подтверждены."},
+ vi:{service:"Dịch vụ",date:"Ngày (YYYY-MM-DD)",adults:"Người lớn",children:"Trẻ em",childAges:"Tuổi trẻ em",pickup:"Điểm đón / khách sạn",dropoff:"Điểm trả",format:"Hình thức",guideLanguage:"Ngôn ngữ HDV",notes:"Ghi chú",title:"Booking nháp — CHỈ THỬ NGHIỆM",missing:"Còn thiếu",saved:"Đã cập nhật bản nháp.",review:"Kiểm tra thông tin, gửi /booking_review để đánh dấu đã duyệt. Chưa gửi Admin.",reviewed:"Đã duyệt bản nháp thử nghiệm. Chưa tạo booking hoặc thanh toán.",cancel:"Đã xóa bản nháp.",empty:"Chưa có bản nháp. Gửi /booking tour hoặc /booking transfer.",invalid:"Một số trường không hợp lệ, vui lòng kiểm tra.",help:"Gửi /booking tour hoặc /booking transfer. Có thể nhập nhiều trường: Dịch vụ: ..., 2026-12-30, 2 người lớn, không có trẻ em, Điểm đón: ..., Hình thức: private, Ngôn ngữ hướng dẫn viên: en. Tuổi trẻ em: 8, 10. Không gửi dữ liệu cá nhân hoặc thanh toán. Bản nháp hết hạn sau sáu giờ.",active:"Đang có bản nháp. Dùng /booking_status hoặc /booking_cancel.",volatile:"Bản nháp thử nghiệm riêng; chưa lưu Admin. Chưa xác nhận giá, chỗ hoặc thanh toán."}};
  function handle(raw,context,lang,now=Date.now()){
  const t=labels[lang]||labels.en, q=String(raw||"").trim(), cmd=q.match(/^\/booking(?:@govietstay_travel_bot)?(?:\s+(tour|transfer))?$/i);
  const command=/^\/booking(?:_status|_review|_cancel)?(?:@govietstay_travel_bot)?(?:\s|$)/i.test(q);
@@ -154,6 +154,18 @@ const GVS_BOOKING_DRAFT = (() => {
  }
  return Object.freeze({handle});
  })();
+
+
+// Restricted owner draft broker: OIDC, no additional Vercel secret, no Admin writes.
+async function bookingStorage(identity,payload){
+ if(!identityPresent(identity))return {ok:false};
+ try{
+ const r=await fetch("https://vscffgnxaexestnayvae.supabase.co/functions/v1/gvs-owner-booking-draft",{method:"POST",headers:{Authorization:"Bearer "+identity,"Content-Type":"application/json"},body:JSON.stringify(payload),redirect:"error",signal:AbortSignal.timeout(4500)});
+ if(!r.ok)return {ok:false,conflict:r.status===409};
+ const b=await r.json();
+ return b?.ok===true&&Number.isSafeInteger(b.version)&&b.version>=0?b:{ok:false};
+ }catch{return {ok:false};}
+}
 
 // Self-contained AI pilot: avoid cross-format serverless module imports.
 const GVS_AI_PILOT = (() => {
@@ -2141,7 +2153,7 @@ export default async function handler(req, res) {
 
       widget_command: "/bana",
       memory_storage: "volatile",
-      booking_draft_preview: "owner_only_volatile_no_admin_write",
+      booking_draft_preview: "owner_only_durable_no_admin_write",
     });
   }
 
@@ -2201,14 +2213,39 @@ export default async function handler(req, res) {
       /^[1-9][0-9]{4,14}$/.test(process.env.GVS_AI_PILOT_TELEGRAM_ID||"") &&
       message.chat?.type === "private" && String(message.from?.id) === process.env.GVS_AI_PILOT_TELEGRAM_ID &&
       String(chatId) === process.env.GVS_AI_PILOT_TELEGRAM_ID;
+    const bookingCommand=/^\/booking(?:_|@|\s|$)/i.test(rawText);
     if (bookingPilot) {
-      const draftReply=GVS_BOOKING_CHAT.handle(rawText,context,lang);
-      if(draftReply){
+      // Reload the authoritative draft on every owner message; no volatile fallback.
+      const oidc=req.headers?.["x-vercel-oidc-token"];
+      const actor=message.from.id;
+      const unavailable={en:"The test draft store is temporarily unavailable. No booking was created. Use /booking_status to check before trying again.",ru:"Хранилище тестовых черновиков временно недоступно. Бронирование не создано. Сначала проверьте /booking_status.",vi:"Kho bản nháp thử nghiệm tạm thời không khả dụng. Chưa tạo booking. Dùng /booking_status để kiểm tra trước khi thử lại."}[lang];
+      const draftSend=async(reply,action)=>{
+        delete context.bookingDraft;
         saveContext(message,context);
-        await sendMessage(chatId,draftReply.text,{reply_to_message_id:message.message_id,allow_sending_without_reply:true});
-        return res.status(200).json({ok:true,action:draftReply.action,language:lang});
+        await sendMessage(chatId,reply,{reply_to_message_id:message.message_id,allow_sending_without_reply:true});
+        return res.status(200).json({ok:true,action,language:lang});
+      };
+      delete context.bookingDraft;
+      const loaded=await bookingStorage(oidc,{op:"load",actor});
+      if(!loaded.ok){
+        if(bookingCommand||Object.keys(GVS_BOOKING_DRAFT.extract(rawText)).length)return draftSend(unavailable,"booking_store_unavailable");
+      }else{
+        const before=loaded.draft||null;
+        if(before)context.bookingDraft=before;
+        const beforeJSON=JSON.stringify(before);
+        const draftReply=GVS_BOOKING_CHAT.handle(rawText,context,lang);
+        if(draftReply){
+          const after=context.bookingDraft||null;
+          if(JSON.stringify(after)!==beforeJSON){
+            const op=after?"save":"clear";
+            const saved=await bookingStorage(oidc,{op,actor,expected:loaded.version,update:update.update_id,...(after?{draft:after}:{})});
+            if(!saved.ok)return draftSend(unavailable,"booking_store_unavailable");
+          }
+          return draftSend(draftReply.text,draftReply.action);
+        }
+        delete context.bookingDraft;
       }
-    } else if (/^\/booking(?:_|@|\s|$)/i.test(rawText)) {
+    } else if (bookingCommand) {
       return res.status(200).json({ok:true,action:"booking_pilot_unavailable"});
     }
     enrichContext(text, context);
