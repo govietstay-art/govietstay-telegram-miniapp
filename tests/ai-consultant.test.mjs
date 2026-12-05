@@ -7,12 +7,15 @@ test('supports English Russian Vietnamese travel planning',()=>{
  for(const [lang,text] of [['en',base.text],['ru','Хочу путешествовать по Вьетнаму'],['vi','Muốn khám phá Việt Nam']])assert.equal(canConsult({...base,lang,text}),true);
 });
 for(const [name,p] of [['pending',{pending:'date'}],['intent',{intent:'price'}],['group',{chatType:'group'}],['unauthenticated',{verified:false}],['payment',{text:'Vietnam payment'}],['visa',{text:'Vietnam visa'}],['medical',{text:'Vietnam medical advice'}],['personal information',{text:'Vietnam contact 123456789'}],['command',{text:'/travel Vietnam'}],['unrelated',{text:'write a poem'}],['disabled',{env:{...env,GVS_AI_ENABLED:'0'}}],['production',{env:{...env,VERCEL_ENV:'production'}}],['missing secret',{env:{...env,TELEGRAM_WEBHOOK_SECRET:''}}]])test('blocks '+name,()=>assert.equal(canConsult({...base,...p}),false));
+const reserve=async()=>true;
 const fake=text=>({status:'completed',output:[{type:'message',content:[{type:'output_text',text}]}]});
 test('bounded request and no conversation storage',async()=>{
  const answer=await consultAI(base,async(url,opts)=>{
  const b=JSON.parse(opts.body);assert.equal(b.model,'gpt-6-luna');assert.equal(b.store,false);assert.equal(b.max_output_tokens,320);assert.deepEqual(Object.keys(JSON.parse(b.input)),['language','question']);return {ok:true,json:async()=>fake('Explore at your own pace.')};
- });assert.equal(answer,'Explore at your own pace.');
+ },undefined,reserve);assert.equal(answer,'Explore at your own pace.');
 });
 test('blocked path does not call OpenAI',async()=>{let calls=0;assert.equal(await consultAI({...base,pending:'date'},async()=>{calls++;}),null);assert.equal(calls,0)});
-test('API 429 and network error fall back',async()=>{assert.equal(await consultAI(base,async()=>({ok:false})),null);assert.equal(await consultAI(base,async()=>{throw Error('mock')}),null)});
+test('API 429 and network error fall back',async()=>{assert.equal(await consultAI(base,async()=>({ok:false}),undefined,reserve),null);assert.equal(await consultAI(base,async()=>{throw Error('mock')},undefined,reserve),null)});
 test('rejects incomplete response, prices and links',()=>{assert.equal(extractText({...fake('Hello'),status:'incomplete'}),null);assert.equal(extractText(fake('100 USD')),null);assert.equal(extractText(fake('https://example.org')),null)});
+
+test('missing or exhausted quota never reaches model',async()=>{let calls=0;const f=async()=>{calls++};assert.equal(await consultAI(base,f,undefined,async()=>false),null);assert.equal(await consultAI(base,f,undefined,async()=>{throw Error('offline')}),null);assert.equal(await consultAI(base,f),null);assert.equal(calls,0)});
