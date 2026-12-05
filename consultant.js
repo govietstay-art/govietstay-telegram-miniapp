@@ -13,6 +13,7 @@ function consultCombo(raw,context,lang,facts,reply=""){
  const f=facts.find(x=>x.id===(explicit||replied||context.activeCombo));if(!f)return null;
  // A new unrelated service is not a continuation of a combo.
  if(!explicit&&!replied&&(/visa|evisa|airport|hotel room|rental|phu quoc|nha trang|atm|mir card|dentist|hospital|виза|трансфер из аэропорта|аренда|фукуок|нячанг|банкомат|стоматолог|больниц/.test(q)))return null;
+ if(!explicit&&!replied&&/weather|погод/.test(q)&&/hue|хюэ|phu quoc|фукуок|nha trang|нячанг/.test(q))return null;
  if(!explicit&&!replied&&(/ba na|bana|cham island|hoi an|hue city|бана|остров чам|хойан|хюэ/.test(q))&&!/weather|rain|cancel|storm|included|погод|дожд|отмен|включ/.test(q))return null;
  if(/book now|reserve now|want to book|how.*pay|payment link|забронировать|хочу заказать|как оплатить|ссылка.*оплат/.test(q))return null;
  let body;

@@ -1818,6 +1818,7 @@ export default async function handler(req, res) {
       memory_hours: 6,
       ai_api_cost: 0,
       widget_command: "/bana",
+      webhook_secret_configured: Boolean(WEBHOOK_SECRET),
       memory_storage: "volatile",
       knowledge_guides: globalThis.GVS_KNOWLEDGE?.guides.length || 0,
       version: process.env.VERCEL_GIT_COMMIT_SHA || "unavailable",
@@ -1832,7 +1833,7 @@ export default async function handler(req, res) {
   }
 
   try {
-    if (WEBHOOK_SECRET && req.headers?.["x-telegram-bot-api-secret-token"] !== WEBHOOK_SECRET) return res.status(403).json({ok:false,error:"Forbidden"});
+    if (!WEBHOOK_SECRET || req.headers?.["x-telegram-bot-api-secret-token"] !== WEBHOOK_SECRET) return res.status(403).json({ok:false,error:"Forbidden"});
     const update = req.body || {};
     const message = update.message;
 
