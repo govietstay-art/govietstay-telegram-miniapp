@@ -1840,10 +1840,10 @@ export default async function handler(req, res) {
       combo_book: true,
       combos: 4,
       memory_hours: 6,
-      ai_mode: "preview_fallback_opt_in",
+      ai_mode: process.env.VERCEL_ENV === "production" ? "owner_pilot_opt_in" : "preview_fallback_opt_in",
       ai_configured: process.env.GVS_AI_ENABLED === "1" &&
-        process.env.VERCEL_ENV === "preview" &&
-        process.env.VERCEL_GIT_COMMIT_REF === "feature/openai-pilot-20261205" &&
+        ((process.env.VERCEL_ENV === "preview" && process.env.VERCEL_GIT_COMMIT_REF === "feature/openai-pilot-20261205") ||
+          (process.env.VERCEL_ENV === "production" && process.env.GVS_AI_MODE === "owner_pilot" && /^[1-9][0-9]{4,14}$/.test(process.env.GVS_AI_PILOT_TELEGRAM_ID || ""))) &&
         Boolean(WEBHOOK_SECRET && process.env.OPENAI_API_KEY &&
           /^https:\/\/[a-z0-9-]+\.upstash\.io\/?$/i.test(process.env.UPSTASH_REDIS_REST_URL || "") &&
           process.env.UPSTASH_REDIS_REST_TOKEN),
@@ -2083,14 +2083,14 @@ export default async function handler(req, res) {
     if (!result && (!intent || intent === "tour") && !context.pendingQuestion) {
       const aiText = await consultAI({
         text: rawText, lang, intent, pending: context.pendingQuestion,
-        activeTopic: context.activeTopic,
+        actorId: message.from?.id, chatId: message.chat?.id, updateId: update.update_id,
         chatType: message.chat?.type,
         verified: Boolean(WEBHOOK_SECRET && req.headers?.["x-telegram-bot-api-secret-token"] === WEBHOOK_SECRET),
         env: process.env
       }, fetch, AbortSignal.timeout(8000));
       if (aiText) {
         result = answer(aiText, null, {}, false);
-        action = "ai_fallback_preview";
+        action = process.env.VERCEL_ENV === "production" ? "ai_owner_pilot" : "ai_fallback_preview";
       }
     }
     if (!result && intent) {
