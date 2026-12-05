@@ -1,0 +1,6 @@
+import test from "node:test";import assert from "node:assert/strict";import "../journey-pq.js";import "../phu-quoc-catalog.js";
+const s=globalThis.GVS_JOURNEY_PQ.suggest,c=globalThis.GVS_PQ_CATALOG,p={city:"pq",budget:"normal",weather:"any",schedule:["sea","honthom","beach"],ages:[],adults:2,interest:"nature",easy:false,arrival:false,departure:false};
+test("at most three matching, quote-only alternatives",()=>{const r=s(p,c);assert.ok(r.length>0&&r.length<=3);assert.ok(r.every(x=>x.priceStatus==="quote_only"));assert.ok(!r.some(x=>["bw-pq-02","bw-pq-09"].includes(x.id)));});
+test("rain, low budget, no usable days, mobility",()=>{for(const q of [{weather:"rain"},{budget:"low"},{schedule:["sea"],arrival:true},{easy:true},{city:"dn"}])assert.deepEqual(s({...p,...q},c),[]);});
+test("young children suppress risky water and high effort offers",()=>{const r=s({...p,ages:[3]},c);assert.ok(r.every(x=>x.id==="bw-pq-17"));});
+test("Jeep capacity respected",()=>{assert.ok(!s({...p,adults:4,schedule:["grand"],interest:"nature"},c).some(x=>x.id==="bw-pq-13"));});
