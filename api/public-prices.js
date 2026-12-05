@@ -1,0 +1,2 @@
+import "../price-catalog.js";
+export default async function handler(req,res){res.setHeader("Cache-Control","no-store");res.setHeader("X-Content-Type-Options","nosniff");if(req.method!=="GET")return res.status(405).json({ok:false});const d=await globalThis.GVS_LIVE_PRICES.refresh();if(!d)return res.status(503).json({ok:false,error:"price_unavailable"});return res.status(200).json({...d,version:1,currency:"VND",source:"https://www.govietstay.com/ru",quoteType:"reference_only"});}

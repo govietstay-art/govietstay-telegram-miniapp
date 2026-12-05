@@ -1,5 +1,8 @@
 import "../learning-engine.js";
 import "../consultant.js";
+import "../price-catalog.js";
+const livePrices=()=>globalThis.GVS_LIVE_PRICES.current();
+const priceUnavailable=lang=>({vi:"Giá hiện cần xác nhận trực tiếp với GoVietStay.",en:"Current price requires confirmation with GoVietStay.",ru:"Актуальную цену уточнит команда GoVietStay."}[lang]);
 const BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN;
 
 if (!BOT_TOKEN) {
@@ -29,39 +32,37 @@ globalThis.__DAO_BRAIN_V7_CONVERSATIONS__ = conversations;
 const PRICE_BOOK = {
   bana: {
     type: "from",
-    publicPrice: 1550000,
+    get publicPrice(){return livePrices()?livePrices().tours.bana.adult:null},
     currency: "VND",
     unit: "person",
     notes: {
-      vi: "Giá tour từ 1.550.000 VND/người. Vé cáp treo lẻ: người lớn 980.000 VND; trẻ em cao từ 1m đến dưới 1,4m: 780.000 VND. Gói cáp treo + buffet: người lớn 1.280.000 VND, trẻ em 980.000 VND. Giá tham khảo, cần xác nhận theo ngày đi.",
-      en: "Tour price starts from 1,550,000 VND per person. Cable-car ticket only: adult 980,000 VND; child 1m to under 1.4m: 780,000 VND. Cable car + buffet: adult 1,280,000 VND, child 980,000 VND. Reference prices; confirm for your travel date.",
-      ru: "Стоимость тура — от 1 550 000 VND с человека. Только канатная дорога: взрослый 980 000 VND; ребёнок ростом от 1 м до 1,4 м (не включительно): 780 000 VND. Канатная дорога + шведский стол: взрослый 1 280 000 VND, ребёнок 980 000 VND. Цены ориентировочные, уточняются на дату поездки.",
+      get vi(){return livePrices()?`Giá tour từ ${livePrices().tours.bana.adult.toLocaleString("vi-VN")} VND/người. Vé cáp treo lẻ: người lớn 980.000 VND; trẻ em cao từ 1m đến dưới 1,4m: 780.000 VND. Gói cáp treo + buffet: người lớn 1.280.000 VND, trẻ em 980.000 VND. Giá tham khảo, cần xác nhận theo ngày đi.`:priceUnavailable("vi");},
+      get en(){return livePrices()?`Tour price starts from ${livePrices().tours.bana.adult.toLocaleString("en-US")} VND per person. Cable-car ticket only: adult 980,000 VND; child 1m to under 1.4m: 780,000 VND. Cable car + buffet: adult 1,280,000 VND, child 980,000 VND. Reference prices; confirm for your travel date.`:priceUnavailable("en");},
+      get ru(){return livePrices()?`Стоимость тура — от ${livePrices().tours.bana.adult.toLocaleString("ru-RU")} VND с человека. Только канатная дорога: взрослый 980 000 VND; ребёнок ростом от 1 м до 1,4 м (не включительно): 780 000 VND. Канатная дорога + шведский стол: взрослый 1 280 000 VND, ребёнок 980 000 VND. Цены ориентировочные, уточняются на дату поездки.`:priceUnavailable("ru");},
     },
   },
 
   cham: {
-    type: "tiered",
+    type: "from",
     currency: "VND",
-    sharedAdult: 950000,
-    sharedChild: 750000,
-    privateAdult: 1350000,
-    privateChild: 1050000,
+    get sharedAdult(){return livePrices()?livePrices().tours.cham.adult:null},
+    get sharedChild(){return livePrices()?livePrices().tours.cham.child:null},
     notes: {
-      vi: "Tour ghép: người lớn 950.000 VND, trẻ em 750.000 VND. Tour riêng: người lớn 1.350.000 VND, trẻ em 1.050.000 VND. Chuyến đi phụ thuộc tình trạng biển và quyết định của cảng.",
-      en: "Shared tour: adult 950,000 VND, child 750,000 VND. Private tour: adult 1,350,000 VND, child 1,050,000 VND. The trip depends on sea conditions and port approval.",
-      ru: "Групповой тур: взрослый 950 000 VND, ребёнок 750 000 VND. Частный тур: взрослый 1 350 000 VND, ребёнок 1 050 000 VND. Поездка зависит от состояния моря и разрешения порта.",
+      get vi(){return livePrices()?`Tour ghép người lớn từ ${livePrices().tours.cham.adult.toLocaleString("vi-VN")} VND/người. Giá trẻ em, tour riêng và hướng dẫn viên tiếng Nga cần xác nhận. Chuyến đi phụ thuộc tình trạng biển và quyết định của cảng.`:priceUnavailable("vi");},
+      get en(){return livePrices()?`Shared tour starts from ${livePrices().tours.cham.adult.toLocaleString("en-US")} VND per adult. Child rates, private tours and Russian-speaking guides require confirmation. The trip depends on sea conditions and port approval.`:priceUnavailable("en");},
+      get ru(){return livePrices()?`Групповой тур — от ${livePrices().tours.cham.adult.toLocaleString("ru-RU")} VND за взрослого. Детские цены, индивидуальные туры и русскоговорящий гид уточняются. Поездка зависит от состояния моря и разрешения порта.`:priceUnavailable("ru");},
     },
   },
 
   hoian: {
     type: "from",
-    publicPrice: 1250000,
+    get publicPrice(){return livePrices()?livePrices().tours.hoian.adult:null},
     currency: "VND",
     unit: "person",
     notes: {
-      vi: "Combo Rừng dừa thuyền thúng + Phố cổ Hội An từ 1.250.000 VND/người.",
-      en: "Coconut Forest basket boat + Hoi An Ancient Town starts from 1,250,000 VND per person.",
-      ru: "Кокосовый лес с лодкой-корзиной + Старый город Хойана — от 1 250 000 VND с человека.",
+      get vi(){return livePrices()?`Tour thuyền thúng Rừng dừa từ ${livePrices().tours.hoian.adult.toLocaleString("vi-VN")} VND/người. Nếu muốn kết hợp Phố cổ Hội An, vui lòng xác nhận chương trình và giá.`:priceUnavailable("vi");},
+      get en(){return livePrices()?`Coconut Forest basket boat tour starts from ${livePrices().tours.hoian.adult.toLocaleString("en-US")} VND per person. A combined Old Town itinerary and price require confirmation.`:priceUnavailable("en");},
+      get ru(){return livePrices()?`Кокосовый лес с лодкой-корзиной — от ${livePrices().tours.hoian.adult.toLocaleString("ru-RU")} VND с человека. Маршрут со Старым городом Хойана и его цена уточняются.`:priceUnavailable("ru");},
     },
   },
 
@@ -100,9 +101,9 @@ const COMBO_BOOK = {
     id: "combo1",
     code: "COMBO 1",
     duration: { days: 2, nights: 1 },
-    pricePerPerson: 2660000,
-    individualTotal: 2800000,
-    savingPerPerson: 140000,
+    get pricePerPerson(){return livePrices()?livePrices().combos.combo1.price:null},
+    get individualTotal(){return livePrices()?livePrices().combos.combo1.price + livePrices().combos.combo1.saving:null},
+    get savingPerPerson(){return livePrices()?livePrices().combos.combo1.saving:null},
     discountPercent: 5,
     tours: ["bana", "hoian"],
     aliases: [
@@ -131,9 +132,9 @@ const COMBO_BOOK = {
     id: "combo2",
     code: "COMBO 2",
     duration: { days: 2, nights: 1 },
-    pricePerPerson: 2090000,
-    individualTotal: 2200000,
-    savingPerPerson: 110000,
+    get pricePerPerson(){return livePrices()?livePrices().combos.combo2.price:null},
+    get individualTotal(){return livePrices()?livePrices().combos.combo2.price + livePrices().combos.combo2.saving:null},
+    get savingPerPerson(){return livePrices()?livePrices().combos.combo2.saving:null},
     discountPercent: 5,
     tours: ["cham", "hoian"],
     aliases: [
@@ -163,9 +164,9 @@ const COMBO_BOOK = {
     id: "combo3",
     code: "COMBO 3",
     duration: { days: 3, nights: 2 },
-    pricePerPerson: 3500000,
-    individualTotal: 3750000,
-    savingPerPerson: 250000,
+    get pricePerPerson(){return livePrices()?livePrices().combos.combo3.price:null},
+    get individualTotal(){return livePrices()?livePrices().combos.combo3.price + livePrices().combos.combo3.saving:null},
+    get savingPerPerson(){return livePrices()?livePrices().combos.combo3.saving:null},
     discountPercent: 6.5,
     tours: ["bana", "cham", "hoian"],
     aliases: [
@@ -196,9 +197,9 @@ const COMBO_BOOK = {
     id: "combo4",
     code: "COMBO 4",
     duration: { days: 3, nights: 2 },
-    pricePerPerson: 3995000,
-    individualTotal: 4250000,
-    savingPerPerson: 255000,
+    get pricePerPerson(){return livePrices()?livePrices().combos.combo4.price:null},
+    get individualTotal(){return livePrices()?livePrices().combos.combo4.price + livePrices().combos.combo4.saving:null},
+    get savingPerPerson(){return livePrices()?livePrices().combos.combo4.saving:null},
     discountPercent: 6,
     tours: ["bana", "hoian", "hue"],
     aliases: [
@@ -251,6 +252,7 @@ function comboPriceAnswer(comboId, lang, guestCount = null) {
   const combo = COMBO_BOOK[comboId];
 
   if (!combo) return null;
+  if (!livePrices()) return answer(priceUnavailable(lang), null, {comboId}, true);
 
   // A party may include children or different inclusions; never produce an exact total from headcount alone.
 
@@ -1890,6 +1892,7 @@ export default async function handler(req, res) {
       clearPending(context);
       openConversation(context);
       saveContext(message, context);
+      await globalThis.GVS_LIVE_PRICES.refresh();
       const action = await sendBanaEstimate(chatId, lang, context);
       return res.status(200).json({ ok: true, action, language: lang });
     }
@@ -2017,6 +2020,7 @@ export default async function handler(req, res) {
     }
 
     await sendTyping(chatId);
+    await globalThis.GVS_LIVE_PRICES.refresh();
 
     if (shouldInterruptPending(intent, text, context)) {
       clearPending(context);
