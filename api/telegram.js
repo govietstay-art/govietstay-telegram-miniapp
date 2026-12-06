@@ -1,95 +1,12 @@
 import "../learning-engine.js";
 import "../consultant.js";
+import "../shared-knowledge.js";
 
 // Public deterministic low-risk travel knowledge; no GPT or payment actions.
 const GVS_PUBLIC_LOCAL = (()=>{
 // Curated, source-checked adaptations of staged research. Original records remain immutable and pending.
-const records=[
-  {
-    "id": "P2-S3-009",
-    "city": "nt",
-    "category": "supermarket",
-    "source": "https://lottemart.com.vn/he-thong/",
-    "vi": "LOTTE MART Nha Trang: 58 đường 23/10; Gold Coast: 3–4, 01 Trần Hưng Đạo.",
-    "en": "LOTTE MART Nha Trang: 58 23/10 Street; Gold Coast: floors 3–4, 1 Trần Hưng Đạo.",
-    "ru": "LOTTE MART Nha Trang: ул. 23/10, 58; Gold Coast: этажи 3–4, Trần Hưng Đạo, 1.",
-    "checked": "2026-12-06",
-    "reviewBy": "2027-01-05",
-    "status": "source_checked_adaptation"
-  },
-  {
-    "id": "P2-S3-010",
-    "city": "dn",
-    "category": "supermarket",
-    "source": "https://lottemart.com.vn/he-thong/",
-    "vi": "LOTTE MART Đà Nẵng: 06 Nại Nam.",
-    "en": "LOTTE MART Da Nang: 6 Nại Nam.",
-    "ru": "LOTTE MART Da Nang: Nại Nam, 6.",
-    "checked": "2026-12-06",
-    "reviewBy": "2027-01-05",
-    "status": "source_checked_adaptation"
-  },
-  {
-    "id": "P2-S3-011",
-    "city": "mn",
-    "category": "supermarket",
-    "source": "https://lottemart.com.vn/he-thong/",
-    "vi": "LOTTE MART Phan Thiết: KDC Hùng Vương I, Phú Thủy. Siêu thị ở Phan Thiết, không phải Mũi Né.",
-    "en": "LOTTE MART Phan Thiet: Hùng Vương I residential area, Phú Thủy. It is in Phan Thiet, not Mui Ne.",
-    "ru": "LOTTE MART Phan Thiet: жилой квартал Hùng Vương I, Phú Thủy. Это в Фантьете, не в Муйне.",
-    "checked": "2026-12-06",
-    "reviewBy": "2027-01-05",
-    "status": "source_checked_adaptation"
-  },
-  {
-    "id": "P2-S3-012",
-    "city": "sg",
-    "category": "supermarket",
-    "source": "https://lottemart.com.vn/he-thong/",
-    "vi": "LOTTE MART Quận 11: tầng 1–5, EverRich, 968 đường 3 Tháng 2.",
-    "en": "LOTTE MART District 11: floors 1–5, EverRich, 968 3 Tháng 2 Street.",
-    "ru": "LOTTE MART Quận 11: этажи 1–5, EverRich, ул. 3 Tháng 2, 968.",
-    "checked": "2026-12-06",
-    "reviewBy": "2027-01-05",
-    "status": "source_checked_adaptation"
-  },
-  {
-    "id": "P2-S3-013",
-    "city": "hn",
-    "category": "supermarket",
-    "source": "https://lottemart.com.vn/he-thong/",
-    "vi": "LOTTE MART West Lake: B1, LOTTE MALL Hà Nội, 272 Võ Chí Công; lối vào 683 Lạc Long Quân.",
-    "en": "LOTTE MART West Lake: B1, LOTTE MALL Hanoi, 272 Võ Chí Công; entrance at 683 Lạc Long Quân.",
-    "ru": "LOTTE MART West Lake: этаж B1, LOTTE MALL Hà Nội, Võ Chí Công, 272; вход с Lạc Long Quân, 683.",
-    "checked": "2026-12-06",
-    "reviewBy": "2027-01-05",
-    "status": "source_checked_adaptation"
-  },
-  {
-    "id": "P2-S3-008",
-    "city": "national",
-    "category": "food_delivery",
-    "source": "https://www.grab.com/vn/en/food/",
-    "checked": "2026-12-06",
-    "reviewBy": "2027-01-05",
-    "status": "source_checked_adaptation",
-    "en": "Open Grab, choose Food and enter your delivery address. The app shows restaurants serving that address. Check available payment methods at checkout; cash on delivery is an option where offered.",
-    "ru": "Откройте Grab, выберите Food и укажите адрес доставки. Приложение покажет доступные рестораны. Способы оплаты проверьте при оформлении заказа; наличные при получении возможны, если этот вариант доступен.",
-    "vi": "Mở Grab, chọn Food và nhập địa chỉ giao hàng. Ứng dụng hiển thị quán phục vụ địa chỉ đó. Kiểm tra cách thanh toán khi đặt; có thể chọn tiền mặt nếu ứng dụng hỗ trợ."
-  },
-  {
-    "id": "P2-S4-020",
-    "city": "national",
-    "category": "sim",
-    "source": "https://tourist.viettel.vn/",
-    "checked": "2026-12-06",
-    "reviewBy": "2027-01-05",
-    "status": "source_checked_adaptation",
-    "en": "Viettel has an official tourist SIM registration portal. It requests passport and portrait photos, email and plan selection. Submit identity documents only through the verified operator channel, never this chat. Check current plans and eSIM availability with Viettel.",
-    "ru": "У Viettel есть официальный портал оформления SIM для туристов. Он запрашивает фото паспорта, портретное фото, email и выбор тарифа. Передавайте документы только через официальный канал оператора, не в этом чате. Уточните актуальные тарифы и наличие eSIM у Viettel.",
-    "vi": "Viettel có cổng đăng ký SIM du lịch chính thức, yêu cầu ảnh hộ chiếu, ảnh chân dung, email và chọn gói. Chỉ cung cấp giấy tờ qua kênh chính thức của nhà mạng, không gửi vào chat này. Kiểm tra gói hiện tại và khả năng cung cấp eSIM với Viettel."
-  }
-];
+const shared=globalThis.GVS_SHARED_KNOWLEDGE;
+const records=(shared?.records||[]).filter(x=>x.kind==="local");
 
 const normalize=q=>String(q||"").normalize("NFC").toLowerCase().replace(/ё/g,"е").trim();
 const cityRules=[["nt",/nha trang|nhatrang|нячанг/],["dn",/da nang|danang|дананг|đà nẵng/],["mn",/mui ne|muine|муйн|фантьет|phan thiet|mũi né|phan thiết/],["sg",/saigon|sai gon|ho chi minh|hcmc|сайгон|хошимин|сài gòn|hồ chí minh/],["hn",/hanoi|ha noi|ханой|ханое|hà nội/],["pq",/phu quoc|фукуок|phú quốc/],["ha",/hoi an|хойан|hội an/],["hue",/\bhue\b|хюэ|huế/],["ht",/ho tram|hồ tràm|хочам/]];
@@ -112,16 +29,12 @@ function lookupLocalKnowledge(q,locale,now=Date.now()){
 }
 function knowledgeInventory(){return records.map(({id,category,city,checked,reviewBy,status,source})=>({id,category,city,checked,reviewBy,status,source}));}
 
-const daily=[{"id":"p3-temple-dress","source":"https://vietnam.travel/faqs/","checked":"2026-12-06","reviewBy":"2027-03-06","en":"Cover shoulders and knees; carry a light scarf. Check entrance signs; remove hats and footwear where required. Check whether photography is allowed inside the shrine. ","ru":"Закройте плечи и колени; возьмите лёгкий платок. У входа проверьте правила: снимите головной убор и обувь там, где это требуется. Уточните, разрешена ли съёмка внутри святилища. ","vi":"Che vai và đầu gối khi vào đền chùa. Mang khăn nhẹ, xem nội quy ở lối vào, bỏ mũ hoặc giày dép khi được yêu cầu và kiểm tra quy định chụp ảnh."},{"id":"p3-tipping","source":"https://vietnam.travel/things-to-do/currency-and-payments-vietnam/","checked":"2026-12-06","reviewBy":"2027-03-06","en":"Tipping is generally voluntary; cafés and restaurants do not expect it but may appreciate it. Tipping is more common for private guides and beauty services. Check the bill and decide whether to add a gratuity. Do not confuse a voluntary tip with a disclosed service charge.","ru":"Чаевые обычно добровольны; в кафе и ресторанах их не ожидают, но могут оценить. Чаевые чаще встречаются у частных гидов и в салонах красоты. Проверьте счёт и решите сами, хотите ли добавить благодарность. Не путайте добровольные чаевые с заранее оговорённой платой за обслуживание.","vi":"Tiền tip thường tự nguyện. Việc tip phổ biến hơn với hướng dẫn viên riêng và spa. Kiểm tra hóa đơn; phân biệt tiền tip với phí dịch vụ đã thỏa thuận."},{"id":"p3-vegetarian","source":"https://vietnam.travel/faqs/","checked":"2026-12-06","reviewBy":"2027-03-06","en":"Look for Chay signs, which indicate vegetarian food. Look for tofu, vegetables, rice or noodle dishes. If you are vegan, confirm sauce and broth ingredients separately. Do not treat Chay as an allergen-free guarantee.","ru":"Ищите вывески Chay — так обозначают вегетарианскую еду. Попробуйте блюда с тофу, овощами, рисом или лапшой. Если вы веган, уточните состав соуса и бульона отдельно. Не считайте слово Chay гарантией отсутствия всех аллергенов.","vi":"Tìm biển Chay và các món đậu phụ, rau, cơm hoặc mì. Nếu ăn thuần chay, hỏi kỹ thành phần nước dùng và nước sốt. Có thể nói 'Tôi ăn chay'. Chữ Chay không bảo đảm không có chất gây dị ứng."}];
+const daily=(shared?.records||[]).filter(x=>x.kind==="culture"&&x.status==="source_checked_adaptation");
 
 function lookupDailyCulture(q,lang,now=Date.now()){
  if(typeof q!=="string"||q.length<5||q.length>500||!["en","ru","vi"].includes(lang)||q.startsWith("/")||/https?:|@|\d{5,}|password|passport|visa|emergency|allerg|anaphyl|allergy|аллерг|dị ứng|виза|паспорт|hộ chiếu|khẩn cấp|refund|booking|deposit|discount|price|how much|стоимост|цен[аыу]|скид|оплат|брони|giá|bao nhiêu|tiền cọc|thanh toán/i.test(q))return null;
  const n=q.normalize("NFC").toLowerCase().replace(/ё/g,"е");
- const matches=[
- ["p3-temple-dress",/(temple|pagoda).*(wear|dress|clothing|clothes)|(wear|dress|clothing|clothes).*(temple|pagoda)|(храм|пагод).*(одежд|одев)|(одежд|одев).*(храм|пагод)|(đền|chùa).*(mặc|trang phục)|(mặc|trang phục).*(đền|chùa)/i],
- ["p3-tipping",/\btipping\b|\bgratuity\b|\btips?\s+(?:in vietnam|the guide|a guide|the driver)|\b(?:do i|should i|need to)\s+tip\b|чаев|tiền tip|tiền boa|tiền típ/i],
- ["p3-vegetarian",/vegetarian|vegan|вегетариан|веган|ăn chay|đồ chay|món chay|thuần chay/i]
- ].filter(([,r])=>r.test(n));
+ const matches=daily.filter(row=>{try{return typeof row.match==="string"&&row.match.length<=1000&&new RegExp(row.match,"i").test(n)}catch{return false}}).map(row=>[row.id]);
  if(matches.length!==1)return null;
  // Do not substitute general culture for a concrete venue/medical recommendation.
  if(/where.*(?:restaurant|cafe)|nearest|near me|recommend.*restaurant|где.*ресторан|ближайш|quán nào|gần tôi|ở đâu.*quán/i.test(n))return null;
@@ -2202,7 +2115,7 @@ export default async function handler(req, res) {
       owner_trip_memory: "supabase_oidc_pilot",
       customer_natural_conversation: "explicit_opt_in_private",
       customer_ai_beta: process.env.VERCEL_ENV==="production"&&process.env.GVS_AI_MODE==="owner_pilot"&&process.env.GVS_AI_ENABLED==="1"&&process.env.GVS_AI_PUBLIC_BETA!=="0"&&Boolean(WEBHOOK_SECRET&&process.env.OPENAI_API_KEY) ? "public_opt_in" : "off",
-      local_knowledge_release: "20261206_v2_10_source_checked_records",
+      local_knowledge_release: globalThis.GVS_SHARED_KNOWLEDGE?.version||"unavailable",
     });
   }
 
