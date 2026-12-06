@@ -9,7 +9,7 @@ let results=[];
 function check(name,ok,extra){results.push({name,ok:Boolean(ok),...(ok?{}:{extra})});}
 const now=Date.parse("2026-12-06T02:00:00Z"),expired=Date.parse("2027-03-07T02:00:00Z");
 class FixedDate extends Date{constructor(...args){super(...(args.length?args:[now]))}static now(){return now}}
-function instance(env,tripDb={version:0,facts:null}){let calls=[];let payloads=[];let aiInputs=[];let storageOps=[];let context={};let fetcher=async(url,opts)=>{let u=String(url);if(u.startsWith("https://api.telegram.org/botmock/")){calls.push(u.split("/").at(-1));payloads.push(JSON.parse(opts.body));return {ok:true,json:async()=>({ok:true,result:{message_id:1}})}}if(u.endsWith("/gvs-owner-booking-draft")){let p=JSON.parse(opts.body);storageOps.push(p.op);if(p.op!=="load")throw Error("Unexpected booking mutation");return {ok:true,json:async()=>({ok:true,version:0,draft:null})}}if(u.endsWith("/gvs-owner-trip-context")){let p=JSON.parse(opts.body);if(tripDb.offline)return {ok:false,status:503};if(p.op==="load")return {ok:true,json:async()=>({ok:true,version:tripDb.version,facts:tripDb.facts})};if(p.expected!==tripDb.version)return {ok:false,status:409};tripDb.version++;tripDb.facts=p.op==="save"?p.facts:null;return {ok:true,json:async()=>({ok:true,version:tripDb.version})}}if(u.endsWith("/gvs-ai-quota")){return {ok:true,json:async()=>({ok:true,reserved:true})}}if(u==="https://api.openai.com/v1/responses"){aiInputs.push(JSON.parse(JSON.parse(opts.body).input));return {ok:true,json:async()=>({status:"completed",output:[{type:"message",content:[{type:"output_text",text:"Day 1 — Coast. Enjoy quiet beach walks."}]}]})}}calls.push("unexpected");throw Error("Unexpected network request")};let o=make({env:{TELEGRAM_BOT_TOKEN:"mock",VERCEL_ENV:"production",GVS_AI_ENABLED:"0",...env}},fetcher,{error(){},warn(){},info(){},log(){}},context,{timeout:()=>undefined},FixedDate);return {...o,calls,payloads,aiInputs,storageOps};}
+function instance(env,tripDb={version:0,facts:null},guestDb=new Map()){let calls=[];let payloads=[];let aiInputs=[];let storageOps=[];let context={};let fetcher=async(url,opts)=>{let u=String(url);if(u.startsWith("https://api.telegram.org/botmock/")){calls.push(u.split("/").at(-1));payloads.push(JSON.parse(opts.body));return {ok:true,json:async()=>({ok:true,result:{message_id:1}})}}if(u.endsWith("/gvs-owner-booking-draft")){let p=JSON.parse(opts.body);storageOps.push(p.op);if(p.op!=="load")throw Error("Unexpected booking mutation");return {ok:true,json:async()=>({ok:true,version:0,draft:null})}}if(u.endsWith("/gvs-owner-trip-context")){let p=JSON.parse(opts.body);if(tripDb.offline)return {ok:false,status:503};if(p.op==="load")return {ok:true,json:async()=>({ok:true,version:tripDb.version,facts:tripDb.facts})};if(p.expected!==tripDb.version)return {ok:false,status:409};tripDb.version++;tripDb.facts=p.op==="save"?p.facts:null;return {ok:true,json:async()=>({ok:true,version:tripDb.version})}}if(u.endsWith("/gvs-guest-ai-session")){let p=JSON.parse(opts.body);let s=guestDb.get(p.actor)||{version:0,facts:null,enabled:false,calls:0,last:-1};if(p.op==="load")return {ok:true,json:async()=>({ok:true,version:s.version,facts:s.facts,enabled:s.enabled})};if(p.expected!==s.version||(p.op==="save"?p.update!==s.last:p.update<=s.last))return {ok:false,status:409};if(p.op==="reserve"||p.op==="once"){if(s.calls>=5||(p.op==="reserve"&&!s.enabled))return {ok:false,status:400};s.calls++;}if(p.op==="on"){s.enabled=true;s.facts=null}if(p.op==="off"){s.enabled=false;s.facts=null}if(p.op==="clear")s.facts=null;if(p.op==="save"){if(!s.enabled)return {ok:false,status:403};s.facts=p.facts;}else s.last=p.update;s.version++;guestDb.set(p.actor,s);return {ok:true,json:async()=>({ok:true,version:s.version})}}if(u.endsWith("/gvs-ai-quota")){return {ok:true,json:async()=>({ok:true,reserved:true})}}if(u==="https://api.openai.com/v1/responses"){aiInputs.push(JSON.parse(JSON.parse(opts.body).input));return {ok:true,json:async()=>({status:"completed",output:[{type:"message",content:[{type:"output_text",text:"Day 1 — Coast. Enjoy quiet beach walks."}]}]})}}calls.push("unexpected");throw Error("Unexpected network request")};let o=make({env:{TELEGRAM_BOT_TOKEN:"mock",VERCEL_ENV:"production",GVS_AI_ENABLED:"0",...env}},fetcher,{error(){},warn(){},info(){},log(){}},context,{timeout:()=>undefined},FixedDate);return {...o,calls,payloads,aiInputs,storageOps};}
 async function invoke(i,method,headers={},msg="Hello",id=12345,type="private",updateId=123){let status,body;let res={status(n){status=n;return this},json(o){body=o;return o}};await i.handler({method,headers,body:{update_id:updateId,message:{message_id:1,text:msg,chat:{id,type},from:{id,language_code:"en",first_name:"Test"}}}},res);return {status,body,calls:[...i.calls]}}
 let i,x;
 i=instance({VERCEL_ENV:"preview"});x=await invoke(i,"POST",{});check("missing preview secret fails closed",x.status===403&&x.calls.length===0,x);
@@ -135,6 +135,31 @@ const missingSecret=instance({...ownerEnv,TELEGRAM_WEBHOOK_SECRET:""});
 const missing=await invoke(missingSecret,"POST",{},"/ai "+sky,98765,"private",308);
 check("production missing secret fails closed",missing.status===503&&missingSecret.aiInputs.length===0,missing);
 check("beta never calls booking store",guest.storageOps.length===0);
+
+const gdb=new Map(),g1=instance(ownerEnv,{version:0,facts:null},gdb);
+const on=await invoke(g1,"POST",ownerHeaders,"/ai_on",45678,"private",400);
+check("guest opt-in command",on.body?.action==="guest_ai_on"&&gdb.get(45678)?.enabled===true&&g1.aiInputs.length===0,on);
+const gfirst=await invoke(g1,"POST",ownerHeaders,initial,45678,"private",401);
+check("natural guest first question",gfirst.body?.action==="ai_customer_natural"&&gdb.get(45678)?.facts?.days===3,gfirst);
+const g2=instance(ownerEnv,{version:0,facts:null},gdb);
+const gnext=await invoke(g2,"POST",ownerHeaders,follow,45678,"private",402);
+check("guest cold instance retains context",gnext.body?.action==="ai_customer_natural"&&g2.aiInputs[0]?.trip_context?.days===3&&g2.aiInputs[0]?.trip_context?.preferences.includes("sea"),gnext);
+const isolated=await invoke(g2,"POST",ownerHeaders,follow,45679,"private",403);
+check("different customer cannot use context",isolated.body?.action!=="ai_customer_natural"&&g2.aiInputs.length===1,isolated);
+const cleared=await invoke(g2,"POST",ownerHeaders,"/forget_trip",45678,"private",404);
+check("guest forget clears facts but keeps consent",cleared.body?.action==="guest_ai_clear"&&gdb.get(45678)?.facts===null&&gdb.get(45678)?.enabled,cleared);
+await invoke(g2,"POST",ownerHeaders,sky,45678,"private",405);
+await invoke(g2,"POST",ownerHeaders,sky,45678,"private",406);
+await invoke(g2,"POST",ownerHeaders,sky,45678,"private",407);
+const sixth=await invoke(g2,"POST",ownerHeaders,sky,45678,"private",408);
+check("guest five-request cap blocks sixth",sixth.body?.action!=="ai_customer_natural"&&gdb.get(45678)?.calls===5,sixth);
+const explicitSixth=await invoke(g2,"POST",ownerHeaders,"/ai "+sky,45678,"private",409);
+check("explicit command cannot bypass guest cap",explicitSixth.body?.action==="beta_no_answer",explicitSixth);
+const goff=await invoke(g2,"POST",ownerHeaders,"/ai_off",45678,"private",410);
+check("guest off clears and disables",goff.body?.action==="guest_ai_off"&&gdb.get(45678)?.facts===null&&!gdb.get(45678)?.enabled,goff);
+const afterOff=await invoke(g2,"POST",ownerHeaders,sky,45678,"private",411);
+check("natural AI disabled after opt-out",afterOff.body?.action!=="ai_customer_natural",afterOff);
+check("no guest booking mutations",g1.storageOps.length===0&&g2.storageOps.length===0);
 return results;
 })();
 for(const r of results)test(r.name,()=>assert.equal(r.ok,true,JSON.stringify(r.extra)));
