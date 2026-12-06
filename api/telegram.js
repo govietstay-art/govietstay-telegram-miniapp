@@ -353,7 +353,7 @@ function supportPreview(raw,locale="en"){
 return Object.freeze({supportPreview,planCustomerCare});
 })();
 
-const GVS_VERIFIED_LOCAL = (()=>{
+const GVS_PUBLIC_LOCAL = (()=>{
 // Curated, source-checked adaptations of staged research. Original records remain immutable and pending.
 const records=[
   {
@@ -397,9 +397,9 @@ const records=[
     "city": "sg",
     "category": "supermarket",
     "source": "https://lottemart.com.vn/he-thong/",
-    "vi": "LOTTE MART Phú Thọ: tầng 1–5, EverRich, 968 đường 3 Tháng 2.",
-    "en": "LOTTE MART Phu Tho: floors 1–5, EverRich, 968 3 Tháng 2 Street.",
-    "ru": "LOTTE MART Phú Thọ: этажи 1–5, EverRich, ул. 3 Tháng 2, 968.",
+    "vi": "LOTTE MART Quận 11: tầng 1–5, EverRich, 968 đường 3 Tháng 2.",
+    "en": "LOTTE MART District 11: floors 1–5, EverRich, 968 3 Tháng 2 Street.",
+    "ru": "LOTTE MART Quận 11: этажи 1–5, EverRich, ул. 3 Tháng 2, 968.",
     "checked": "2026-12-06",
     "reviewBy": "2027-01-05",
     "status": "source_checked_adaptation"
@@ -463,7 +463,24 @@ function lookupLocalKnowledge(q,locale,now=Date.now()){
 }
 function knowledgeInventory(){return records.map(({id,category,city,checked,reviewBy,status,source})=>({id,category,city,checked,reviewBy,status,source}));}
 
-return Object.freeze({lookupLocalKnowledge,knowledgeInventory});
+const daily=[{"id":"p3-temple-dress","source":"https://vietnam.travel/faqs/","checked":"2026-12-06","reviewBy":"2027-03-06","en":"Cover shoulders and knees; carry a light scarf. Check entrance signs; remove hats and footwear where required. Check whether photography is allowed inside the shrine. ","ru":"Закройте плечи и колени; возьмите лёгкий платок. У входа проверьте правила: снимите головной убор и обувь там, где это требуется. Уточните, разрешена ли съёмка внутри святилища. ","vi":"Che vai và đầu gối khi vào đền chùa. Mang khăn nhẹ, xem nội quy ở lối vào, bỏ mũ hoặc giày dép khi được yêu cầu và kiểm tra quy định chụp ảnh."},{"id":"p3-tipping","source":"https://vietnam.travel/things-to-do/currency-and-payments-vietnam/","checked":"2026-12-06","reviewBy":"2027-03-06","en":"Tipping is generally voluntary; cafés and restaurants do not expect it but may appreciate it. Tipping is more common for private guides and beauty services. Check the bill and decide whether to add a gratuity. Do not confuse a voluntary tip with a disclosed service charge.","ru":"Чаевые обычно добровольны; в кафе и ресторанах их не ожидают, но могут оценить. Чаевые чаще встречаются у частных гидов и в салонах красоты. Проверьте счёт и решите сами, хотите ли добавить благодарность. Не путайте добровольные чаевые с заранее оговорённой платой за обслуживание.","vi":"Tiền tip thường tự nguyện. Việc tip phổ biến hơn với hướng dẫn viên riêng và spa. Kiểm tra hóa đơn; phân biệt tiền tip với phí dịch vụ đã thỏa thuận."},{"id":"p3-vegetarian","source":"https://vietnam.travel/faqs/","checked":"2026-12-06","reviewBy":"2027-03-06","en":"Look for Chay signs, which indicate vegetarian food. Look for tofu, vegetables, rice or noodle dishes. If you are vegan, confirm sauce and broth ingredients separately. Do not treat Chay as an allergen-free guarantee.","ru":"Ищите вывески Chay — так обозначают вегетарианскую еду. Попробуйте блюда с тофу, овощами, рисом или лапшой. Если вы веган, уточните состав соуса и бульона отдельно. Не считайте слово Chay гарантией отсутствия всех аллергенов.","vi":"Tìm biển Chay và các món đậu phụ, rau, cơm hoặc mì. Nếu ăn thuần chay, hỏi kỹ thành phần nước dùng và nước sốt. Có thể nói 'Tôi ăn chay'. Chữ Chay không bảo đảm không có chất gây dị ứng."}];
+
+function lookupDailyCulture(q,lang,now=Date.now()){
+ if(typeof q!=="string"||q.length<5||q.length>500||!["en","ru","vi"].includes(lang)||q.startsWith("/")||/https?:|@|\d{5,}|password|passport|visa|emergency|allerg|anaphyl|allergy|аллерг|dị ứng|виза|паспорт|hộ chiếu|khẩn cấp|refund|booking|deposit|discount|price|how much|стоимост|цен[аыу]|скид|оплат|брони|giá|bao nhiêu|tiền cọc|thanh toán/i.test(q))return null;
+ const n=q.normalize("NFC").toLowerCase().replace(/ё/g,"е");
+ const matches=[
+ ["p3-temple-dress",/(temple|pagoda).*(wear|dress|clothing|clothes)|(wear|dress|clothing|clothes).*(temple|pagoda)|(храм|пагод).*(одежд|одев)|(одежд|одев).*(храм|пагод)|(đền|chùa).*(mặc|trang phục)|(mặc|trang phục).*(đền|chùa)/i],
+ ["p3-tipping",/\btipping\b|\bgratuity\b|\btips?\s+(?:in vietnam|the guide|a guide|the driver)|\b(?:do i|should i|need to)\s+tip\b|чаев|tiền tip|tiền boa|tiền típ/i],
+ ["p3-vegetarian",/vegetarian|vegan|вегетариан|веган|ăn chay|đồ chay|món chay|thuần chay/i]
+ ].filter(([,r])=>r.test(n));
+ if(matches.length!==1)return null;
+ // Do not substitute general culture for a concrete venue/medical recommendation.
+ if(/where.*(?:restaurant|cafe)|nearest|near me|recommend.*restaurant|где.*ресторан|ближайш|quán nào|gần tôi|ở đâu.*quán/i.test(n))return null;
+ const today=new Date(now+7*3600000).toISOString().slice(0,10),r=daily.find(x=>x.id===matches[0][0]&&today>=x.checked&&today<x.reviewBy);
+ if(!r)return null;
+ return {id:r.id,text:r[lang].trim()+"\n\n"+({en:"Source",ru:"Источник",vi:"Nguồn"}[lang])+": "+r.source};
+}
+return Object.freeze({lookupLocalKnowledge,lookupDailyCulture});
 })();
 
 // Self-contained AI pilot: avoid cross-format serverless module imports.
@@ -1002,7 +1019,7 @@ async function telegram(method, body) {
   const data = await response.json();
 
   if (!data.ok) {
-    console.error("Telegram API error:", method, data);
+    console.error("Telegram API error", method, Number.isInteger(data?.error_code) ? data.error_code : "unknown");
   }
 
   return data;
@@ -2453,6 +2470,8 @@ export default async function handler(req, res) {
       widget_command: "/bana",
       memory_storage: "volatile",
       booking_draft_preview: "owner_only_durable_no_admin_write",
+      local_knowledge_release: "20261206_v2_10_source_checked_records",
+      webhook_auth_configured: Boolean(WEBHOOK_SECRET),
     });
   }
 
@@ -2464,9 +2483,9 @@ export default async function handler(req, res) {
   }
 
   try {
-    // Preview may share the production Bot token. Reject every unauthenticated POST there.
-    if (process.env.VERCEL_ENV === "preview" && !WEBHOOK_SECRET) return res.status(403).json({ok:false,error:"Preview webhook disabled"});
-    if (WEBHOOK_SECRET && req.headers?.["x-telegram-bot-api-secret-token"] !== WEBHOOK_SECRET) return res.status(403).json({ok:false,error:"Forbidden"});
+    // Fail closed in all environments before parsing updates or calling external services.
+    if (!WEBHOOK_SECRET) return res.status(process.env.VERCEL_ENV === "preview" ? 403 : 503).json({ok:false,error:"Webhook authentication unavailable"});
+    if (req.headers?.["x-telegram-bot-api-secret-token"] !== WEBHOOK_SECRET) return res.status(403).json({ok:false,error:"Forbidden"});
     const update = req.body || {};
     const message = update.message;
 
@@ -2730,12 +2749,19 @@ export default async function handler(req, res) {
     const ownerExperience = process.env.VERCEL_ENV === "production" && process.env.GVS_AI_MODE === "owner_pilot" && process.env.GVS_AI_ENABLED === "1" &&
       /^[1-9][0-9]{4,14}$/.test(process.env.GVS_AI_PILOT_TELEGRAM_ID||"") && Boolean(WEBHOOK_SECRET) &&
       message.chat?.type === "private" && String(message.from?.id) === process.env.GVS_AI_PILOT_TELEGRAM_ID && String(chatId) === process.env.GVS_AI_PILOT_TELEGRAM_ID;
-    // Source-checked adaptations replace legacy supermarket directory routing in the owner pilot.
-    // Commercial, pending and sensitive intents remain with their existing handlers.
-    if (!result && !context.pendingQuestion && ownerExperience && (!intent || ["transport","tour","esim","food","sim"].includes(intent))) {
-      const hit=GVS_VERIFIED_LOCAL.lookupLocalKnowledge(rawText,lang);
-      if(hit){result=answer(hit.text,null,{},false);action="experience_verified_local";}
+    // Release scope: authenticated private chats, seven low-risk source-checked records only.
+    // Leave existing commercial and sensitive intents/pending flows untouched.
+    if (!result && !context.pendingQuestion && !detectedCombo &&
+        message.chat?.type === "private" && Boolean(WEBHOOK_SECRET) &&
+        Number.isSafeInteger(message.from?.id) && message.from.id > 0 && message.chat.id === message.from.id &&
+        (!intent || ["transport","tour","food","sim","esim"].includes(intent))) {
+      const hit = GVS_PUBLIC_LOCAL.lookupLocalKnowledge(rawText, lang) || GVS_PUBLIC_LOCAL.lookupDailyCulture(rawText, lang);
+      if (hit) {
+        result = answer(hit.text, null, {}, false);
+        action = "public_verified_local";
+      }
     }
+
     if (!result && !context.pendingQuestion && ownerExperience && !["price","booking","policy","visa","medicine"].includes(intent)) {
       const hit=GVS_EXPERIENCE.lookup(rawText,lang);
       if(hit){result=answer(hit.text,null,{},true);action="experience_"+hit.kind;}
@@ -2808,7 +2834,7 @@ export default async function handler(req, res) {
       },
     });
   } catch (error) {
-    console.error("GoVietStay Assistant V8 webhook error:", error);
+    console.error("GoVietStay Assistant V8 webhook error");
 
     return res.status(200).json({
       ok: false,
