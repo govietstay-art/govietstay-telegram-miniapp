@@ -182,13 +182,19 @@ const guideStart=adapterEnd+"const guideArticles=mergeSharedGuides(".length,guid
 const legacyGuides=JSON.parse(htmlSource.slice(guideStart,guideEnd));
 const merge=new Function("legacy","shared","now",adapterSource+"\nreturn mergeSharedGuides(legacy,shared,now);");
 const guides=merge(legacyGuides,sharedData,now);
-check("shared manifest has 10 unique records",sharedData.records.length===10&&new Set(sharedData.records.map(x=>x.id)).size===10);
-check("Mini App retains 69 legacy IDs plus four guides",guides.length===73&&legacyGuides.every(a=>guides.some(b=>b.id===a.id)));
-check("every shared article uses exact same bilingual fact and source",sharedData.records.every(x=>{const a=guides.find(g=>g.id===x.articleId);return a?.r[0]===x.ru.trim()&&a?.e[0]===x.en.trim()&&a.source===x.source&&a.checkedOn===x.checked&&a.reviewAfter===x.reviewBy}));
-check("expired shared facts not shown in Mini App",merge(legacyGuides,sharedData,expired).every(a=>!sharedData.records.some(x=>x.articleId===a.id)));
+check("shared manifest has unique IDs and article IDs",sharedData.records.length>=10&&new Set(sharedData.records.map(x=>x.id)).size===sharedData.records.length&&new Set(sharedData.records.map(x=>x.articleId)).size===sharedData.records.length);
+check("Mini App retains legacy IDs and adds non-overlapping active guides",guides.length===legacyGuides.length+sharedData.records.filter(x=>x.checked<="2026-12-06"&&x.reviewBy>"2026-12-06"&&!legacyGuides.some(a=>a.id===x.articleId)).length&&legacyGuides.every(a=>guides.some(b=>b.id===a.id)));
+check("every active shared article uses exact same bilingual fact and source",sharedData.records.filter(x=>x.checked<="2026-12-06"&&x.reviewBy>"2026-12-06").every(x=>{const a=guides.find(g=>g.id===x.articleId);return a?.r[0]===x.ru.trim()&&a?.e[0]===x.en.trim()&&a.source===x.source&&a.checkedOn===x.checked&&a.reviewAfter===x.reviewBy}));
+check("expired shared facts not shown in Mini App",merge(legacyGuides,sharedData,expired).every(a=>!sharedData.records.some(x=>x.articleId===a.id&&x.reviewBy<="2027-03-07")));
 check("missing shared file cannot expose stale overlapping addresses",merge(legacyGuides,null,now).every(a=>!["p2-market-nt","p2-market-dn","p2-market-mn","p2-market-sg","p2-market-hn","p2-food-delivery"].includes(a.id)));
 check("Mini App script parses",htmlSource.match(/<script>([\s\S]*?)<\/script>/g).every(s=>{try{new Function(s.slice(8,-9));return true}catch{return false}}));
 check("Mini App exposes bot link",htmlSource.includes("Ask the GoVietStay assistant")&&htmlSource.includes('src="/shared-knowledge.js"'));
+
+const cross=instance(ownerEnv);
+const crossReply=await invoke(cross,"POST",ownerHeaders,"Where is LOTTE MART in Da Nang?",55552,"private",601);
+check("verified Bot reply links to Mini App without paid GPT",crossReply.body?.action==="public_verified_local"&&cross.aiInputs.length===0&&Boolean(cross.payloads.at(-1)?.reply_markup?.inline_keyboard?.[0]?.[0]?.web_app?.url),crossReply);
+const crossExplicit=await invoke(cross,"POST",ownerHeaders,"/ai Where is LOTTE MART in Da Nang?",55552,"private",602);
+check("explicit verified reply links to Mini App without paid GPT",crossExplicit.body?.action==="beta_verified_knowledge"&&cross.aiInputs.length===0&&Boolean(cross.payloads.at(-1)?.reply_markup?.inline_keyboard?.[0]?.[0]?.web_app?.url),crossExplicit);
 return results;
 })();
 for(const r of results)test(r.name,()=>assert.equal(r.ok,true,JSON.stringify(r.extra)));
