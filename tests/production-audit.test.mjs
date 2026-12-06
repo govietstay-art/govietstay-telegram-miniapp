@@ -9,7 +9,7 @@ let results=[];
 function check(name,ok,extra){results.push({name,ok:Boolean(ok),...(ok?{}:{extra})});}
 const now=Date.parse("2026-12-06T02:00:00Z"),expired=Date.parse("2027-03-07T02:00:00Z");
 class FixedDate extends Date{constructor(...args){super(...(args.length?args:[now]))}static now(){return now}}
-function instance(env){let calls=[];let payloads=[];let aiInputs=[];let storageOps=[];let context={};let fetcher=async(url,opts)=>{let u=String(url);if(u.startsWith("https://api.telegram.org/botmock/")){calls.push(u.split("/").at(-1));payloads.push(JSON.parse(opts.body));return {ok:true,json:async()=>({ok:true,result:{message_id:1}})}}if(u.endsWith("/gvs-owner-booking-draft")){let p=JSON.parse(opts.body);storageOps.push(p.op);if(p.op!=="load")throw Error("Unexpected booking mutation");return {ok:true,json:async()=>({ok:true,version:0,draft:null})}}if(u.endsWith("/gvs-ai-quota")){return {ok:true,json:async()=>({ok:true,reserved:true})}}if(u==="https://api.openai.com/v1/responses"){aiInputs.push(JSON.parse(JSON.parse(opts.body).input));return {ok:true,json:async()=>({status:"completed",output:[{type:"message",content:[{type:"output_text",text:"Day 1 — Coast. Enjoy quiet beach walks."}]}]})}}calls.push("unexpected");throw Error("Unexpected network request")};let o=make({env:{TELEGRAM_BOT_TOKEN:"mock",VERCEL_ENV:"production",GVS_AI_ENABLED:"0",...env}},fetcher,{error(){},warn(){},info(){},log(){}},context,{timeout:()=>undefined},FixedDate);return {...o,calls,payloads,aiInputs,storageOps};}
+function instance(env,tripDb={version:0,facts:null}){let calls=[];let payloads=[];let aiInputs=[];let storageOps=[];let context={};let fetcher=async(url,opts)=>{let u=String(url);if(u.startsWith("https://api.telegram.org/botmock/")){calls.push(u.split("/").at(-1));payloads.push(JSON.parse(opts.body));return {ok:true,json:async()=>({ok:true,result:{message_id:1}})}}if(u.endsWith("/gvs-owner-booking-draft")){let p=JSON.parse(opts.body);storageOps.push(p.op);if(p.op!=="load")throw Error("Unexpected booking mutation");return {ok:true,json:async()=>({ok:true,version:0,draft:null})}}if(u.endsWith("/gvs-owner-trip-context")){let p=JSON.parse(opts.body);if(tripDb.offline)return {ok:false,status:503};if(p.op==="load")return {ok:true,json:async()=>({ok:true,version:tripDb.version,facts:tripDb.facts})};if(p.expected!==tripDb.version)return {ok:false,status:409};tripDb.version++;tripDb.facts=p.op==="save"?p.facts:null;return {ok:true,json:async()=>({ok:true,version:tripDb.version})}}if(u.endsWith("/gvs-ai-quota")){return {ok:true,json:async()=>({ok:true,reserved:true})}}if(u==="https://api.openai.com/v1/responses"){aiInputs.push(JSON.parse(JSON.parse(opts.body).input));return {ok:true,json:async()=>({status:"completed",output:[{type:"message",content:[{type:"output_text",text:"Day 1 — Coast. Enjoy quiet beach walks."}]}]})}}calls.push("unexpected");throw Error("Unexpected network request")};let o=make({env:{TELEGRAM_BOT_TOKEN:"mock",VERCEL_ENV:"production",GVS_AI_ENABLED:"0",...env}},fetcher,{error(){},warn(){},info(){},log(){}},context,{timeout:()=>undefined},FixedDate);return {...o,calls,payloads,aiInputs,storageOps};}
 async function invoke(i,method,headers={},msg="Hello",id=12345,type="private",updateId=123){let status,body;let res={status(n){status=n;return this},json(o){body=o;return o}};await i.handler({method,headers,body:{update_id:updateId,message:{message_id:1,text:msg,chat:{id,type},from:{id,language_code:"en",first_name:"Test"}}}},res);return {status,body,calls:[...i.calls]}}
 let i=instance({});let x=await invoke(i,"POST",{});check("missing production secret fails closed",x.status===503&&x.calls.length===0,x);
 i=instance({VERCEL_ENV:"preview"});x=await invoke(i,"POST",{});check("missing preview secret fails closed",x.status===403&&x.calls.length===0,x);
@@ -63,7 +63,8 @@ for(const [name,params] of [["missing context",{text:follow,tripContext:null}],[
 
 const ownerEnv={TELEGRAM_WEBHOOK_SECRET:"mock-secret",GVS_AI_ENABLED:"1",GVS_AI_MODE:"owner_pilot",GVS_AI_PILOT_TELEGRAM_ID:"12345",OPENAI_API_KEY:"mock"};
 const ownerHeaders={"x-telegram-bot-api-secret-token":"mock-secret","x-vercel-oidc-token":"a".repeat(30)+"."+"b".repeat(30)+"."+"c".repeat(30)};
-const warm=instance(ownerEnv);
+const sharedTripDb={version:0,facts:null};
+const warm=instance(ownerEnv,sharedTripDb);
 const first=await invoke(warm,"POST",ownerHeaders,initial,12345,"private",100);
 const second=await invoke(warm,"POST",ownerHeaders,follow,12345,"private",101);
 check("webhook first owner question uses AI",first.body?.action==="ai_owner_pilot"&&warm.aiInputs[0]?.trip_context?.days===3,first);
@@ -74,9 +75,17 @@ await invoke(cold,"POST",ownerHeaders,follow,12345,"private",102);
 check("cold webhook does not invent memory or spend quota",cold.aiInputs.length===0,cold.aiInputs);
 const other=await invoke(warm,"POST",ownerHeaders,follow,67890,"private",103);
 check("different account cannot reuse owner context",other.body?.action!=="ai_owner_pilot"&&warm.aiInputs.length===2,other);
+const restored=instance(ownerEnv,sharedTripDb);
+const restoredResult=await invoke(restored,"POST",ownerHeaders,follow,12345,"private",104);
+check("fresh serverless instance restores durable facts",restoredResult.body?.action==="ai_owner_pilot"&&restored.aiInputs[0]?.trip_context?.days===3&&restored.aiInputs[0]?.trip_context?.destination==="Da Nang",restoredResult);
 const erased=await invoke(warm,"POST",ownerHeaders,"/forget_trip",12345,"private",104);
 await invoke(warm,"POST",ownerHeaders,follow,12345,"private",105);
-check("forget_trip clears warm context",erased.body?.action==="trip_context_cleared"&&warm.aiInputs.length===2,erased);
+check("forget_trip clears durable context",erased.body?.action==="trip_context_cleared"&&warm.aiInputs.length===2&&sharedTripDb.facts===null,erased);
+const outage=instance(ownerEnv,{version:0,facts:null,offline:true});
+await invoke(outage,"POST",ownerHeaders,follow,12345,"private",106);
+check("memory outage never invents context or calls GPT",outage.aiInputs.length===0);
+const failedClear=await invoke(outage,"POST",ownerHeaders,"/forget_trip",12345,"private",107);
+check("failed deletion never claims success",failedClear.body?.action==="trip_context_unavailable"&&failedClear.body?.ok===false,failedClear);
 return results;
 })();
 for(const r of results)test(r.name,()=>assert.equal(r.ok,true,JSON.stringify(r.extra)));
