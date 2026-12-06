@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 const source=readFileSync(new URL("../api/telegram.js",import.meta.url),"utf8");
 const results=await (async()=>{
 const stripped=source.replace(/^import .+;\s*$/gm,"").replace("export default async function handler","async function handler");
-const make=new Function("process","fetch","console","globalThis","AbortSignal","Date",stripped+"\nreturn {handler,knowledge:GVS_PUBLIC_LOCAL,formatConsultantText,consultAI};");
+const make=new Function("process","fetch","console","globalThis","AbortSignal","Date",stripped+"\nreturn {handler,knowledge:GVS_PUBLIC_LOCAL,formatConsultantText,consultAI,trip:GVS_TRIP_CONTEXT};");
 let results=[];
 function check(name,ok,extra){results.push({name,ok:Boolean(ok),...(ok?{}:{extra})});}
 const now=Date.parse("2026-12-06T02:00:00Z"),expired=Date.parse("2027-03-07T02:00:00Z");
@@ -35,6 +35,31 @@ const mockedResponse=async()=>({ok:true,json:async()=>({status:"completed",outpu
 check("actual AI extraction uses plain text",await fixture.consultAI(aiArgs,mockedResponse,undefined,async()=>true)==="Day 1 — Coast\nMy Khe Beach");
 let invoked=false;
 check("quota denied prevents AI request",await fixture.consultAI(aiArgs,()=>{invoked=true;throw Error("must not invoke")},undefined,async()=>false)===null&&!invoked);
+
+const initial="Can you suggest a relaxing three-day itinerary in Da Nang for a couple who love nature and quiet places?";
+const follow="What if we prefer to avoid crowded tourist attractions and spend more time by the sea? Could you adjust our itinerary?";
+const prior=fixture.trip.prepare(initial,null,now);
+const next=fixture.trip.prepare(follow,prior,now+60000);
+check("initial structured facts",prior?.destination==="Da Nang"&&prior.days===3&&prior.party==="two travelers"&&prior.preferences.includes("nature")&&prior.preferences.includes("quiet"),prior);
+check("follow-up retains destination duration party and sea preference",next?.destination==="Da Nang"&&next.days===3&&next.party==="two travelers"&&next.preferences.includes("sea"),next);
+check("no raw conversation saved",Object.keys(next).sort().join(",")==="at,days,destination,party,preferences",next);
+check("cold instance with no saved context never guesses",fixture.trip.prepare(follow,null,now)===null);
+check("expired context rejected",fixture.trip.prepare(follow,prior,now+30*60000)===null);
+check("multi-destination not inferred",fixture.trip.prepare("Da Nang or Hanoi itinerary",prior,now)===null);
+const changed=fixture.trip.prepare("Can you adjust our itinerary to Hanoi for five days?",prior,now);
+check("new destination resets prior trip",changed?.destination==="Hanoi"&&changed.days===5&&changed.party===null&&changed.preferences.length===0,changed);
+const ru=fixture.trip.prepare("Измените наш маршрут: больше времени у моря",prior,now);
+const vi=fixture.trip.prepare("Điều chỉnh lịch trình để dành thêm thời gian ở biển",prior,now);
+check("Russian contextual follow-up",ru?.destination==="Da Nang"&&ru.preferences.includes("sea"),ru);
+check("Vietnamese contextual follow-up",vi?.destination==="Da Nang"&&vi.preferences.includes("sea"),vi);
+let aiInput=null;
+const capture=async(url,opts)=>{aiInput=JSON.parse(JSON.parse(opts.body).input);return mockedResponse()};
+const effective=fixture.trip.prepare(follow,prior,now);
+check("exact follow-up reaches model with structured context",await fixture.consultAI({...aiArgs,text:follow,tripContext:effective},capture,undefined,async()=>true)==="Day 1 — Coast\nMy Khe Beach"&&aiInput?.trip_context?.days===3&&aiInput?.trip_context?.destination==="Da Nang"&&aiInput?.trip_context?.preferences.includes("sea"),aiInput);
+let called=false;
+for(const [name,params] of [["missing context",{text:follow,tripContext:null}],["non-owner",{text:follow,tripContext:effective,actorId:88888,chatId:88888}],["pending booking",{text:follow,tripContext:effective,pending:"pickup"}],["price",{text:"Adjust our itinerary, how much does it cost?",tripContext:effective}],["payment",{text:"Adjust our itinerary and payment",tripContext:effective}],["group",{text:follow,tripContext:effective,chatType:"group"}]]) {
+ called=false;const v=await fixture.consultAI({...aiArgs,...params},()=>{called=true;throw Error("must not invoke")},undefined,async()=>true);check("context does not bypass "+name,v===null&&!called);
+}
 return results;
 })();
 for(const r of results)test(r.name,()=>assert.equal(r.ok,true,JSON.stringify(r.extra)));
