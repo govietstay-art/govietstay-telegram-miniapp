@@ -152,7 +152,7 @@ await invoke(g2,"POST",ownerHeaders,sky,45678,"private",405);
 await invoke(g2,"POST",ownerHeaders,sky,45678,"private",406);
 await invoke(g2,"POST",ownerHeaders,sky,45678,"private",407);
 const sixth=await invoke(g2,"POST",ownerHeaders,sky,45678,"private",408);
-check("guest five-request cap blocks sixth",sixth.body?.action!=="ai_customer_natural"&&gdb.get(45678)?.calls===5,sixth);
+check("guest five-request cap blocks sixth with honest fallback",sixth.body?.action==="ai_customer_unavailable"&&gdb.get(45678)?.calls===5,sixth);
 const explicitSixth=await invoke(g2,"POST",ownerHeaders,"/ai "+sky,45678,"private",409);
 check("explicit command cannot bypass guest cap",explicitSixth.body?.action==="beta_no_answer",explicitSixth);
 const goff=await invoke(g2,"POST",ownerHeaders,"/ai_off",45678,"private",410);
@@ -160,6 +160,9 @@ check("guest off clears and disables",goff.body?.action==="guest_ai_off"&&gdb.ge
 const afterOff=await invoke(g2,"POST",ownerHeaders,sky,45678,"private",411);
 check("natural AI disabled after opt-out",afterOff.body?.action!=="ai_customer_natural",afterOff);
 check("no guest booking mutations",g1.storageOps.length===0&&g2.storageOps.length===0);
+
+const ownerMode=await invoke(g2,"POST",ownerHeaders,"/ai_off",12345,"private",412);
+check("owner mode not falsely disabled by guest command",ownerMode.body?.action==="guest_ai_owner_separate",ownerMode);
 return results;
 })();
 for(const r of results)test(r.name,()=>assert.equal(r.ok,true,JSON.stringify(r.extra)));
