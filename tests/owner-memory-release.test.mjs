@@ -163,6 +163,14 @@ check("no guest booking mutations",g1.storageOps.length===0&&g2.storageOps.lengt
 
 const ownerMode=await invoke(g2,"POST",ownerHeaders,"/ai_off",12345,"private",412);
 check("owner mode not falsely disabled by guest command",ownerMode.body?.action==="guest_ai_owner_separate",ownerMode);
+
+const launchGuest=instance(ownerEnv);
+const launchWelcome=await invoke(launchGuest,"POST",ownerHeaders,"/start",55551,"private",500);
+check("welcome exposes AI and privacy disclosure",launchWelcome.body?.action==="welcome_v8"&&launchGuest.payloads.at(-1)?.text.includes("/ai_on")&&launchGuest.payloads.at(-1)?.text.includes("OpenAI"),launchWelcome);
+const launchAsk=await invoke(launchGuest,"POST",ownerHeaders,sky,55551,"private",501);
+check("unconsented question offers AI without paid call",launchAsk.body?.action==="guest_ai_invitation"&&launchGuest.aiInputs.length===0,launchAsk);
+const launchHealth=await invoke(launchGuest,"GET");
+check("health advertises production opt-in",launchHealth.body?.customer_ai_beta==="public_opt_in"&&launchHealth.body?.customer_natural_conversation==="explicit_opt_in_private",launchHealth);
 return results;
 })();
 for(const r of results)test(r.name,()=>assert.equal(r.ok,true,JSON.stringify(r.extra)));
