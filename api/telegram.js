@@ -484,6 +484,13 @@ return Object.freeze({lookupLocalKnowledge,lookupDailyCulture});
 })();
 
 // Self-contained AI pilot: avoid cross-format serverless module imports.
+// Telegram plain text: remove only common generated Markdown emphasis/heading delimiters.
+function formatConsultantText(text) {
+ return text.replace(/^[ \t]{0,3}#{1,6}[ \t]+(?=\S)/gm,"")
+  .replace(/\*\*([^\n*]+)\*\*/g,"$1")
+  .replace(/__([^\n_]+)__/g,"$1").trim();
+}
+
 const GVS_AI_PILOT = (() => {
 // Preview-only generative fallback; no booking or account actions.
 // Production is limited to an explicitly configured owner test account, never all customers.
@@ -505,7 +512,7 @@ function extractText(data){
  if(data?.status!=="completed"||!Array.isArray(data.output))return null;
  const out=data.output.filter(x=>x.type==="message").flatMap(x=>x.content||[]).filter(x=>x.type==="output_text").map(x=>x.text).join("\n").trim();
  if(!out||out.length>1200||/https?:|www\.|@\w|(?:\d[\s().+-]*){7,}|(?:\d[\d., ]*)\s*(?:usd|vnd|₫|руб|доллар)|[$€₽]|sk-proj-/i.test(out))return null;
- return out;
+ return formatConsultantText(out)||null;
 }
 async function consultAI(args,fetcher,signal,reserve=async()=>false){
  if(!canConsult(args))return null;
@@ -2803,6 +2810,7 @@ export default async function handler(req, res) {
     saveContext(message, context);
 
     const delivery = await sendMessage(chatId, result.text, {
+      ...(action === "public_verified_local" ? {link_preview_options:{is_disabled:true}} : {}),
       reply_to_message_id: message.message_id,
       allow_sending_without_reply: true,
       reply_markup: result.showButtons
