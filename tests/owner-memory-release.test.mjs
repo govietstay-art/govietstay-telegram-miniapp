@@ -109,6 +109,32 @@ check("sky question reaches AI in English",answerSky.body?.action==="ai_owner_pi
 let nonOwnerGeneral=instance(ownerEnv);
 await invoke(nonOwnerGeneral,"POST",ownerHeaders,sky,99999,"private",203);
 check("general fallback stays owner-only",nonOwnerGeneral.aiInputs.length===0);
+
+const guest=instance(ownerEnv);
+const h=await invoke(guest,"POST",ownerHeaders,"/ai",98765,"private",300);
+check("beta help discloses OpenAI and does not call model",h.body?.action==="beta_help"&&guest.aiInputs.length===0&&guest.payloads.at(-1)?.text.includes("OpenAI"),h);
+const normal=await invoke(guest,"POST",ownerHeaders,sky,98765,"private",301);
+check("regular non-owner question never sends paid model",normal.body?.action!=="ai_customer_beta"&&guest.aiInputs.length===0,normal);
+const beta=await invoke(guest,"POST",ownerHeaders,"/ai "+sky,98765,"private",302);
+check("explicit guest beta invokes model without trip context",beta.body?.action==="ai_customer_beta"&&guest.aiInputs[0]?.question===sky&&!guest.aiInputs[0]?.trip_context,beta);
+check("customer model input excludes actor and chat ids",Object.keys(guest.aiInputs[0]||{}).sort().join(",")==="language,question",guest.aiInputs[0]);
+const kb=await invoke(guest,"POST",ownerHeaders,"/ai Where is LOTTE MART in Da Nang?",98765,"private",303);
+check("beta prefers verified knowledge without paid call",kb.body?.action==="beta_verified_knowledge"&&guest.aiInputs.length===1,kb);
+for(const q of ["/ai What is the current stock price?","/ai How do I pay for my booking?","/ai What is my passport number?","/ai /forget_trip"]){
+ const z=await invoke(guest,"POST",ownerHeaders,q,98765,"private",304);
+ check("beta restricted "+q,z.body?.action==="beta_restricted"&&guest.aiInputs.length===1,z);
+}
+const groupBeta=await invoke(guest,"POST",ownerHeaders,"/ai "+sky,98765,"group",305);
+check("beta does not run in groups",groupBeta.body?.action==="beta_private_only"&&guest.aiInputs.length===1,groupBeta);
+const off=instance({...ownerEnv,GVS_AI_PUBLIC_BETA:"0"});
+const disabled=await invoke(off,"POST",ownerHeaders,"/ai "+sky,98765,"private",306);
+check("beta kill switch",disabled.body?.action==="beta_unavailable"&&off.aiInputs.length===0,disabled);
+const deniedBeta=await invoke(guest,"POST",{},"/ai "+sky,98765,"private",307);
+check("beta requires webhook authentication",deniedBeta.status===403&&guest.aiInputs.length===1,deniedBeta);
+const missingSecret=instance({...ownerEnv,TELEGRAM_WEBHOOK_SECRET:""});
+const missing=await invoke(missingSecret,"POST",{},"/ai "+sky,98765,"private",308);
+check("production missing secret fails closed",missing.status===503&&missingSecret.aiInputs.length===0,missing);
+check("beta never calls booking store",guest.storageOps.length===0);
 return results;
 })();
 for(const r of results)test(r.name,()=>assert.equal(r.ok,true,JSON.stringify(r.extra)));
