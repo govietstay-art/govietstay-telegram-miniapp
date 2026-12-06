@@ -191,6 +191,16 @@ function publicBetaAccess({env,actorId,chatId,updateId,now=Date.now()}){
 function betaSensitiveQuestion(q){
  return /(?:\b(?:latest|current|breaking|news|right now|live|stock|invest|legal|laws?|tax|diagnos\w*|drug|weapon|explosive|hack|suicide|self.harm|kill|poison|address|phone|email|password|otp|bank|account|passport|identity|private data)\b|последние новости|сейчас|закон|инвестиц|оружи|взрыв|суицид|адрес|телефон|парол|паспорт|mới nhất|hiện tại|tin tức|pháp luật|đầu tư|vũ khí|chất nổ|tự tử|địa chỉ|điện thoại|mật khẩu|hộ chiếu|tài khoản)/iu.test(q);
 }
+// Separate guest consent and quota store. Only authenticated Telegram private actor IDs.
+async function guestStorage(identity,payload){
+ if(!identityPresent(identity))return {ok:false};
+ try{
+  const r=await fetch("https://vscffgnxaexestnayvae.supabase.co/functions/v1/gvs-guest-ai-session",{method:"POST",headers:{Authorization:"Bearer "+identity,"Content-Type":"application/json"},body:JSON.stringify(payload),redirect:"error",signal:AbortSignal.timeout(4500)});
+  if(!r.ok)return {ok:false};
+  const b=await r.json();
+  return b?.ok===true&&Number.isSafeInteger(b.version)&&b.version>=0?b:{ok:false};
+ }catch{return {ok:false};}
+}
 const GVS_AI_PILOT = (() => {
 // Preview-only generative fallback; no booking or account actions.
 // Production is limited to an explicitly configured owner test account, never all customers.
@@ -208,7 +218,7 @@ function generalKnowledgeQuestion(text){
 }
 function canConsult({text,lang,intent,pending,chatType,verified,env,actorId,chatId,updateId,tripContext,betaOptIn=false}){
  if(!verified||chatType!=="private"||!["ru","en","vi"].includes(lang)||(intent&&intent!=="tour")||pending||env.GVS_AI_ENABLED!=="1"||!env.TELEGRAM_WEBHOOK_SECRET||!env.OPENAI_API_KEY) return false;
- if(betaOptIn){if(!publicBetaAccess({env,actorId,chatId,updateId})||betaSensitiveQuestion(text)||tripContext)return false;}else if(!pilotAccess({env,actorId,chatId,updateId}))return false;
+ if(betaOptIn){if(!publicBetaAccess({env,actorId,chatId,updateId})||betaSensitiveQuestion(text))return false;}else if(!pilotAccess({env,actorId,chatId,updateId}))return false;
  if(intent==="tour" && !/plan|explore|itinerary|relax|sightsee|recommend|suggest|план|маршрут|отдых|посмотр|путешеств|совету|khám phá|lịch trình|gợi ý|nghỉ dưỡng/i.test(text||""))return false;
  if(typeof text!=="string"||text.length<5||text.length>800||/^\s*\//.test(text))return false;
  if(/https?:|www\.|@|\d{5,}|(?:\d[\s().+-]*){7,}|sk-(?:proj-)?|passport|credit card|password|medical|hospital|emergency|visa|payment|refund|price|\b(?:cost|how much|fare|ticket|reserve|deposit|cancel|discount|quote|rate)\b|book|availability|flight|forecast|weather|today|tomorrow|open now|medicine|doctor|safety|urgent|паспорт|карт[аыу]|парол|виз[ауы]|оплат|возврат|цен[ауы]|стоимост|сколько стоит|билет|предоплат|отмен|скид|брони|наличие|рейс|прогноз|погод|сегодня|завтра|врач|лекарств|больниц|срочно|безопас|hộ chiếu|mật khẩu|thẻ ngân hàng|thanh toán|hoàn tiền|giá|bao nhiêu|chi phí|đặt tour|đặt vé|đặt phòng|đặt cọc|hủy tour|thời tiết|hôm nay|ngày mai|bác sĩ|khẩn cấp/i.test(text))return false;
@@ -2186,6 +2196,7 @@ export default async function handler(req, res) {
       widget_command: "/bana",
       memory_storage: "volatile",
       owner_trip_memory: "supabase_oidc_pilot",
+      customer_natural_conversation: "explicit_opt_in_private_beta",
       customer_ai_beta: process.env.VERCEL_ENV==="production"&&process.env.GVS_AI_MODE==="owner_pilot"&&process.env.GVS_AI_ENABLED==="1"&&process.env.GVS_AI_PUBLIC_BETA!=="0"&&Date.now()<Date.parse("2026-12-12T17:00:00Z")&&Boolean(WEBHOOK_SECRET&&process.env.OPENAI_API_KEY) ? "explicit_command_only" : "off",
       local_knowledge_release: "20261206_v2_10_source_checked_records",
     });
@@ -2211,6 +2222,27 @@ export default async function handler(req, res) {
 
     const chatId = message.chat.id;
     const rawText = message.text || "";
+    const privateGuest=message.chat?.type==="private"&&Number.isSafeInteger(message.from?.id)&&message.from.id>0&&message.from.id===chatId;
+    const guestIdentity=req.headers?.["x-vercel-oidc-token"];
+    const isConfiguredOwner=String(message.from?.id)===process.env.GVS_AI_PILOT_TELEGRAM_ID;
+    const modeCommand=rawText.match(/^\/(ai_on|ai_off|forget_trip)(?:@govietstay_travel_bot)?\s*$/i);
+    if(modeCommand&&(!isConfiguredOwner||modeCommand[1].toLowerCase()!=="forget_trip")){
+      if(!privateGuest)return res.status(200).json({ok:true,action:"beta_private_only"});
+      const command=modeCommand[1].toLowerCase();
+      const language=detectLanguage("",getContext(message),message.from?.language_code);
+      if(isConfiguredOwner){await sendMessage(chatId,{en:"Your owner test mode is configured separately. These commands are for customer accounts. /forget_trip clears your owner trip context.",ru:"Режим владельца настроен отдельно. Эти команды предназначены для гостей. /forget_trip очищает ваш контекст поездки.",vi:"Chế độ owner được cấu hình riêng. Các lệnh này dành cho khách. Dùng /forget_trip để xóa ngữ cảnh chuyến đi của owner."}[language]);return res.status(200).json({ok:true,action:"guest_ai_owner_separate"});}
+      const labels={
+        en:{on:"AI mode is on. You can now ask naturally, without /ai. Eligible questions may be sent to OpenAI. I remember only basic trip preferences for 30 minutes. Please avoid personal or payment details. Up to 5 AI requests per UTC day, subject to shared limits. /ai_off turns this off and clears trip memory; /forget_trip clears trip memory only.",off:"AI mode is off and your saved trip preferences have been cleared. Regular GoVietStay chat still works.",clear:"Your saved trip preferences have been cleared.",fail:"I couldn't change the AI setting just now. Please try again."},
+        ru:{on:"Режим AI включён. Теперь можно задавать вопросы без /ai. Подходящие вопросы могут передаваться OpenAI. Основные параметры поездки хранятся 30 минут. Не отправляйте личные и платёжные данные. До 5 AI-запросов в сутки UTC, с общим лимитом. /ai_off отключает AI и очищает память поездки; /forget_trip только очищает память.",off:"Режим AI отключён, сохранённые параметры поездки очищены. Обычный чат доступен.",clear:"Сохранённые параметры поездки очищены.",fail:"Не удалось изменить настройку AI. Попробуйте ещё раз."},
+        vi:{on:"Đã bật AI. Bạn cứ hỏi bình thường, không cần /ai nữa. Câu hỏi phù hợp có thể được gửi đến OpenAI; các sở thích chuyến đi cơ bản được nhớ trong 30 phút. Đừng gửi dữ liệu cá nhân hay thanh toán. Tối đa 5 lượt AI/ngày UTC, trong hạn mức chung. /ai_off để tắt AI và xóa bộ nhớ; /forget_trip chỉ xóa bộ nhớ chuyến đi.",off:"Đã tắt AI và xóa thông tin chuyến đi đã lưu. Chat GoVietStay thông thường vẫn hoạt động.",clear:"Đã xóa thông tin chuyến đi đã lưu.",fail:"Chưa thay đổi được cài đặt AI. Bạn thử lại nhé."}
+      }[language];
+      const op=command==="ai_on"?"on":command==="ai_off"?"off":"clear";
+      const available=op!=="on"||publicBetaAccess({env:process.env,actorId:message.from.id,chatId,updateId:update.update_id});
+      const snapshot=available?await guestStorage(guestIdentity,{op:"load",actor:message.from.id}):{ok:false};
+      const saved=snapshot.ok?await guestStorage(guestIdentity,{op,actor:message.from.id,expected:snapshot.version,update:update.update_id}):{ok:false};
+      await sendMessage(chatId,saved.ok?labels[op]:labels.fail);
+      return res.status(200).json({ok:saved.ok===true,action:saved.ok?"guest_ai_"+op:"guest_ai_setting_failed",language});
+    }
     // The customer explicitly opts in for this question only. No customer memory or booking mutations.
     const betaCommand=rawText.match(/^\/ai(?:@govietstay_travel_bot)?(?:\s+([\s\S]*))?$/i);
     if(betaCommand){
@@ -2220,9 +2252,9 @@ export default async function handler(req, res) {
       const betaLang=detectLanguage(question||"",betaContext,message.from?.language_code);
       const say=async(text,action)=>{const delivered=await sendMessage(chatId,text,{reply_to_message_id:message.message_id,allow_sending_without_reply:true,link_preview_options:{is_disabled:true}});return res.status(200).json({ok:delivered?.ok===true,action,language:betaLang});};
       const words={
-        en:{help:"Try GoVietStay AI Beta: send /ai followed by a question. Your question may be sent to OpenAI to generate an answer. Please don't include personal, payment or booking details. The trial has shared usage limits; answers may be wrong and aren't live-verified. Example: /ai Why is the sky blue?",off:"The AI trial is currently unavailable. You can still use the regular GoVietStay assistant.",blocked:"For this question, please use the regular GoVietStay chat or contact the local team. The AI trial doesn't handle private details, booking, payments or time-sensitive advice.",busy:"I couldn't answer through the AI trial just now. The shared limit may have been reached or the question may be outside its current scope. You can try regular GoVietStay chat."},
-        ru:{help:"Попробуйте GoVietStay AI Beta: отправьте /ai и свой вопрос. Текст вопроса может передаваться OpenAI для подготовки ответа. Не отправляйте личные данные, платёжные данные или данные брони. Действует общий лимит; ответы могут содержать ошибки и не проверяются в реальном времени. Например: /ai Почему небо голубое?",off:"Пробная версия AI сейчас недоступна. Обычный помощник GoVietStay работает.",blocked:"По этому вопросу лучше обратиться к обычному помощнику GoVietStay или местной команде. AI Beta не обрабатывает личные данные, бронирование, оплату и актуальные сведения, требующие проверки.",busy:"Сейчас не удалось ответить через AI Beta. Возможно, достигнут общий лимит или вопрос вне текущих возможностей. Обычный помощник GoVietStay доступен."},
-        vi:{help:"Thử GoVietStay AI Beta: gửi /ai kèm câu hỏi. Nội dung câu hỏi có thể được chuyển đến OpenAI để tạo câu trả lời. Đừng gửi thông tin cá nhân, thanh toán hoặc booking. Bản thử nghiệm có hạn mức chung; câu trả lời có thể sai và chưa xác minh trực tuyến. Ví dụ: /ai Tại sao bầu trời có màu xanh?",off:"Bản thử nghiệm AI hiện không khả dụng. Bạn vẫn có thể dùng trợ lý GoVietStay thông thường.",blocked:"Với câu hỏi này, bạn hãy dùng chat GoVietStay thông thường hoặc liên hệ đội ngũ địa phương. AI Beta không xử lý dữ liệu riêng tư, booking, thanh toán hay thông tin cần kiểm tra tức thời.",busy:"AI Beta chưa trả lời được lúc này. Có thể đã hết hạn mức chung hoặc câu hỏi nằm ngoài phạm vi hiện tại. Bạn vẫn có thể dùng chat GoVietStay thông thường."}
+        en:{help:"Try GoVietStay AI Beta: send /ai followed by a question. Your question may be sent to OpenAI to generate an answer. Please don't include personal, payment or booking details. The trial has shared usage limits (5 requests per UTC day per guest); answers may be wrong and aren't live-verified. For natural chat, send /ai_on to consent to sending eligible questions to OpenAI and saving basic trip preferences for 30 minutes. /ai_off disables it and clears saved trip preferences. Example: /ai Why is the sky blue?",off:"The AI trial is currently unavailable. You can still use the regular GoVietStay assistant.",blocked:"For this question, please use the regular GoVietStay chat or contact the local team. The AI trial doesn't handle private details, booking, payments or time-sensitive advice.",busy:"I couldn't answer through the AI trial just now. The shared limit may have been reached or the question may be outside its current scope. You can try regular GoVietStay chat."},
+        ru:{help:"Попробуйте GoVietStay AI Beta: отправьте /ai и свой вопрос. Текст вопроса может передаваться OpenAI для подготовки ответа. Не отправляйте личные данные, платёжные данные или данные брони. До 5 запросов в сутки UTC, общий лимит; ответы могут содержать ошибки и не проверяются в реальном времени. /ai_on — согласие на отправку подходящих вопросов OpenAI и хранение основных параметров поездки 30 минут. /ai_off отключает режим и очищает память. Например: /ai Почему небо голубое?",off:"Пробная версия AI сейчас недоступна. Обычный помощник GoVietStay работает.",blocked:"По этому вопросу лучше обратиться к обычному помощнику GoVietStay или местной команде. AI Beta не обрабатывает личные данные, бронирование, оплату и актуальные сведения, требующие проверки.",busy:"Сейчас не удалось ответить через AI Beta. Возможно, достигнут общий лимит или вопрос вне текущих возможностей. Обычный помощник GoVietStay доступен."},
+        vi:{help:"Thử GoVietStay AI Beta: gửi /ai kèm câu hỏi. Nội dung câu hỏi có thể được chuyển đến OpenAI để tạo câu trả lời. Đừng gửi thông tin cá nhân, thanh toán hoặc booking. Bản thử nghiệm có hạn mức chung và 5 lượt/ngày UTC mỗi khách; câu trả lời có thể sai và chưa xác minh trực tuyến. Gửi /ai_on nếu đồng ý gửi câu hỏi phù hợp tới OpenAI và lưu sở thích chuyến đi cơ bản trong 30 phút. /ai_off tắt AI và xóa bộ nhớ. Ví dụ: /ai Tại sao bầu trời có màu xanh?",off:"Bản thử nghiệm AI hiện không khả dụng. Bạn vẫn có thể dùng trợ lý GoVietStay thông thường.",blocked:"Với câu hỏi này, bạn hãy dùng chat GoVietStay thông thường hoặc liên hệ đội ngũ địa phương. AI Beta không xử lý dữ liệu riêng tư, booking, thanh toán hay thông tin cần kiểm tra tức thời.",busy:"AI Beta chưa trả lời được lúc này. Có thể đã hết hạn mức chung hoặc câu hỏi nằm ngoài phạm vi hiện tại. Bạn vẫn có thể dùng chat GoVietStay thông thường."}
       }[betaLang];
       if(!publicBetaAccess({env:process.env,actorId:message.from.id,chatId,updateId:update.update_id})||!process.env.OPENAI_API_KEY)return say(words.off,"beta_unavailable");
       if(!question)return say(words.help,"beta_help");
@@ -2235,7 +2267,8 @@ export default async function handler(req, res) {
         if(hit)return say(hit.text,"beta_verified_knowledge");
       }
       if(betaIntent&&betaIntent!=="tour")return say(words.blocked,"beta_restricted");
-      const response=await consultAI({text:question,lang:betaLang,intent:betaIntent,pending:null,tripContext:null,betaOptIn:true,actorId:message.from.id,chatId,updateId:update.update_id,chatType:"private",verified:true,env:process.env},fetch,AbortSignal.timeout(12000),(_env,_fetch,_now,id)=>reserveSupabaseQuota(req.headers?.["x-vercel-oidc-token"],id));
+      const guestSnapshot=await guestStorage(guestIdentity,{op:"load",actor:message.from.id});
+      const response=guestSnapshot.ok?await consultAI({text:question,lang:betaLang,intent:betaIntent,pending:null,tripContext:null,betaOptIn:true,actorId:message.from.id,chatId,updateId:update.update_id,chatType:"private",verified:true,env:process.env},fetch,AbortSignal.timeout(12000),async(_env,_fetch,_now,id)=>(await guestStorage(guestIdentity,{op:"once",actor:message.from.id,expected:guestSnapshot.version,update:id})).ok===true):null;
       if(!response)return say(words.busy,"beta_no_answer");
       return say(response,"ai_customer_beta");
     }
@@ -2474,6 +2507,24 @@ export default async function handler(req, res) {
       const prior=tripSnapshot.ok&&tripSnapshot.facts?{...tripSnapshot.facts,at:Date.now()}:null;
       tripContext=GVS_TRIP_CONTEXT.prepare(rawText,prior);
     }
+    // Natural customer conversation: only opted-in private chats, after verified/transactional routes.
+    let guestSnapshot=null,guestTrip=null,guestReservation=null;
+    if(!ownerMemory&&privateGuest&&!result&&!context.pendingQuestion&&(!intent||intent==="tour")&&!rawText.startsWith("/")&&!betaSensitiveQuestion(rawText)&&publicBetaAccess({env:process.env,actorId:message.from.id,chatId,updateId:update.update_id})){
+      guestSnapshot=await guestStorage(guestIdentity,{op:"load",actor:message.from.id});
+      if(guestSnapshot.ok&&guestSnapshot.enabled){
+        const prior=guestSnapshot.facts?{...guestSnapshot.facts,at:Date.now()}:null;
+        guestTrip=GVS_TRIP_CONTEXT.prepare(rawText,prior);
+        let output=null;
+        try{
+          output=await consultAI({text:rawText,lang,intent,pending:null,tripContext:guestTrip,betaOptIn:true,actorId:message.from.id,chatId,updateId:update.update_id,chatType:"private",verified:true,env:process.env},fetch,AbortSignal.timeout(12000),async(_env,_fetch,_now,id)=>{
+            guestReservation=await guestStorage(guestIdentity,{op:"reserve",actor:message.from.id,expected:guestSnapshot.version,update:id});
+            return guestReservation.ok===true;
+          });
+        }catch{console.warn("Guest AI fallback");}
+        if(output){result=answer(output,null,{},false);action="ai_customer_natural";}
+        else if(guestReservation){result=answer({en:"I couldn’t use AI for this question just now. The trial limit may have been reached, or the service may be busy. You can still ask about our regular travel services.",ru:"Сейчас не удалось ответить через AI. Возможно, достигнут лимит или сервис временно занят. Обычная помощь по поездкам по-прежнему доступна.",vi:"Lúc này tôi chưa trả lời được bằng AI. Có thể đã hết hạn mức thử nghiệm hoặc hệ thống đang bận. Bạn vẫn có thể hỏi về các dịch vụ du lịch thông thường nhé."}[lang],null,{},false);action="ai_customer_unavailable";}
+      }
+    }
     // Commercial and sensitive intents still use the deterministic router.
     if (!result && (!intent || intent === "tour") && !context.pendingQuestion) {
       let aiText = null;
@@ -2516,6 +2567,10 @@ export default async function handler(req, res) {
         ? buttons(lang, context)
         : undefined,
     });
+    if(action==="ai_customer_natural"&&delivery?.ok===true&&guestReservation?.ok&&guestTrip){
+      const facts=GVS_TRIP_CONTEXT.facts(guestTrip);
+      if(facts)await guestStorage(guestIdentity,{op:"save",actor:message.from.id,expected:guestReservation.version,update:update.update_id,facts});
+    }
     // Persist only allowlisted facts after delivery. Compare-and-swap rejects racing/replayed updates.
     if(action==="ai_owner_pilot"&&ownerMemory&&delivery?.ok===true&&tripSnapshot?.ok){
       const facts=GVS_TRIP_CONTEXT.facts(tripContext);
@@ -2523,7 +2578,7 @@ export default async function handler(req, res) {
       if(!saved.ok)console.warn("Trip context not saved");
     }
     delete context.consultationTrip;
-    if (message.chat?.type === "private" && WEBHOOK_SECRET) {
+    if (message.chat?.type === "private" && WEBHOOK_SECRET && !["ai_customer_natural","ai_customer_unavailable"].includes(action)) {
       await globalThis.GVS_LEARNING?.recordLearning({
         text:rawText,language:lang,topic:context.activeCombo?"combo":context.activeTopic||intent,
         action,delivered:delivery?.ok===true
