@@ -186,7 +186,7 @@ async function clearTripStorage(identity,actor,update){
 
 // A limited, explicit, single-question customer beta. Existing regular chat remains unchanged.
 function publicBetaAccess({env,actorId,chatId,updateId,now=Date.now()}){
- return env.VERCEL_ENV==="production"&&env.GVS_AI_MODE==="owner_pilot"&&env.GVS_AI_ENABLED==="1"&&env.GVS_AI_PUBLIC_BETA!=="0"&&now<Date.parse("2026-12-12T17:00:00Z")&&Number.isSafeInteger(actorId)&&actorId>0&&actorId===chatId&&Number.isSafeInteger(updateId)&&updateId>=0;
+ return env.VERCEL_ENV==="production"&&env.GVS_AI_MODE==="owner_pilot"&&env.GVS_AI_ENABLED==="1"&&env.GVS_AI_PUBLIC_BETA!=="0"&&Number.isSafeInteger(actorId)&&actorId>0&&actorId===chatId&&Number.isSafeInteger(updateId)&&updateId>=0;
 }
 function betaSensitiveQuestion(q){
  return /(?:\b(?:latest|current|breaking|news|right now|live|stock|invest|legal|laws?|tax|diagnos\w*|drug|weapon|explosive|hack|suicide|self.harm|kill|poison|address|phone|email|password|otp|bank|account|passport|identity|private data)\b|последние новости|сейчас|закон|инвестиц|оружи|взрыв|суицид|адрес|телефон|парол|паспорт|mới nhất|hiện tại|tin tức|pháp luật|đầu tư|vũ khí|chất nổ|tự tử|địa chỉ|điện thoại|mật khẩu|hộ chiếu|tài khoản)/iu.test(q);
@@ -200,6 +200,10 @@ async function guestStorage(identity,payload){
   const b=await r.json();
   return b?.ok===true&&Number.isSafeInteger(b.version)&&b.version>=0?b:{ok:false};
  }catch{return {ok:false};}
+}
+// Inform guests before activating AI. Legacy chat remains available without opt-in.
+function aiWelcomeNote(lang){
+ return {en:"Want to ask about Vietnam or anything else? Send /ai to learn about GoVietStay AI, then /ai_on to enable natural chat. Eligible questions may be sent to OpenAI; basic trip preferences are remembered for 30 minutes. Avoid sharing private or payment details. You can turn it off with /ai_off.",ru:"Хотите узнать больше о Вьетнаме или задать другой вопрос? Отправьте /ai для информации об AI GoVietStay, затем /ai_on, чтобы включить свободное общение. Подходящие вопросы могут передаваться OpenAI, а основные параметры поездки сохраняются 30 минут. Не отправляйте личные и платёжные данные. Отключить AI: /ai_off.",vi:"Muốn hỏi thêm về Việt Nam hoặc kiến thức khác? Gửi /ai để xem hướng dẫn GoVietStay AI, sau đó /ai_on để trò chuyện tự nhiên. Câu hỏi phù hợp có thể gửi tới OpenAI; thông tin chuyến đi cơ bản được nhớ trong 30 phút. Đừng gửi dữ liệu riêng tư hay thanh toán. Dùng /ai_off để tắt AI."}[lang];
 }
 const GVS_AI_PILOT = (() => {
 // Preview-only generative fallback; no booking or account actions.
@@ -342,7 +346,7 @@ function lookupPublicKnowledge({text,lang,now=new Date(),pending=false},records)
 }
 const findPublicKnowledge = args => lookupPublicKnowledge(args,records);
 
-return Object.freeze({consultAI,identityPresent,reserveSupabaseQuota,findPublicKnowledge});
+return Object.freeze({consultAI,identityPresent,reserveSupabaseQuota,findPublicKnowledge,generalKnowledgeQuestion});
 })();
 const {consultAI,identityPresent,reserveSupabaseQuota,findPublicKnowledge}=GVS_AI_PILOT;
 const BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN;
@@ -2196,8 +2200,8 @@ export default async function handler(req, res) {
       widget_command: "/bana",
       memory_storage: "volatile",
       owner_trip_memory: "supabase_oidc_pilot",
-      customer_natural_conversation: "explicit_opt_in_private_beta",
-      customer_ai_beta: process.env.VERCEL_ENV==="production"&&process.env.GVS_AI_MODE==="owner_pilot"&&process.env.GVS_AI_ENABLED==="1"&&process.env.GVS_AI_PUBLIC_BETA!=="0"&&Date.now()<Date.parse("2026-12-12T17:00:00Z")&&Boolean(WEBHOOK_SECRET&&process.env.OPENAI_API_KEY) ? "explicit_command_only" : "off",
+      customer_natural_conversation: "explicit_opt_in_private",
+      customer_ai_beta: process.env.VERCEL_ENV==="production"&&process.env.GVS_AI_MODE==="owner_pilot"&&process.env.GVS_AI_ENABLED==="1"&&process.env.GVS_AI_PUBLIC_BETA!=="0"&&Boolean(WEBHOOK_SECRET&&process.env.OPENAI_API_KEY) ? "public_opt_in" : "off",
       local_knowledge_release: "20261206_v2_10_source_checked_records",
     });
   }
@@ -2232,9 +2236,9 @@ export default async function handler(req, res) {
       const language=detectLanguage("",getContext(message),message.from?.language_code);
       if(isConfiguredOwner){await sendMessage(chatId,{en:"Your owner test mode is configured separately. These commands are for customer accounts. /forget_trip clears your owner trip context.",ru:"Режим владельца настроен отдельно. Эти команды предназначены для гостей. /forget_trip очищает ваш контекст поездки.",vi:"Chế độ owner được cấu hình riêng. Các lệnh này dành cho khách. Dùng /forget_trip để xóa ngữ cảnh chuyến đi của owner."}[language]);return res.status(200).json({ok:true,action:"guest_ai_owner_separate"});}
       const labels={
-        en:{on:"AI mode is on. You can now ask naturally, without /ai. Eligible questions may be sent to OpenAI. I remember only basic trip preferences for 30 minutes. Please avoid personal or payment details. Up to 5 AI requests per UTC day, subject to shared limits. /ai_off turns this off and clears trip memory; /forget_trip clears trip memory only.",off:"AI mode is off and your saved trip preferences have been cleared. Regular GoVietStay chat still works.",clear:"Your saved trip preferences have been cleared.",fail:"I couldn't change the AI setting just now. Please try again."},
-        ru:{on:"Режим AI включён. Теперь можно задавать вопросы без /ai. Подходящие вопросы могут передаваться OpenAI. Основные параметры поездки хранятся 30 минут. Не отправляйте личные и платёжные данные. До 5 AI-запросов в сутки UTC, с общим лимитом. /ai_off отключает AI и очищает память поездки; /forget_trip только очищает память.",off:"Режим AI отключён, сохранённые параметры поездки очищены. Обычный чат доступен.",clear:"Сохранённые параметры поездки очищены.",fail:"Не удалось изменить настройку AI. Попробуйте ещё раз."},
-        vi:{on:"Đã bật AI. Bạn cứ hỏi bình thường, không cần /ai nữa. Câu hỏi phù hợp có thể được gửi đến OpenAI; các sở thích chuyến đi cơ bản được nhớ trong 30 phút. Đừng gửi dữ liệu cá nhân hay thanh toán. Tối đa 5 lượt AI/ngày UTC, trong hạn mức chung. /ai_off để tắt AI và xóa bộ nhớ; /forget_trip chỉ xóa bộ nhớ chuyến đi.",off:"Đã tắt AI và xóa thông tin chuyến đi đã lưu. Chat GoVietStay thông thường vẫn hoạt động.",clear:"Đã xóa thông tin chuyến đi đã lưu.",fail:"Chưa thay đổi được cài đặt AI. Bạn thử lại nhé."}
+        en:{on:"AI mode is on. You can now ask naturally, without /ai. Eligible questions may be sent to OpenAI. I remember only basic trip preferences for 30 minutes. Please avoid personal or payment details. Up to 5 AI requests per UTC day, subject to shared limits. /ai_off turns this off and clears trip memory; /forget_trip clears trip memory only. AI may make mistakes and is not live-verified. Your AI setting expires after 30 days without use.",off:"AI mode is off and your saved trip preferences have been cleared. Regular GoVietStay chat still works.",clear:"Your saved trip preferences have been cleared.",fail:"I couldn't change the AI setting just now. Please try again."},
+        ru:{on:"Режим AI включён. Теперь можно задавать вопросы без /ai. Подходящие вопросы могут передаваться OpenAI. Основные параметры поездки хранятся 30 минут. Не отправляйте личные и платёжные данные. До 5 AI-запросов в сутки UTC, с общим лимитом. /ai_off отключает AI и очищает память поездки; /forget_trip только очищает память. AI может ошибаться; данные не проверяются в реальном времени. Настройка сбрасывается после 30 дней без использования.",off:"Режим AI отключён, сохранённые параметры поездки очищены. Обычный чат доступен.",clear:"Сохранённые параметры поездки очищены.",fail:"Не удалось изменить настройку AI. Попробуйте ещё раз."},
+        vi:{on:"Đã bật AI. Bạn cứ hỏi bình thường, không cần /ai nữa. Câu hỏi phù hợp có thể được gửi đến OpenAI; các sở thích chuyến đi cơ bản được nhớ trong 30 phút. Đừng gửi dữ liệu cá nhân hay thanh toán. Tối đa 5 lượt AI/ngày UTC, trong hạn mức chung. /ai_off để tắt AI và xóa bộ nhớ; /forget_trip chỉ xóa bộ nhớ chuyến đi. AI có thể trả lời sai và không xác minh trực tuyến. Cài đặt AI hết hạn sau 30 ngày không sử dụng.",off:"Đã tắt AI và xóa thông tin chuyến đi đã lưu. Chat GoVietStay thông thường vẫn hoạt động.",clear:"Đã xóa thông tin chuyến đi đã lưu.",fail:"Chưa thay đổi được cài đặt AI. Bạn thử lại nhé."}
       }[language];
       const op=command==="ai_on"?"on":command==="ai_off"?"off":"clear";
       const available=op!=="on"||publicBetaAccess({env:process.env,actorId:message.from.id,chatId,updateId:update.update_id});
@@ -2252,9 +2256,9 @@ export default async function handler(req, res) {
       const betaLang=detectLanguage(question||"",betaContext,message.from?.language_code);
       const say=async(text,action)=>{const delivered=await sendMessage(chatId,text,{reply_to_message_id:message.message_id,allow_sending_without_reply:true,link_preview_options:{is_disabled:true}});return res.status(200).json({ok:delivered?.ok===true,action,language:betaLang});};
       const words={
-        en:{help:"Try GoVietStay AI Beta: send /ai followed by a question. Your question may be sent to OpenAI to generate an answer. Please don't include personal, payment or booking details. The trial has shared usage limits (5 requests per UTC day per guest); answers may be wrong and aren't live-verified. For natural chat, send /ai_on to consent to sending eligible questions to OpenAI and saving basic trip preferences for 30 minutes. /ai_off disables it and clears saved trip preferences. Example: /ai Why is the sky blue?",off:"The AI trial is currently unavailable. You can still use the regular GoVietStay assistant.",blocked:"For this question, please use the regular GoVietStay chat or contact the local team. The AI trial doesn't handle private details, booking, payments or time-sensitive advice.",busy:"I couldn't answer through the AI trial just now. The shared limit may have been reached or the question may be outside its current scope. You can try regular GoVietStay chat."},
-        ru:{help:"Попробуйте GoVietStay AI Beta: отправьте /ai и свой вопрос. Текст вопроса может передаваться OpenAI для подготовки ответа. Не отправляйте личные данные, платёжные данные или данные брони. До 5 запросов в сутки UTC, общий лимит; ответы могут содержать ошибки и не проверяются в реальном времени. /ai_on — согласие на отправку подходящих вопросов OpenAI и хранение основных параметров поездки 30 минут. /ai_off отключает режим и очищает память. Например: /ai Почему небо голубое?",off:"Пробная версия AI сейчас недоступна. Обычный помощник GoVietStay работает.",blocked:"По этому вопросу лучше обратиться к обычному помощнику GoVietStay или местной команде. AI Beta не обрабатывает личные данные, бронирование, оплату и актуальные сведения, требующие проверки.",busy:"Сейчас не удалось ответить через AI Beta. Возможно, достигнут общий лимит или вопрос вне текущих возможностей. Обычный помощник GoVietStay доступен."},
-        vi:{help:"Thử GoVietStay AI Beta: gửi /ai kèm câu hỏi. Nội dung câu hỏi có thể được chuyển đến OpenAI để tạo câu trả lời. Đừng gửi thông tin cá nhân, thanh toán hoặc booking. Bản thử nghiệm có hạn mức chung và 5 lượt/ngày UTC mỗi khách; câu trả lời có thể sai và chưa xác minh trực tuyến. Gửi /ai_on nếu đồng ý gửi câu hỏi phù hợp tới OpenAI và lưu sở thích chuyến đi cơ bản trong 30 phút. /ai_off tắt AI và xóa bộ nhớ. Ví dụ: /ai Tại sao bầu trời có màu xanh?",off:"Bản thử nghiệm AI hiện không khả dụng. Bạn vẫn có thể dùng trợ lý GoVietStay thông thường.",blocked:"Với câu hỏi này, bạn hãy dùng chat GoVietStay thông thường hoặc liên hệ đội ngũ địa phương. AI Beta không xử lý dữ liệu riêng tư, booking, thanh toán hay thông tin cần kiểm tra tức thời.",busy:"AI Beta chưa trả lời được lúc này. Có thể đã hết hạn mức chung hoặc câu hỏi nằm ngoài phạm vi hiện tại. Bạn vẫn có thể dùng chat GoVietStay thông thường."}
+        en:{help:"Try GoVietStay AI: send /ai followed by a question. Your question may be sent to OpenAI to generate an answer. Please don't include personal, payment or booking details. AI has shared usage limits (5 requests per UTC day per guest); answers may be wrong and aren't live-verified. For natural chat, send /ai_on to consent to sending eligible questions to OpenAI and saving basic trip preferences for 30 minutes. /ai_off disables it and clears saved trip preferences. Example: /ai Why is the sky blue?",off:"AI is currently unavailable. You can still use the regular GoVietStay assistant.",blocked:"For this question, please use the regular GoVietStay chat or contact the local team. AI doesn't handle private details, booking, payments or time-sensitive advice.",busy:"I couldn't answer through AI just now. The shared limit may have been reached or the question may be outside its current scope. You can try regular GoVietStay chat."},
+        ru:{help:"Попробуйте GoVietStay AI: отправьте /ai и свой вопрос. Текст вопроса может передаваться OpenAI для подготовки ответа. Не отправляйте личные данные, платёжные данные или данные брони. До 5 запросов в сутки UTC, общий лимит; ответы могут содержать ошибки и не проверяются в реальном времени. /ai_on — согласие на отправку подходящих вопросов OpenAI и хранение основных параметров поездки 30 минут. /ai_off отключает режим и очищает память. Например: /ai Почему небо голубое?",off:"AI сейчас недоступен. Обычный помощник GoVietStay работает.",blocked:"По этому вопросу лучше обратиться к обычному помощнику GoVietStay или местной команде. AI не обрабатывает личные данные, бронирование, оплату и актуальные сведения, требующие проверки.",busy:"Сейчас не удалось ответить через AI. Возможно, достигнут общий лимит или вопрос вне текущих возможностей. Обычный помощник GoVietStay доступен."},
+        vi:{help:"Thử GoVietStay AI: gửi /ai kèm câu hỏi. Nội dung câu hỏi có thể được chuyển đến OpenAI để tạo câu trả lời. Đừng gửi thông tin cá nhân, thanh toán hoặc booking. AI có hạn mức chung và 5 lượt/ngày UTC mỗi khách; câu trả lời có thể sai và chưa xác minh trực tuyến. Gửi /ai_on nếu đồng ý gửi câu hỏi phù hợp tới OpenAI và lưu sở thích chuyến đi cơ bản trong 30 phút. /ai_off tắt AI và xóa bộ nhớ. Ví dụ: /ai Tại sao bầu trời có màu xanh?",off:"AI hiện không khả dụng. Bạn vẫn có thể dùng trợ lý GoVietStay thông thường.",blocked:"Với câu hỏi này, bạn hãy dùng chat GoVietStay thông thường hoặc liên hệ đội ngũ địa phương. AI không xử lý dữ liệu riêng tư, booking, thanh toán hay thông tin cần kiểm tra tức thời.",busy:"AI chưa trả lời được lúc này. Có thể đã hết hạn mức chung hoặc câu hỏi nằm ngoài phạm vi hiện tại. Bạn vẫn có thể dùng chat GoVietStay thông thường."}
       }[betaLang];
       if(!publicBetaAccess({env:process.env,actorId:message.from.id,chatId,updateId:update.update_id})||!process.env.OPENAI_API_KEY)return say(words.off,"beta_unavailable");
       if(!question)return say(words.help,"beta_help");
@@ -2356,7 +2360,8 @@ export default async function handler(req, res) {
       openConversation(context);
       saveContext(message, context);
 
-      await sendMessage(chatId, T.welcome[lang](firstName), {
+      const welcomeAI=privateGuest&&!isConfiguredOwner&&publicBetaAccess({env:process.env,actorId:message.from.id,chatId,updateId:update.update_id})&&Boolean(process.env.OPENAI_API_KEY);
+      await sendMessage(chatId, T.welcome[lang](firstName)+(welcomeAI?"\n\n"+aiWelcomeNote(lang):""), {
         reply_markup: buttons(lang, context),
       });
 
@@ -2378,7 +2383,8 @@ export default async function handler(req, res) {
         ru: `👋 Здравствуйте, ${firstName}! Я GoVietStay Assistant, туристический помощник GoVietStay. Я автоматический помощник по экскурсиям, Бана Хиллс, Хойану, Хюэ, Фукуоку, круизам, трансферам и визам.`
       }[lang];
 
-      await sendMessage(chatId, greetingText, {
+      const greetingAI=privateGuest&&!isConfiguredOwner&&publicBetaAccess({env:process.env,actorId:message.from.id,chatId,updateId:update.update_id})&&Boolean(process.env.OPENAI_API_KEY);
+      await sendMessage(chatId, greetingText+(greetingAI?"\n\n"+aiWelcomeNote(lang):""), {
         reply_to_message_id: message.message_id,
         allow_sending_without_reply: true,
         reply_markup: buttons(lang, context),
@@ -2522,7 +2528,7 @@ export default async function handler(req, res) {
           });
         }catch{console.warn("Guest AI fallback");}
         if(output){result=answer(output,null,{},false);action="ai_customer_natural";}
-        else if(guestReservation){result=answer({en:"I couldn’t use AI for this question just now. The trial limit may have been reached, or the service may be busy. You can still ask about our regular travel services.",ru:"Сейчас не удалось ответить через AI. Возможно, достигнут лимит или сервис временно занят. Обычная помощь по поездкам по-прежнему доступна.",vi:"Lúc này tôi chưa trả lời được bằng AI. Có thể đã hết hạn mức thử nghiệm hoặc hệ thống đang bận. Bạn vẫn có thể hỏi về các dịch vụ du lịch thông thường nhé."}[lang],null,{},false);action="ai_customer_unavailable";}
+        else if(guestReservation){result=answer({en:"I couldn’t use AI for this question just now. The usage limit may have been reached, or the service may be busy. You can still ask about our regular travel services.",ru:"Сейчас не удалось ответить через AI. Возможно, достигнут лимит или сервис временно занят. Обычная помощь по поездкам по-прежнему доступна.",vi:"Lúc này tôi chưa trả lời được bằng AI. Có thể đã hết hạn mức sử dụng hoặc hệ thống đang bận. Bạn vẫn có thể hỏi về các dịch vụ du lịch thông thường nhé."}[lang],null,{},false);action="ai_customer_unavailable";}
       }
     }
     // Commercial and sensitive intents still use the deterministic router.
@@ -2553,6 +2559,9 @@ export default async function handler(req, res) {
 
     if (!result) {
       result = fallback(context, lang);
+      if(guestSnapshot?.ok&&!guestSnapshot.enabled&&!intent&&!context.pendingQuestion&&!betaSensitiveQuestion(rawText)&&GVS_AI_PILOT.generalKnowledgeQuestion(rawText)){
+        result=answer(aiWelcomeNote(lang),null,{},false);action="guest_ai_invitation";
+      }
     }
 
     calculateLeadScore(context, intent);
