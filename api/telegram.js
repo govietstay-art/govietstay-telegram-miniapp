@@ -112,7 +112,24 @@ function lookupLocalKnowledge(q,locale,now=Date.now()){
 }
 function knowledgeInventory(){return records.map(({id,category,city,checked,reviewBy,status,source})=>({id,category,city,checked,reviewBy,status,source}));}
 
-return Object.freeze({lookupLocalKnowledge});
+const daily=[{"id":"p3-temple-dress","source":"https://vietnam.travel/faqs/","checked":"2026-12-06","reviewBy":"2027-03-06","en":"Cover shoulders and knees; carry a light scarf. Check entrance signs; remove hats and footwear where required. Check whether photography is allowed inside the shrine. ","ru":"Закройте плечи и колени; возьмите лёгкий платок. У входа проверьте правила: снимите головной убор и обувь там, где это требуется. Уточните, разрешена ли съёмка внутри святилища. ","vi":"Che vai và đầu gối khi vào đền chùa. Mang khăn nhẹ, xem nội quy ở lối vào, bỏ mũ hoặc giày dép khi được yêu cầu và kiểm tra quy định chụp ảnh."},{"id":"p3-tipping","source":"https://vietnam.travel/things-to-do/currency-and-payments-vietnam/","checked":"2026-12-06","reviewBy":"2027-03-06","en":"Tipping is generally voluntary; cafés and restaurants do not expect it but may appreciate it. Tipping is more common for private guides and beauty services. Check the bill and decide whether to add a gratuity. Do not confuse a voluntary tip with a disclosed service charge.","ru":"Чаевые обычно добровольны; в кафе и ресторанах их не ожидают, но могут оценить. Чаевые чаще встречаются у частных гидов и в салонах красоты. Проверьте счёт и решите сами, хотите ли добавить благодарность. Не путайте добровольные чаевые с заранее оговорённой платой за обслуживание.","vi":"Tiền tip thường tự nguyện. Việc tip phổ biến hơn với hướng dẫn viên riêng và spa. Kiểm tra hóa đơn; phân biệt tiền tip với phí dịch vụ đã thỏa thuận."},{"id":"p3-vegetarian","source":"https://vietnam.travel/faqs/","checked":"2026-12-06","reviewBy":"2027-03-06","en":"Look for Chay signs, which indicate vegetarian food. Look for tofu, vegetables, rice or noodle dishes. If you are vegan, confirm sauce and broth ingredients separately. Do not treat Chay as an allergen-free guarantee.","ru":"Ищите вывески Chay — так обозначают вегетарианскую еду. Попробуйте блюда с тофу, овощами, рисом или лапшой. Если вы веган, уточните состав соуса и бульона отдельно. Не считайте слово Chay гарантией отсутствия всех аллергенов.","vi":"Tìm biển Chay và các món đậu phụ, rau, cơm hoặc mì. Nếu ăn thuần chay, hỏi kỹ thành phần nước dùng và nước sốt. Có thể nói 'Tôi ăn chay'. Chữ Chay không bảo đảm không có chất gây dị ứng."}];
+
+function lookupDailyCulture(q,lang,now=Date.now()){
+ if(typeof q!=="string"||q.length<5||q.length>500||!["en","ru","vi"].includes(lang)||q.startsWith("/")||/https?:|@|\d{5,}|password|passport|visa|emergency|allerg|anaphyl|allergy|аллерг|dị ứng|виза|паспорт|hộ chiếu|khẩn cấp|refund|booking|deposit|discount|price|how much|стоимост|цен[аыу]|скид|оплат|брони|giá|bao nhiêu|tiền cọc|thanh toán/i.test(q))return null;
+ const n=q.normalize("NFC").toLowerCase().replace(/ё/g,"е");
+ const matches=[
+ ["p3-temple-dress",/(temple|pagoda).*(wear|dress|clothing|clothes)|(wear|dress|clothing|clothes).*(temple|pagoda)|(храм|пагод).*(одежд|одев)|(одежд|одев).*(храм|пагод)|(đền|chùa).*(mặc|trang phục)|(mặc|trang phục).*(đền|chùa)/i],
+ ["p3-tipping",/\btipping\b|\bgratuity\b|\btips?\s+(?:in vietnam|the guide|a guide|the driver)|\b(?:do i|should i|need to)\s+tip\b|чаев|tiền tip|tiền boa|tiền típ/i],
+ ["p3-vegetarian",/vegetarian|vegan|вегетариан|веган|ăn chay|đồ chay|món chay|thuần chay/i]
+ ].filter(([,r])=>r.test(n));
+ if(matches.length!==1)return null;
+ // Do not substitute general culture for a concrete venue/medical recommendation.
+ if(/where.*(?:restaurant|cafe)|nearest|near me|recommend.*restaurant|где.*ресторан|ближайш|quán nào|gần tôi|ở đâu.*quán/i.test(n))return null;
+ const today=new Date(now+7*3600000).toISOString().slice(0,10),r=daily.find(x=>x.id===matches[0][0]&&today>=x.checked&&today<x.reviewBy);
+ if(!r)return null;
+ return {id:r.id,text:r[lang].trim()+"\n\n"+({en:"Source",ru:"Источник",vi:"Nguồn"}[lang])+": "+r.source};
+}
+return Object.freeze({lookupLocalKnowledge,lookupDailyCulture});
 })();
 
 // Self-contained AI pilot: avoid cross-format serverless module imports.
@@ -2101,7 +2118,7 @@ export default async function handler(req, res) {
 
       widget_command: "/bana",
       memory_storage: "volatile",
-      local_knowledge_release: "20261206_v1_7_source_checked_records",
+      local_knowledge_release: "20261206_v2_10_source_checked_records",
     });
   }
 
@@ -2331,7 +2348,7 @@ export default async function handler(req, res) {
         message.chat?.type === "private" && Boolean(WEBHOOK_SECRET) &&
         Number.isSafeInteger(message.from?.id) && message.from.id > 0 && message.chat.id === message.from.id &&
         (!intent || ["transport","tour","food","sim","esim"].includes(intent))) {
-      const hit = GVS_PUBLIC_LOCAL.lookupLocalKnowledge(rawText, lang);
+      const hit = GVS_PUBLIC_LOCAL.lookupLocalKnowledge(rawText, lang) || GVS_PUBLIC_LOCAL.lookupDailyCulture(rawText, lang);
       if (hit) {
         result = answer(hit.text, null, {}, false);
         action = "public_verified_local";
