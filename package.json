@@ -1,1 +1,1 @@
-{"name":"gvs-wa-preflight","private":true,"type":"module","scripts":{"test":"node --test preflight.test.mjs"}}
+{"name":"gvs-wa-preflight","private":true,"type":"module","scripts":{"test":"node --test preflight.test.mjs signed-ingress.test.mjs"}}
