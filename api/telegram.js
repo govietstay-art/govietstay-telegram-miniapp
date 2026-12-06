@@ -1406,6 +1406,9 @@ function shouldReply(message, text, intent, context) {
    BUTTONS
 ========================================================= */
 
+function guideLink(lang){
+ return {inline_keyboard:[[{text:{en:"Read more in GoVietStay guides",ru:"Читать путеводитель GoVietStay",vi:"Đọc thêm cẩm nang GoVietStay"}[lang],web_app:{url:MINI_APP_URL}}]]};
+}
 function buttons(lang, context = null) {
   const labels = {
     vi: ["Mở ứng dụng GoVietStay", "Liên hệ GoVietStay qua WhatsApp"],
@@ -2167,7 +2170,7 @@ export default async function handler(req, res) {
       const question=(betaCommand[1]||"").trim();
       const betaContext=getContext(message);
       const betaLang=detectLanguage(question||"",betaContext,message.from?.language_code);
-      const say=async(text,action)=>{const delivered=await sendMessage(chatId,text,{reply_to_message_id:message.message_id,allow_sending_without_reply:true,link_preview_options:{is_disabled:true}});return res.status(200).json({ok:delivered?.ok===true,action,language:betaLang});};
+      const say=async(text,action)=>{const delivered=await sendMessage(chatId,text,{reply_to_message_id:message.message_id,allow_sending_without_reply:true,link_preview_options:{is_disabled:true},...(action==="beta_verified_knowledge"?{reply_markup:guideLink(betaLang)}:{})});return res.status(200).json({ok:delivered?.ok===true,action,language:betaLang});};
       const words={
         en:{help:"Try GoVietStay AI: send /ai followed by a question. Your question may be sent to OpenAI to generate an answer. Please don't include personal, payment or booking details. AI has shared usage limits (5 requests per UTC day per guest); answers may be wrong and aren't live-verified. For natural chat, send /ai_on to consent to sending eligible questions to OpenAI and saving basic trip preferences for 30 minutes. /ai_off disables it and clears saved trip preferences. Example: /ai Why is the sky blue?",off:"AI is currently unavailable. You can still use the regular GoVietStay assistant.",blocked:"For this question, please use the regular GoVietStay chat or contact the local team. AI doesn't handle private details, booking, payments or time-sensitive advice.",busy:"I couldn't answer through AI just now. The shared limit may have been reached or the question may be outside its current scope. You can try regular GoVietStay chat."},
         ru:{help:"Попробуйте GoVietStay AI: отправьте /ai и свой вопрос. Текст вопроса может передаваться OpenAI для подготовки ответа. Не отправляйте личные данные, платёжные данные или данные брони. До 5 запросов в сутки UTC, общий лимит; ответы могут содержать ошибки и не проверяются в реальном времени. /ai_on — согласие на отправку подходящих вопросов OpenAI и хранение основных параметров поездки 30 минут. /ai_off отключает режим и очищает память. Например: /ai Почему небо голубое?",off:"AI сейчас недоступен. Обычный помощник GoVietStay работает.",blocked:"По этому вопросу лучше обратиться к обычному помощнику GoVietStay или местной команде. AI не обрабатывает личные данные, бронирование, оплату и актуальные сведения, требующие проверки.",busy:"Сейчас не удалось ответить через AI. Возможно, достигнут общий лимит или вопрос вне текущих возможностей. Обычный помощник GoVietStay доступен."},
@@ -2485,7 +2488,7 @@ export default async function handler(req, res) {
       ...(action === "public_verified_local" ? {link_preview_options:{is_disabled:true}} : {}),
       reply_to_message_id: message.message_id,
       allow_sending_without_reply: true,
-      reply_markup: result.showButtons
+      reply_markup: action==="public_verified_local"&&message.chat?.type==="private"?guideLink(lang):result.showButtons
         ? buttons(lang, context)
         : undefined,
     });
