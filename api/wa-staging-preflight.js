@@ -5,7 +5,7 @@ export default function handler(req, res) {
   if (process.env.VERCEL_ENV !== 'preview' || process.env.VERCEL_GIT_COMMIT_REF !== 'wa-sandbox-preflight-20261206') return res.status(503).json({error:'preview_only'});
   if (req.method !== 'GET') return res.status(405).json({error:'no_message_ingestion'});
   const q = req.query || {};
-  if (Object.keys(q).length === 0) return res.status(200).json({ok:true,mode:'preview_preflight',adapter:'0.5',webhook_verify_configured: Boolean(process.env.GVS_WA_VERIFY_TOKEN),message_ingestion:false,whatsapp_send:false,openai_calls:false,database_writes:false});
+  if (!['hub.mode','hub.verify_token','hub.challenge'].some(k => Object.prototype.hasOwnProperty.call(q,k))) return res.status(200).json({ok:true,mode:'preview_preflight',adapter:'0.5',diagnostic_revision:2,webhook_verify_configured: Boolean(process.env.GVS_WA_VERIFY_TOKEN?.length >= 32),message_ingestion:false,whatsapp_send:false,openai_calls:false,database_writes:false});
   const token = process.env.GVS_WA_VERIFY_TOKEN;
   const given = q['hub.verify_token'];
   const challenge = q['hub.challenge'];
