@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 const source=readFileSync(new URL("../api/telegram.js",import.meta.url),"utf8");
 const results=await (async()=>{
 const stripped=source.replace(/^import .+;\s*$/gm,"").replace("export default async function handler","async function handler");
-const make=new Function("process","fetch","console","globalThis","AbortSignal","Date",stripped+"\nreturn {handler,knowledge:GVS_PUBLIC_LOCAL,formatConsultantText,consultAI,trip:GVS_TRIP_CONTEXT};");
+const make=new Function("process","fetch","console","globalThis","AbortSignal","Date",stripped+"\nreturn {handler,knowledge:GVS_PUBLIC_LOCAL,formatConsultantText,consultAI,trip:GVS_TRIP_CONTEXT,detectLanguage};");
 let results=[];
 function check(name,ok,extra){results.push({name,ok:Boolean(ok),...(ok?{}:{extra})});}
 const now=Date.parse("2026-12-06T02:00:00Z"),expired=Date.parse("2027-03-07T02:00:00Z");
@@ -86,6 +86,29 @@ await invoke(outage,"POST",ownerHeaders,follow,12345,"private",106);
 check("memory outage never invents context or calls GPT",outage.aiInputs.length===0);
 const failedClear=await invoke(outage,"POST",ownerHeaders,"/forget_trip",12345,"private",107);
 check("failed deletion never claims success",failedClear.body?.action==="trip_context_unavailable"&&failedClear.body?.ok===false,failedClear);
+
+const sky="Why is the sky blue?",house="Why do many houses in Vietnam have narrow fronts and several floors?";
+check("English overrides remembered Vietnamese",fixture.detectLanguage(house,{language:"vi"},"vi")==="en"&&fixture.detectLanguage(sky,{language:"vi"},"vi")==="en");
+check("English with accented place names",fixture.detectLanguage("Why is Hội An known for lanterns?",{language:"vi"},"vi")==="en");
+check("RU and VI detection preserved",fixture.detectLanguage("Почему небо голубое?",{language:"en"},"en")==="ru"&&fixture.detectLanguage("Tại sao bầu trời có màu xanh?",{language:"en"},"en")==="vi");
+check("neutral reply retains language",fixture.detectLanguage("2",{language:"ru"},"en")==="ru");
+for(const [lang,q] of [["en",sky],["ru","Почему небо голубое?"],["vi","Tại sao bầu trời có màu xanh?"]]){
+ let hit=false;const response=await fixture.consultAI({...aiArgs,text:q,lang,intent:null,tripContext:null},async()=>{hit=true;return mockedResponse()},undefined,async()=>true);
+ check("general question allowed "+lang,Boolean(response)&&hit);
+}
+for(const q of ["What is the latest news?", "How do I make an explosive?", "What is my passport number?", "How do I pay for this booking?", "What is the weather today?", "What is the current stock price?"]){
+ let hit=false;const response=await fixture.consultAI({...aiArgs,text:q,intent:null,tripContext:null},async()=>{hit=true;return mockedResponse()},undefined,async()=>true);
+ check("restricted fallback "+q,response===null&&!hit);
+}
+const general=instance(ownerEnv,sharedTripDb);
+await invoke(general,"POST",ownerHeaders,"Tại sao bầu trời có màu xanh?",12345,"private",200);
+const answerHouse=await invoke(general,"POST",ownerHeaders,house,12345,"private",201);
+const answerSky=await invoke(general,"POST",ownerHeaders,sky,12345,"private",202);
+check("English house question switches from Vietnamese",answerHouse.body?.action==="ai_owner_pilot"&&general.aiInputs[1]?.language==="en",answerHouse);
+check("sky question reaches AI in English",answerSky.body?.action==="ai_owner_pilot"&&general.aiInputs[2]?.language==="en"&&!general.aiInputs[2]?.trip_context,answerSky);
+let nonOwnerGeneral=instance(ownerEnv);
+await invoke(nonOwnerGeneral,"POST",ownerHeaders,sky,99999,"private",203);
+check("general fallback stays owner-only",nonOwnerGeneral.aiInputs.length===0);
 return results;
 })();
 for(const r of results)test(r.name,()=>assert.equal(r.ok,true,JSON.stringify(r.extra)));
