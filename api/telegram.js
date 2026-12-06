@@ -2230,6 +2230,7 @@ export default async function handler(req, res) {
       if(!privateGuest)return res.status(200).json({ok:true,action:"beta_private_only"});
       const command=modeCommand[1].toLowerCase();
       const language=detectLanguage("",getContext(message),message.from?.language_code);
+      if(isConfiguredOwner){await sendMessage(chatId,{en:"Your owner test mode is configured separately. These commands are for customer accounts. /forget_trip clears your owner trip context.",ru:"Режим владельца настроен отдельно. Эти команды предназначены для гостей. /forget_trip очищает ваш контекст поездки.",vi:"Chế độ owner được cấu hình riêng. Các lệnh này dành cho khách. Dùng /forget_trip để xóa ngữ cảnh chuyến đi của owner."}[language]);return res.status(200).json({ok:true,action:"guest_ai_owner_separate"});}
       const labels={
         en:{on:"AI mode is on. You can now ask naturally, without /ai. Eligible questions may be sent to OpenAI. I remember only basic trip preferences for 30 minutes. Please avoid personal or payment details. Up to 5 AI requests per UTC day, subject to shared limits. /ai_off turns this off and clears trip memory; /forget_trip clears trip memory only.",off:"AI mode is off and your saved trip preferences have been cleared. Regular GoVietStay chat still works.",clear:"Your saved trip preferences have been cleared.",fail:"I couldn't change the AI setting just now. Please try again."},
         ru:{on:"Режим AI включён. Теперь можно задавать вопросы без /ai. Подходящие вопросы могут передаваться OpenAI. Основные параметры поездки хранятся 30 минут. Не отправляйте личные и платёжные данные. До 5 AI-запросов в сутки UTC, с общим лимитом. /ai_off отключает AI и очищает память поездки; /forget_trip только очищает память.",off:"Режим AI отключён, сохранённые параметры поездки очищены. Обычный чат доступен.",clear:"Сохранённые параметры поездки очищены.",fail:"Не удалось изменить настройку AI. Попробуйте ещё раз."},
@@ -2521,6 +2522,7 @@ export default async function handler(req, res) {
           });
         }catch{console.warn("Guest AI fallback");}
         if(output){result=answer(output,null,{},false);action="ai_customer_natural";}
+        else if(guestReservation){result=answer({en:"I couldn’t use AI for this question just now. The trial limit may have been reached, or the service may be busy. You can still ask about our regular travel services.",ru:"Сейчас не удалось ответить через AI. Возможно, достигнут лимит или сервис временно занят. Обычная помощь по поездкам по-прежнему доступна.",vi:"Lúc này tôi chưa trả lời được bằng AI. Có thể đã hết hạn mức thử nghiệm hoặc hệ thống đang bận. Bạn vẫn có thể hỏi về các dịch vụ du lịch thông thường nhé."}[lang],null,{},false);action="ai_customer_unavailable";}
       }
     }
     // Commercial and sensitive intents still use the deterministic router.
@@ -2576,7 +2578,7 @@ export default async function handler(req, res) {
       if(!saved.ok)console.warn("Trip context not saved");
     }
     delete context.consultationTrip;
-    if (message.chat?.type === "private" && WEBHOOK_SECRET && action!=="ai_customer_natural") {
+    if (message.chat?.type === "private" && WEBHOOK_SECRET && !["ai_customer_natural","ai_customer_unavailable"].includes(action)) {
       await globalThis.GVS_LEARNING?.recordLearning({
         text:rawText,language:lang,topic:context.activeCombo?"combo":context.activeTopic||intent,
         action,delivered:delivery?.ok===true
