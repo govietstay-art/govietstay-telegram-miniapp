@@ -2732,7 +2732,7 @@ export default async function handler(req, res) {
       message.chat?.type === "private" && String(message.from?.id) === process.env.GVS_AI_PILOT_TELEGRAM_ID && String(chatId) === process.env.GVS_AI_PILOT_TELEGRAM_ID;
     // Source-checked adaptations replace legacy supermarket directory routing in the owner pilot.
     // Commercial, pending and sensitive intents remain with their existing handlers.
-    if (!result && !context.pendingQuestion && ownerExperience && (!intent || ["transport","tour","esim"].includes(intent))) {
+    if (!result && !context.pendingQuestion && ownerExperience && (!intent || ["transport","tour","esim","food","sim"].includes(intent))) {
       const hit=GVS_VERIFIED_LOCAL.lookupLocalKnowledge(rawText,lang);
       if(hit){result=answer(hit.text,null,{},false);action="experience_verified_local";}
     }
