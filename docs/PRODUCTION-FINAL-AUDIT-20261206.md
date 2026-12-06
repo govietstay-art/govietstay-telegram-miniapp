@@ -15,3 +15,9 @@
 5. Payment: trusted snapshot, ownership, ledger/approval binding, atomic link handling; supplier confirmation plus reconciled deposit, multilingual confirmation. Never perform automatic payment or status mutation from GPT.
 6. Customer care: delivery ledger and consent, verified recipient, test dispatch and human escalation. Learning: privacy notice, retention, anonymous learning storage, review and expiry. Keep raw research and private customer data out of published knowledge.
 7. Only enable public GPT after owner runtime passes, cost limits and sensitive intent regression are verified, with fallback and rollback. Owner-only mode remains unchanged.
+
+## Live owner observations — 09:43–09:44 ICT
+- User supplied two Telegram screenshots dated 2026-12-06: 09:43 exact Da Nang LOTTE MART deterministic source response; 09:44 relevant three-day quiet/nature itinerary in English. Both delivered. No personal identifiers archived here.
+- Read-only Supabase aggregate: zero paid reservations at 02:43 UTC, one at 02:44 UTC, one total on UTC date. Corroborates actual paid-path quota reservation for consultant; not a direct OpenAI completion/billing log. No DB changes. EN live content pass; RU/VI, cost limits, non-owner isolation and durable booking remain acceptance gates.
+- UX defects observed: literal Markdown heading markers, national source link preview displaying unrelated HCMC address. Candidate fix 1ac19b94f7472a0b56fe094065e4bd71e32b97ba normalizes generated headings/emphasis to plain text, disables previews only for verified public knowledge answers while retaining source URL. Test commit 2f72c2db1b669cda6eff83630daaef4c4a95cdde; 29/29 mock checks passed (six new checks), not live acceptance of patch.
+- Keep production owner pilot, no Admin/payment changes. Next real checks: RU/VI responses; explicit follow-up context; then booking draft only after verified candidate rollout. Existing live main has no /booking pilot.
