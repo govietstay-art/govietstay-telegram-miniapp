@@ -15,6 +15,9 @@ const languages=["en","ru","vi"];
 const privateData=/(?:https?:\/\/|www\.|[\w.+-]+@[\w.-]+\.[a-z]{2,}|(?:\d[\s().+-]*){7,}|sk-(?:proj-)?|password|passcode|credit card|card number|passport number|\botp\b|парол|номер паспорта|номер карты|mật khẩu|số hộ chiếu|số thẻ)/iu;
 const protectedTopic=/(?:\b(?:passport|visa|payment|refund|medical|hospital|emergency|medicine|doctor|bank account)\b|виза|визу|паспорт|оплат|возврат|больниц|врач|лекарств|срочно|hộ chiếu|thị thực|thanh toán|hoàn tiền|bệnh viện|bác sĩ|khẩn cấp)/iu;
 const booking=/(?:\b(?:i want to book|i would like to book|we want to book|please book|can i book|reserve for me|book this tour)\b|хочу забронировать|хотим забронировать|забронируйте|хочу заказать|muốn đặt|đặt giúp|đặt ngay)/iu;
+const directPrice=/(?:price|how much|cost|цена|стоимость|сколько стоит|giá|bao nhiêu)/iu;
+const service=/(?:\b(?:ba na hills|ba na|cham island|coconut forest|combo [1-4]|da nang airport transfer)\b|бана хиллс|чамские острова|комбо [1-4]|bà nà|cù lao chàm|rừng dừa|đón sân bay đà nẵng)/iu;
+const unrelatedPrice=/(?:bus|taxi|public transport|hotel|food|restaurant|автобус|такси|отел|ресторан|xe buýt|khách sạn|nhà hàng)/iu;
 const date=/^(?:today|tomorrow|day after tomorrow|сегодня|завтра|послезавтра|hôm nay|ngày mai|ngày kia|\d{1,2}[./-]\d{1,2}(?:[./-]\d{2,4})?)$/iu;
 const guest=/^(?:[1-9]|[1-4]\d|50)(?:\s*(?:people|guests?|adults?|человек|гостей|взрослых|người|khách))?$/iu;
 function route(text,pending){
@@ -22,8 +25,13 @@ function route(text,pending){
  if(!q||q.startsWith("/"))return "legacy";
  if(q.length>800||privateData.test(q))return "protected";
  if(booking.test(q))return "legacy";
+ if(directPrice.test(q)&&service.test(q)&&!unrelatedPrice.test(q))return "legacy";
  if(pending==="travel_date"&&date.test(q))return "legacy";
  if(pending==="guest_count"&&guest.test(q))return "legacy";
+ if(pending==="child_ages"&&/^(?:[0-9]|1[0-7])(?:\s*[,;&+]\s*(?:[0-9]|1[0-7]))*(?:\s*(?:years old|лет|tuổi))?$/iu.test(q))return "legacy";
+ if(pending==="travel_party"&&/^(?:adults only|with children|только взрослые|с детьми|chỉ người lớn|có trẻ em)$/iu.test(q))return "legacy";
+ if(pending==="mobility_car"&&/^(?:yes|no|да|нет|có|không)$/iu.test(q))return "legacy";
+ if(pending==="location"&&/^(?:da nang|hoi an|дананг|хойан|đà nẵng|hội an)$/iu.test(q))return "legacy";
  if(protectedTopic.test(q))return "protected";
  return "ai";
 }
