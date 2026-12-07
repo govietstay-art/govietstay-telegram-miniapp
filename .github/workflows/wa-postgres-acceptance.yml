@@ -9,9 +9,12 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 8
     steps:
-      - uses: actions/checkout@11bd71974f85e273f8c66d7c70a9e1785caad7c7
-        with:
-          persist-credentials: false
+      - name: Checkout exact public test commit without credentials
+        run: |
+          git init .
+          git fetch --depth=1 https://github.com/govietstay-art/govietstay-telegram-miniapp.git "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
       - name: Pull public test image
         run: docker pull postgres:17.6
       - name: Test isolated PostgreSQL
