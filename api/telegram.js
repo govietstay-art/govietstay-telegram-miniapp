@@ -2,6 +2,7 @@ import "../learning-engine.js";
 import "../consultant.js";
 import "../shared-knowledge.js";
 import "../ai-first-core.js";
+import "../ai-first-retrieval.js";
 
 // Public deterministic low-risk travel knowledge; no GPT or payment actions.
 const GVS_PUBLIC_LOCAL = (()=>{
@@ -2362,19 +2363,30 @@ export default async function handler(req, res) {
         aiGuest = await guestStorage(guestIdentity,{op:"load",actor:message.from.id});
       }
       if (turnRoute !== "legacy" && (eligibleOwner || aiGuest?.enabled === true && aiGuest?.ok === true)) {
-        let output;
+        let output, aiTripSnapshot=null, aiTripFacts=null, aiGuestReservation=null;
         if (turnRoute === "protected") {
           output={ok:true,text:core.protectedReply[lang],reason:"protected"};
         } else {
-          const evidence=GVS_PUBLIC_LOCAL.lookupLocalKnowledge(rawText,lang) ||
-            GVS_PUBLIC_LOCAL.lookupDailyCulture(rawText,lang);
+          const explicitTrip=GVS_TRIP_CONTEXT.prepare(rawText,null);
+          const followup=GVS_TRIP_CONTEXT.isFollowup(rawText);
+          if(ownerMemory&&(explicitTrip||followup)){
+            aiTripSnapshot=await tripStorage(guestIdentity,{op:"load",actor:message.from.id});
+          }
+          const prior=(ownerMemory?aiTripSnapshot:aiGuest);
+          const priorFacts=prior?.ok&&prior.facts?{...prior.facts,at:Date.now()}:null;
+          aiTripFacts=GVS_TRIP_CONTEXT.facts(GVS_TRIP_CONTEXT.prepare(rawText,priorFacts));
+          const evidence=globalThis.GVS_AI_RETRIEVAL?.retrieve({
+            question:rawText,lang,records:globalThis.GVS_SHARED_KNOWLEDGE?.records||[],trip:aiTripFacts
+          })||[];
           await sendTyping(chatId);
-          output=await core.respond({text:rawText,lang,context:aiFirstPriorContext,evidence,
+          output=await core.respond({text:rawText,lang,context:aiFirstPriorContext,evidence,trip:aiTripFacts,
             env:process.env,fetcher:fetch,signal:AbortSignal.timeout(12000),
-            reserve:async()=>eligibleOwner
-              ? reserveSupabaseQuota(guestIdentity,update.update_id)
-              : (await guestStorage(guestIdentity,{op:"reserve",actor:message.from.id,
-                  expected:aiGuest.version,update:update.update_id})).ok===true});
+            reserve:async()=>{
+              if(eligibleOwner)return reserveSupabaseQuota(guestIdentity,update.update_id);
+              aiGuestReservation=await guestStorage(guestIdentity,{op:"reserve",actor:message.from.id,
+                expected:aiGuest.version,update:update.update_id});
+              return aiGuestReservation.ok===true;
+            }});
         }
         const action=turnRoute==="protected"?"ai_first_protected":output.ok?"ai_first_answer":"ai_first_unavailable";
         // Keep a booking draft intact while answering a separate question.
@@ -2384,6 +2396,13 @@ export default async function handler(req, res) {
           reply_to_message_id:message.message_id,allow_sending_without_reply:true,
           ...(output.ok?{}:{reply_markup:buttons(lang,aiFirstPriorContext)})
         });
+        if(action==="ai_first_answer"&&delivered?.ok===true&&aiTripFacts){
+          if(ownerMemory&&aiTripSnapshot?.ok){
+            await tripStorage(guestIdentity,{op:"save",actor:message.from.id,expected:aiTripSnapshot.version,update:update.update_id,facts:aiTripFacts});
+          }else if(aiGuestReservation?.ok){
+            await guestStorage(guestIdentity,{op:"save",actor:message.from.id,expected:aiGuestReservation.version,update:update.update_id,facts:aiTripFacts});
+          }
+        }
         console.info("gvs_ai_first",JSON.stringify({action,reason:output.reason||null,usage:output.usage||null,knowledge_version:globalThis.GVS_SHARED_KNOWLEDGE?.version||null,delivered:delivered?.ok===true}));
         return res.status(200).json({ok:delivered?.ok===true,action,language:lang});
       }
