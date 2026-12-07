@@ -59,7 +59,7 @@ function formatConsultantText(text) {
 const GVS_TRIP_CONTEXT = (()=>{
  const ttl=30*60*1000;
  const cities=[["Da Nang",/da nang|danang|đà nẵng|дананг/iu],["Hoi An",/hoi an|hội an|хойан/iu],["Hue",/\bhue\b|huế|хюэ/iu],["Phu Quoc",/phu quoc|phú quốc|фукуок/iu],["Nha Trang",/nha trang|нячанг/iu],["Hanoi",/ha noi|hanoi|hà nội|ханой/iu],["Ho Chi Minh City",/ho chi minh|saigon|sai gon|sài gòn|hồ chí minh|хошимин|сайгон/iu],["Mui Ne",/mui ne|mũi né|муйн/iu]];
- const tags=[["nature",/(?:love|enjoy|prefer|interested in|like)\s+(?:the\s+)?nature|yêu thiên nhiên|thích thiên nhiên|любим природу|люблю природу/iu],["quiet",/quiet places|quiet surroundings|avoid crowds|avoid crowded|less crowded|ít đông|yên tĩnh|избегать толп|тихие места/iu],["sea",/more time (?:by|near) the sea|prefer (?:the )?(?:sea|beach)|spend more time (?:at|on) the beach|thêm thời gian.*biển|thích biển|больше времени у моря|предпочитаем море/iu],["relaxed",/relaxing|relaxed pace|slow pace|thư giãn|nghỉ dưỡng|спокойный темп|нетороплив/iu]];
+ const tags=[["nature",/(?:love|enjoy|prefer|interested in|like)\s+(?:the\s+)?nature|yêu thiên nhiên|thích thiên nhiên|любим природу|люблю природу/iu],["quiet",/quiet places|quiet surroundings|avoid crowds|avoid crowded|less crowded|ít đông|yên tĩnh|избегать толп|тихие места|не любим толпы|не люблю толпы|не хотим толп|без толп/iu],["sea",/more time (?:by|near) the sea|prefer (?:the )?(?:sea|beach)|spend more time (?:at|on) the beach|thêm thời gian.*biển|thích biển|больше времени у моря|предпочитаем море/iu],["relaxed",/relaxing|relaxed pace|slow pace|thư giãn|nghỉ dưỡng|спокойный темп|нетороплив/iu]];
  const valid=(x,now=Date.now())=>Boolean(x&&Number.isFinite(x.at)&&x.at<=now&&now-x.at<ttl&&cities.some(([v])=>v===x.destination)&&(x.days===null||Number.isInteger(x.days)&&x.days>=1&&x.days<=30)&&(x.party===null||x.party==="two travelers"||x.party==="solo")&&Array.isArray(x.preferences)&&x.preferences.length<=4&&x.preferences.every(p=>tags.some(([v])=>v===p)));
  function isFollowup(q){return typeof q==="string"&&/(?:adjust|revise|change|modify|adapt|update|shorten|extend).{0,40}(?:itinerary|plan|route)|(?:our|the|that|previous|same) (?:itinerary|plan|route)|what if we prefer|điều chỉnh.{0,25}lịch trình|lịch trình (?:cũ|trước|này|đó)|измен.{0,30}маршрут|скорректир.{0,25}маршрут|наш маршрут|этот маршрут/iu.test(q)&&!/(?:new|different) (?:trip|itinerary|destination)|chuyến đi mới|новая поездка|новый маршрут/iu.test(q);}
  function prepare(q,prior,now=Date.now()){
@@ -73,20 +73,22 @@ const GVS_TRIP_CONTEXT = (()=>{
   const d=q.match(/\b(\d{1,2}|one|two|three|four|five|six|seven)[ -]*(?:day|days)\b|(\d{1,2})\s*(?:ngày|дня|дней)/iu);
   const n=d?Number(nums[(d[1]||"").toLowerCase()]||d[1]||d[2]):null;
   const days=n>=1&&n<=30?n:usePrior?prior.days:null;
-  const party=/\b(?:a couple|two travelers|two adults|2 adults)\b|hai người|2 người lớn|вдвоём|вдвоем|два взрослых/iu.test(q)?"two travelers":/\bsolo\b|một mình|один путешественник/iu.test(q)?"solo":usePrior?prior.party:null;
+  const party=/\b(?:a couple|two travelers|two adults|2 adults)\b|hai người|2 người lớn|вдвоём|вдвоем|два взрослых|для двоих|на двоих/iu.test(q)?"two travelers":/\bsolo\b|một mình|один путешественник/iu.test(q)?"solo":usePrior?prior.party:null;
   const prefs=tags.filter(([,r])=>r.test(q)).map(([x])=>x);
   // On explicit preference change, new facts take priority; do not force old preferences.
   const preferences=[...new Set([...(usePrior?prior.preferences:[]),...prefs])];
   return {destination,days,party,preferences,at:now};
  }
  // AI-first only: recognize short, unambiguous itinerary follow-ups without retaining raw chat.
- function naturalFollowup(q){return typeof q==="string"&&q.length<=100&&/^(?:(?:what about|how about|make it|instead|and)\s+(?:[1-9]|[12]\d|30|one|two|three|four|five|six|seven)[ -]*days?|(?:а если|а на|а можно на)\s+(?:[1-9]|[12]\d|30)\s*(?:дня|дней|день)|(?:còn|thế|vậy|đổi thành)\s+(?:[1-9]|[12]\d|30)\s*ngày)(?:\s*(?:instead|тогда|thì sao))?[?!.]?$/iu.test(q.trim());}
+ function naturalFollowup(q){return typeof q==="string"&&q.length<=180&&/^(?:(?:what about|how about|make it|instead|and)\s+(?:[1-9]|[12]\d|30|one|two|three|four|five|six|seven)[ -]*days?|(?:а если|а на|а можно на)\s+(?:[1-9]|[12]\d|30)\s*(?:дня|дней|день)|(?:còn|thế|vậy|đổi thành)\s+(?:[1-9]|[12]\d|30)\s*ngày)(?:\s*(?:instead|тогда|thì sao))?[?!.]?(?:\s+(?:we (?:prefer|love|like|don't like|do not like)|мы (?:предпочитаем|любим|не любим|не хотим)|tôi (?:thích|không thích)|chúng tôi (?:thích|không thích|muốn|không muốn))[^?]{1,100})?$/iu.test(q.trim());}
  function prepareNatural(q,prior,now=Date.now()){
    if(naturalFollowup(q)&&valid(prior,now))return prepare("adjust our itinerary: "+q,prior,now);
    return prepare(q,prior,now);
  }
+ // Unambiguous local travel continuation, not a new city or unrelated topic.
+ function localFollowup(q){return typeof q==="string"&&q.length<=200&&!cities.some(([,r])=>r.test(q))&&/^(?:сколько стоит проезд на местных автобусах|стоимость проезда на местных автобусах|я не хочу покупать экскурсии[.!]?\s*хочу путешествовать самостоятельно|how much (?:does|is) (?:the )?local bus|how much (?:do|are) local buses|i (?:want|prefer) to travel independently|giá xe buýt địa phương|tôi muốn đi tự túc|mình muốn đi tự túc)[?.!]?$/iu.test(q.trim());}
  function facts(x,now=Date.now()){if(!valid(x,now))return null;return {destination:x.destination,days:x.days,party:x.party,preferences:x.preferences};}
- return Object.freeze({prepare,facts,isFollowup,naturalFollowup,prepareNatural});
+ return Object.freeze({prepare,facts,isFollowup,naturalFollowup,prepareNatural,localFollowup});
 })();
 
 // Separate server-authorized, versioned consultation context. Never fall back to volatile facts.
@@ -2376,13 +2378,14 @@ export default async function handler(req, res) {
           output={ok:true,text:core.protectedReply[lang],reason:"protected"};
         } else {
           const explicitTrip=GVS_TRIP_CONTEXT.prepare(rawText,null);
-          const followup=GVS_TRIP_CONTEXT.isFollowup(rawText)||GVS_TRIP_CONTEXT.naturalFollowup(rawText);
+          const localFollowup=GVS_TRIP_CONTEXT.localFollowup(rawText);
+          const followup=GVS_TRIP_CONTEXT.isFollowup(rawText)||GVS_TRIP_CONTEXT.naturalFollowup(rawText)||localFollowup;
           if(ownerMemory&&(explicitTrip||followup)){
             aiTripSnapshot=await tripStorage(guestIdentity,{op:"load",actor:message.from.id});
           }
           const prior=(ownerMemory?aiTripSnapshot:aiGuest);
           const priorFacts=prior?.ok&&prior.facts?{...prior.facts,at:Date.now()}:null;
-          aiTripFacts=GVS_TRIP_CONTEXT.facts(GVS_TRIP_CONTEXT.prepareNatural(rawText,priorFacts));
+          aiTripFacts=GVS_TRIP_CONTEXT.facts(localFollowup?priorFacts:GVS_TRIP_CONTEXT.prepareNatural(rawText,priorFacts));
           const evidence=globalThis.GVS_AI_RETRIEVAL?.retrieve({
             question:rawText,lang,records:globalThis.GVS_SHARED_KNOWLEDGE?.records||[],trip:aiTripFacts
           })||[];
