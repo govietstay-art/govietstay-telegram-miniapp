@@ -1,0 +1,18 @@
+name: WA isolated PostgreSQL acceptance
+on:
+  push:
+    branches: [wa-ci-postgres-20261207]
+permissions:
+  contents: read
+jobs:
+  sql-acceptance:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71974f85e273f8c66d7c70a9e1785caad7c7
+        with:
+          persist-credentials: false
+      - name: Pull public test image
+        run: docker pull postgres:17.6
+      - name: Test isolated PostgreSQL
+        run: bash acceptance/postgres-local.sh

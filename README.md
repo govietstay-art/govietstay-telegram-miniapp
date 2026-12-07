@@ -1,2 +1,2 @@
-# ISOLATED PREVIEW ONLY — DO NOT MERGE OR PROMOTE
-This disposable branch intentionally has a minimal standalone tree, excluding Telegram, booking, credentials and the production website. It tests only Vercel routing and optional webhook challenge verification for Adapter v0.5; not the full adapter. The production branch must remain untouched. Never connect Meta until POST ingestion, authentication, isolated persistence and safety are separately verified. No configuration secrets are committed. Do not add customer data. Use the branch only as a Preview. Tests: npm test.
+# WhatsApp isolated PostgreSQL CI acceptance
+Synthetic state only; no secrets, deployment, customer data or hosted Supabase access. This branch must not be merged or promoted. Standard GitHub-hosted runner, disposable PostgreSQL 17.6 container. SQL-level acceptance only; Node pool and full AI integration remain separate.
