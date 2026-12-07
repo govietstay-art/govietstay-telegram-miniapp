@@ -17,5 +17,9 @@ jobs:
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
       - name: Pull public test image
         run: docker pull postgres:17.6
-      - name: Test isolated PostgreSQL
+      - name: Install test-only Node PostgreSQL driver
+        run: npm install --ignore-scripts --no-audit --no-fund --save-exact
+      - name: Test isolated PostgreSQL and Node driver
+        env:
+          GVS_WA_NODE_CI: '1'
         run: bash acceptance/postgres-local.sh

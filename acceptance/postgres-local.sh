@@ -9,7 +9,8 @@ work=$(mktemp -d)
 container=''
 cleanup(){ if [[ -n "$container" ]]; then docker rm -f -v "$container" >/dev/null 2>&1 || true; fi; rm -rf "$work"; }
 trap cleanup EXIT
-container=$(docker run --pull=never --detach --name "$name" --network none --env POSTGRES_HOST_AUTH_METHOD=trust --env POSTGRES_DB=gvs_wa_acceptance "$image")
+mkdir -m 0777 "$work/socket"
+container=$(docker run --pull=never --detach --name "$name" --network none --mount "type=bind,source=$work/socket,target=/var/run/postgresql" --env POSTGRES_HOST_AUTH_METHOD=trust --env POSTGRES_DB=gvs_wa_acceptance "$image")
 psql_local(){ docker exec -i "$container" psql -X -v ON_ERROR_STOP=1 -U postgres -d gvs_wa_acceptance "$@"; }
 ready=0
 for i in $(seq 1 45); do if psql_local -Atqc 'SELECT 1' >/dev/null 2>&1; then ready=1; break; fi; sleep 1; done
@@ -46,4 +47,7 @@ echo 'PASS: eight concurrent real PostgreSQL transactions; no lost increments'
 psql_local -qc "SET ROLE gvs_wa_worker; UPDATE gvs_wa_sandbox.state SET state=state-'test_counter';"
 [[ $(psql_local -Atqc "SELECT (state->>'enabled'='false' AND NOT (state ? 'test_counter')) FROM gvs_wa_sandbox.state") == t ]]
 echo 'PASS: persistent state, clean disabled state'
-echo 'SQL acceptance passed. Node pg pool runtime and Supabase hosted deployment are separate gates.'
+echo 'SQL acceptance passed.'
+if [[ "${GVS_WA_NODE_CI:-}" == 1 ]]; then
+  GVS_TEST_SOCKET="$work/socket" node --test acceptance/node-postgres.test.mjs
+fi
