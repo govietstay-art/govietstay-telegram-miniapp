@@ -1,6 +1,8 @@
 import "../learning-engine.js";
 import "../consultant.js";
 import "../shared-knowledge.js";
+import "../ai-first-core.js";
+import "../ai-first-retrieval.js";
 
 // Public deterministic low-risk travel knowledge; no GPT or payment actions.
 const GVS_PUBLIC_LOCAL = (()=>{
@@ -77,8 +79,14 @@ const GVS_TRIP_CONTEXT = (()=>{
   const preferences=[...new Set([...(usePrior?prior.preferences:[]),...prefs])];
   return {destination,days,party,preferences,at:now};
  }
+ // AI-first only: recognize short, unambiguous itinerary follow-ups without retaining raw chat.
+ function naturalFollowup(q){return typeof q==="string"&&q.length<=100&&/^(?:(?:what about|how about|make it|instead|and)\s+(?:[1-9]|[12]\d|30|one|two|three|four|five|six|seven)[ -]*days?|(?:а если|а на|а можно на)\s+(?:[1-9]|[12]\d|30)\s*(?:дня|дней|день)|(?:còn|thế|vậy|đổi thành)\s+(?:[1-9]|[12]\d|30)\s*ngày)(?:\s*(?:instead|тогда|thì sao))?[?!.]?$/iu.test(q.trim());}
+ function prepareNatural(q,prior,now=Date.now()){
+   if(naturalFollowup(q)&&valid(prior,now))return prepare("adjust our itinerary: "+q,prior,now);
+   return prepare(q,prior,now);
+ }
  function facts(x,now=Date.now()){if(!valid(x,now))return null;return {destination:x.destination,days:x.days,party:x.party,preferences:x.preferences};}
- return Object.freeze({prepare,facts,isFollowup});
+ return Object.freeze({prepare,facts,isFollowup,naturalFollowup,prepareNatural});
 })();
 
 // Separate server-authorized, versioned consultation context. Never fall back to volatile facts.
@@ -2111,6 +2119,8 @@ export default async function handler(req, res) {
           (process.env.VERCEL_ENV === "production" && process.env.GVS_AI_MODE === "owner_pilot" && /^[1-9][0-9]{4,14}$/.test(process.env.GVS_AI_PILOT_TELEGRAM_ID || ""))) &&
         Boolean(WEBHOOK_SECRET && process.env.OPENAI_API_KEY && identityPresent(req.headers?.["x-vercel-oidc-token"])),
       quota_backend: "supabase_oidc",
+      ai_first_rollout: process.env.VERCEL_ENV==="production"&&["owner","1"].includes(process.env.GVS_AI_FIRST_ENABLED)&&process.env.GVS_AI_ENABLED==="1"&&process.env.GVS_AI_MODE==="owner_pilot"&&Boolean(WEBHOOK_SECRET&&process.env.OPENAI_API_KEY)?(process.env.GVS_AI_FIRST_ENABLED==="owner"?"owner_only":"consented_guests"):"off",
+      ai_first_version: globalThis.GVS_AI_FIRST?.VERSION||"unavailable",
       ai_runtime_verified: false, // This endpoint never invokes quota storage or OpenAI.
 
       widget_command: "/bana",
@@ -2234,6 +2244,7 @@ export default async function handler(req, res) {
       await sendMessage(chatId,cleared?{en:"Trip planning context cleared.",ru:"Контекст планирования поездки очищен.",vi:"Đã xóa thông tin tư vấn chuyến đi."}[lang]:{en:"I couldn’t clear the saved trip just now. Please try again.",ru:"Не удалось очистить данные поездки. Попробуйте ещё раз.",vi:"Chưa xóa được thông tin chuyến đi. Bạn thử lại nhé."}[lang]);
       return res.status(200).json({ok:cleared,action:cleared?"trip_context_cleared":"trip_context_unavailable"});
     }
+    const aiFirstPriorContext = {...context};
     enrichContext(text, context);
 
     if (message.chat?.type === "private" && (text === "/bana" || text.startsWith("/bana@") || /^(?:(?:ru|en|vi)_)?bana_widget$/.test(source || ""))) {
@@ -2344,6 +2355,65 @@ export default async function handler(req, res) {
 
       await sendMessage(chatId, pinText);
       return res.status(200).json({ ok: true });
+    }
+
+    // Feature-flagged AI-first consultation, BEFORE legacy intent/pending mutations.
+    // Consent, quota, webhook verification and group isolation remain mandatory.
+    const core = globalThis.GVS_AI_FIRST;
+    const aiFirstRollout = process.env.GVS_AI_FIRST_ENABLED;
+    if (core && process.env.VERCEL_ENV === "production" && ["owner","1"].includes(aiFirstRollout) &&
+        process.env.GVS_AI_ENABLED === "1" && privateGuest && !rawText.startsWith("/") && (aiFirstRollout==="1" || ownerMemory)) {
+      const turnRoute = core.route(rawText, aiFirstPriorContext.pendingQuestion);
+      const eligibleOwner = ownerMemory;
+      let aiGuest = null;
+      if (turnRoute !== "legacy" && !eligibleOwner && !isConfiguredOwner &&
+          publicBetaAccess({env:process.env,actorId:message.from.id,chatId,updateId:update.update_id})) {
+        aiGuest = await guestStorage(guestIdentity,{op:"load",actor:message.from.id});
+      }
+      if (turnRoute !== "legacy" && (eligibleOwner || aiGuest?.enabled === true && aiGuest?.ok === true)) {
+        let output, aiTripSnapshot=null, aiTripFacts=null, aiGuestReservation=null;
+        if (turnRoute === "protected") {
+          output={ok:true,text:core.protectedReply[lang],reason:"protected"};
+        } else {
+          const explicitTrip=GVS_TRIP_CONTEXT.prepare(rawText,null);
+          const followup=GVS_TRIP_CONTEXT.isFollowup(rawText)||GVS_TRIP_CONTEXT.naturalFollowup(rawText);
+          if(ownerMemory&&(explicitTrip||followup)){
+            aiTripSnapshot=await tripStorage(guestIdentity,{op:"load",actor:message.from.id});
+          }
+          const prior=(ownerMemory?aiTripSnapshot:aiGuest);
+          const priorFacts=prior?.ok&&prior.facts?{...prior.facts,at:Date.now()}:null;
+          aiTripFacts=GVS_TRIP_CONTEXT.facts(GVS_TRIP_CONTEXT.prepareNatural(rawText,priorFacts));
+          const evidence=globalThis.GVS_AI_RETRIEVAL?.retrieve({
+            question:rawText,lang,records:globalThis.GVS_SHARED_KNOWLEDGE?.records||[],trip:aiTripFacts
+          })||[];
+          await sendTyping(chatId);
+          output=await core.respond({text:rawText,lang,context:aiFirstPriorContext,evidence,trip:aiTripFacts,
+            env:process.env,fetcher:fetch,signal:AbortSignal.timeout(12000),
+            reserve:async()=>{
+              if(eligibleOwner)return reserveSupabaseQuota(guestIdentity,update.update_id);
+              aiGuestReservation=await guestStorage(guestIdentity,{op:"reserve",actor:message.from.id,
+                expected:aiGuest.version,update:update.update_id});
+              return aiGuestReservation.ok===true;
+            }});
+        }
+        const action=turnRoute==="protected"?"ai_first_protected":output.ok?"ai_first_answer":"ai_first_unavailable";
+        // Keep a booking draft intact while answering a separate question.
+        // Do not enrich or score the draft with unrelated text.
+        saveContext(message,aiFirstPriorContext);
+        const delivered=await sendMessage(chatId,output.ok?output.text:core.fallback[lang],{
+          reply_to_message_id:message.message_id,allow_sending_without_reply:true,
+          ...(output.ok?{}:{reply_markup:buttons(lang,aiFirstPriorContext)})
+        });
+        if(action==="ai_first_answer"&&output.reason!=="free_social"&&delivered?.ok===true&&aiTripFacts){
+          if(ownerMemory&&aiTripSnapshot?.ok){
+            await tripStorage(guestIdentity,{op:"save",actor:message.from.id,expected:aiTripSnapshot.version,update:update.update_id,facts:aiTripFacts});
+          }else if(aiGuestReservation?.ok){
+            await guestStorage(guestIdentity,{op:"save",actor:message.from.id,expected:aiGuestReservation.version,update:update.update_id,facts:aiTripFacts});
+          }
+        }
+        console.info("gvs_ai_first",JSON.stringify({action,reason:output.reason||null,usage:output.usage||null,knowledge_version:globalThis.GVS_SHARED_KNOWLEDGE?.version||null,delivered:delivered?.ok===true}));
+        return res.status(200).json({ok:delivered?.ok===true,action,language:lang});
+      }
     }
 
     const detectedCombo = detectCombo(text);
