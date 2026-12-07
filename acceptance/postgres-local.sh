@@ -67,5 +67,6 @@ if [[ "${GVS_WA_NODE_CI:-}" == 1 ]]; then
   GVS_TEST_SOCKET="$work/socket" node --test acceptance/node-postgres.test.mjs
   psql_local -q < sql/shared-quota-fixture.sql
   GVS_TEST_SOCKET="$work/socket" node --test acceptance/shared-quota.test.mjs
+  GVS_TEST_SOCKET="$work/socket" node --test acceptance/wa-e2e-fixture.test.mjs
   node --test tests/ai-first-core.test.mjs acceptance/wa-ai-first-shadow.test.mjs acceptance/preview-smoke.test.mjs
 fi
