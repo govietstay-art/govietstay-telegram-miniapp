@@ -3,3 +3,6 @@ This disposable branch intentionally has a minimal standalone tree, excluding Te
 
 ## V4 fixed smoke
 Pinned CI-tested modules from Telegram main c65c47da35e8af8a36bcb9ac04cc893829afae94. GET /api/wa-ai-v4-smoke runs fixed synthetic fixtures only, no request input, real model, database or outbound send. Signed Meta webhook stays unchanged and discards payloads. No production credentials needed or used by smoke. Never merge/promote this branch.
+
+## Staging database probe
+GET /api/wa-db-staging-probe forwards a Vercel-issued workload identity to one fixed read-only Supabase Staging Edge Function. No browser-supplied query parameters, secret disclosure, state mutation, production calls or paid AI. Supabase verifies signed preview project/team identity; this is project-level, not branch-level authentication. Only a non-sensitive DB marker is accessible. Actual live response must be checked before claiming runtime acceptance.
