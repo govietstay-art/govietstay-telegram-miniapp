@@ -7,7 +7,22 @@ docker image inspect "$image" >/dev/null
 name="gvs-wa-pg-accept-$$-$RANDOM"
 work=$(mktemp -d)
 container=''
-cleanup(){ if [[ -n "$container" ]]; then docker rm -f -v "$container" >/dev/null 2>&1 || true; fi; rm -rf "$work"; }
+cleanup(){
+  local result=$?
+  trap - EXIT
+  if [[ -n "$container" ]]; then
+    docker stop --time 5 "$container" >/dev/null 2>&1 || result=1
+    docker rm -v "$container" >/dev/null 2>&1 || result=1
+  fi
+  # The socket directory may be owned by the postgres UID in this disposable runner.
+  if [[ "$work" == /tmp/tmp.* && -d "$work" ]]; then
+    sudo rm -rf -- "$work" || result=1
+  else
+    echo 'Refused cleanup of unexpected path' >&2
+    result=1
+  fi
+  exit "$result"
+}
 trap cleanup EXIT
 mkdir -m 0777 "$work/socket"
 container=$(docker run --pull=never --detach --name "$name" --network none --mount "type=bind,source=$work/socket,target=/var/run/postgresql" --env POSTGRES_HOST_AUTH_METHOD=trust --env POSTGRES_DB=gvs_wa_acceptance "$image")
