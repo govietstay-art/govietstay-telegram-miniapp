@@ -223,6 +223,18 @@ check("AI-first honors existing five-call quota",quotaTurn.body?.action==="ai_fi
 const offTurn=await invoke(secondGuest,"POST",ownerHeaders,"/ai_off",45678,"private",717);
 const afterFirstOff=await invoke(secondGuest,"POST",ownerHeaders,sky,45678,"private",718);
 check("AI-first preserves consent opt-out",offTurn.body?.action==="guest_ai_off"&&afterFirstOff.body?.action!=="ai_first_answer"&&!store.get(45678)?.enabled,afterFirstOff);
+const shortBot=instance(firstEnv,firstDb);
+const shortTurn=await invoke(shortBot,"POST",ownerHeaders,"What about 5 days?",12345,"private",750);
+check("AI-first understands short itinerary changes across instances",shortTurn.body?.action==="ai_first_answer"&&shortBot.aiInputs[0]?.trip_context?.days===5&&shortBot.aiInputs[0]?.trip_context?.destination==="Da Nang",shortTurn);
+const shortRU=instance(firstEnv,firstDb);
+const ruTurn=await invoke(shortRU,"POST",ownerHeaders,"А если 4 дня?",12345,"private",751);
+check("AI-first understands Russian short duration changes",ruTurn.body?.action==="ai_first_answer"&&shortRU.aiInputs[0]?.trip_context?.days===4,ruTurn);
+const shortVI=instance(firstEnv,firstDb);
+const viTurn=await invoke(shortVI,"POST",ownerHeaders,"Còn 6 ngày thì sao?",12345,"private",752);
+check("AI-first understands Vietnamese short duration changes",viTurn.body?.action==="ai_first_answer"&&shortVI.aiInputs[0]?.trip_context?.days===6,viTurn);
+const freeGuest=instance(firstEnv,{version:0,facts:null},new Map([[54321,{version:0,facts:null,enabled:true,calls:5,last:1}]]));
+const nameTurn=await invoke(freeGuest,"POST",ownerHeaders,"Как тебя зовут?",54321,"private",760);
+check("AI-first identity works at quota ceiling without paid inference",nameTurn.body?.action==="ai_first_answer"&&freeGuest.aiInputs.length===0&&freeGuest.payloads.at(-1)?.text.includes("GoVietStay"),nameTurn);
 check("AI-first never mutates booking store",firstBot.storageOps.length===0&&secondBot.storageOps.length===0&&firstGuest.storageOps.length===0&&secondGuest.storageOps.length===0);
 return results;
 })();
