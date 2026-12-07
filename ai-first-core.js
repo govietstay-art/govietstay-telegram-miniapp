@@ -1,6 +1,6 @@
 // Shared channel-neutral conversation core. No customer identifiers, writes or booking actions.
 (() => {
-const VERSION="20261207-v2";
+const VERSION="20261207-v3";
 const RULES=[
 "You are GoVietStay Smart Assistant, an AI travel helper inspired by David's service values, not David or a human.",
 "Help first, understand first, sell later. Be warm, candid, practical, concise and natural; do not add a sales pitch. Answer in the guest's language. General conversation and questions about your identity are welcome.",
@@ -41,6 +41,15 @@ function contextFor(c={}){
  const fields=["travel_date","guest_count","travel_party","child_ages","location","tour_details","booking_topic","price_topic"];
  return {topic:topics.includes(c.activeTopic)?c.activeTopic:null,location:places.includes(c.location)?c.location:null,pending:fields.includes(c.pendingQuestion)?c.pendingQuestion:null};
 }
+// Exact, low-risk social turns require no paid request. Never use fuzzy matches here.
+function freeReply(text,lang){
+ const q=String(text||"").normalize("NFC").toLowerCase().trim().replace(/[?!.,。！？]+$/u,"").trim();
+ const identity=/^(?:what is your name|what's your name|who are you|what can you do|как тебя зовут|как вас зовут|кто ты|кто вы|что ты умеешь|что вы умеете|em tên gì|bạn tên gì|bạn là ai|em là ai|bạn có thể làm gì)$/iu;
+ const thanks=/^(?:thanks|thank you|thank you very much|thanks a lot|спасибо|большое спасибо|благодарю|cảm ơn|cảm ơn bạn|cảm ơn em)$/iu;
+ if(identity.test(q))return {en:"I'm GoVietStay Smart Assistant. I can help with travel questions, ideas for exploring Vietnam and practical local advice. I'm an AI assistant, not a human.",ru:"Я GoVietStay Smart Assistant — ИИ-помощник. Могу подсказать, что посмотреть во Вьетнаме, помочь с планированием и ответить на бытовые вопросы путешественников.",vi:"Mình là GoVietStay Smart Assistant, trợ lý AI hỗ trợ bạn tìm hiểu, lên kế hoạch và tự khám phá Việt Nam."}[lang]||null;
+ if(thanks.test(q))return {en:"You're welcome!",ru:"Пожалуйста! Рад помочь.",vi:"Không có gì, rất vui được hỗ trợ bạn!"}[lang]||null;
+ return null;
+}
 const fallback={
  en:"I couldn't check that reliably just now. I don't want to give you the wrong information. You can ask our GoVietStay team for help.",
  ru:"Сейчас я не могу надёжно уточнить этот вопрос и не хочу вводить вас в заблуждение. Вы можете обратиться за помощью в команду GoVietStay.",
@@ -53,6 +62,8 @@ const protectedReply={
 };
 async function respond({text,lang,context,evidence,trip,env,reserve,fetcher,signal}){
  if(!languages.includes(lang)||route(text,context?.pendingQuestion)!=="ai")return {ok:false,reason:"ineligible"};
+ const free=freeReply(text,lang);
+ if(free)return {ok:true,text:free,reason:"free_social"};
  if(!env?.OPENAI_API_KEY)return {ok:false,reason:"not_configured"};
  try{
   if(!await reserve())return {ok:false,reason:"budget"};
@@ -68,5 +79,5 @@ async function respond({text,lang,context,evidence,trip,env,reserve,fetcher,sign
   return {ok:true,text:reply.replace(/\*\*([^\n*]+)\*\*/g,"$1"),usage:body.usage?{input:body.usage.input_tokens,output:body.usage.output_tokens}:null};
  }catch{return {ok:false,reason:"unavailable"};}
 }
-globalThis.GVS_AI_FIRST=Object.freeze({VERSION,RULES,route,contextFor,respond,fallback,protectedReply});
+globalThis.GVS_AI_FIRST=Object.freeze({VERSION,RULES,route,contextFor,respond,freeReply,fallback,protectedReply});
 })();
