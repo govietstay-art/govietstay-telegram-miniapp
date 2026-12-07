@@ -1,0 +1,53 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import "../ai-first-core.js";
+const core=globalThis.GVS_AI_FIRST;
+for(const [question,pending,want] of [
+ ["Посоветуй чистые пляжи на Фукуоке",null,"ai"],
+ ["Где находится пляж со звездами","travel_date","ai"],
+ ["Стоимость проезда на местных автобусах","travel_date","ai"],
+ ["Какие есть экскурсии?",null,"ai"],
+ ["Что ты умеешь?","guest_count","ai"],
+ ["Как тебя зовут?",null,"ai"],
+ ["Em tên gì?","travel_date","ai"],
+ ["What is your name?",null,"ai"],
+ ["завтра","travel_date","legacy"],
+ ["2 adults","guest_count","legacy"],
+ ["7, 12","child_ages","legacy"],
+ ["I want to book Ba Na Hills",null,"legacy"],
+ ["How much is Ba Na Hills?",null,"legacy"],
+ ["How much is the bus to Ba Na Hills?",null,"ai"],
+ ["my passport number is 123456789",null,"protected"],
+ ["I need a refund",null,"protected"],
+ ["/start",null,"legacy"]
+]) test(question,()=>assert.equal(core.route(question,pending),want));
+test("context never forwards hotel, identity or payment details",()=>{
+ assert.deepEqual(core.contextFor({activeTopic:"phuquoc",location:"phuquoc",pendingQuestion:"travel_date",hotel:"private",phone:"private"}),{topic:"phuquoc",location:"phuquoc",pending:"travel_date"});
+});
+const base={text:"What is your name?",lang:"en",env:{OPENAI_API_KEY:"test"},context:{pendingQuestion:"travel_date"},reserve:async()=>true};
+test("one paid request with rules and verified context",async()=>{
+ let calls=0;
+ const result=await core.respond({...base,evidence:{text:"verified fact"},fetcher:async(_url,init)=>{
+  calls++; const req=JSON.parse(init.body); assert.equal(req.store,false); assert.equal(req.max_output_tokens,320);
+  assert.match(req.instructions,/Help first/);assert.match(req.instructions,/newest question/);
+  assert.equal(JSON.parse(req.input).verified_evidence,"verified fact");
+  return {ok:true,json:async()=>({status:"completed",output:[{type:"message",content:[{type:"output_text",text:"I am GoVietStay Smart Assistant."}]}]})};
+ }});
+ assert.equal(calls,1);assert.equal(result.ok,true);
+});
+test("quota denial never calls model",async()=>{
+ const result=await core.respond({...base,reserve:async()=>false,fetcher:async()=>assert.fail("paid request")});
+ assert.deepEqual(result,{ok:false,reason:"budget"});
+});
+test("provider failure does not trigger legacy routing or retry",async()=>{
+ let calls=0;const result=await core.respond({...base,fetcher:async()=>{calls++;return {ok:false}}});
+ assert.equal(calls,1);assert.equal(result.reason,"provider");
+});
+test("protected data never goes to provider",async()=>{
+ const result=await core.respond({...base,text:"password 123456789",fetcher:async()=>assert.fail("private data sent")});
+ assert.equal(result.reason,"ineligible");
+});
+test("reject unsupported numeric prices",async()=>{
+ const result=await core.respond({...base,fetcher:async()=>({ok:true,json:async()=>({status:"completed",output:[{type:"message",content:[{type:"output_text",text:"It costs 90000 VND."}]}]})})});
+ assert.equal(result.reason,"invalid_output");
+});
