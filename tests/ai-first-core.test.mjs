@@ -24,7 +24,7 @@ for(const [question,pending,want] of [
 test("context never forwards hotel, identity or payment details",()=>{
  assert.deepEqual(core.contextFor({activeTopic:"phuquoc",location:"phuquoc",pendingQuestion:"travel_date",hotel:"private",phone:"private"}),{topic:"phuquoc",location:"phuquoc",pending:"travel_date"});
 });
-const base={text:"What is your name?",lang:"en",env:{OPENAI_API_KEY:"test"},context:{pendingQuestion:"travel_date"},reserve:async()=>true};
+const base={text:"Where can I go for a quiet walk?",lang:"en",env:{OPENAI_API_KEY:"test"},context:{pendingQuestion:"travel_date"},reserve:async()=>true};
 test("one paid request with rules and verified context",async()=>{
  let calls=0;
  const result=await core.respond({...base,evidence:{text:"verified fact"},fetcher:async(_url,init)=>{
@@ -51,3 +51,10 @@ test("reject unsupported numeric prices",async()=>{
  const result=await core.respond({...base,fetcher:async()=>({ok:true,json:async()=>({status:"completed",output:[{type:"message",content:[{type:"output_text",text:"It costs 90000 VND."}]}]})})});
  assert.equal(result.reason,"invalid_output");
 });
+test("exact social turns cost zero, even when quota or API unavailable",async()=>{
+ for(const [text,lang] of [["What is your name?","en"],["Как тебя зовут?","ru"],["Em tên gì?","vi"],["Спасибо!","ru"],["Thank you","en"]]){
+  const result=await core.respond({...base,text,lang,env:{},reserve:async()=>assert.fail("quota reserved"),fetcher:async()=>assert.fail("paid request")});
+  assert.equal(result.ok,true);assert.equal(result.reason,"free_social");
+ }
+});
+test("mixed questions never use a social shortcut",()=>assert.equal(core.freeReply("Thank you, where is the beach?","en"),null));
