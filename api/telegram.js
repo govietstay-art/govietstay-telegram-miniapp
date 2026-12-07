@@ -2119,6 +2119,8 @@ export default async function handler(req, res) {
           (process.env.VERCEL_ENV === "production" && process.env.GVS_AI_MODE === "owner_pilot" && /^[1-9][0-9]{4,14}$/.test(process.env.GVS_AI_PILOT_TELEGRAM_ID || ""))) &&
         Boolean(WEBHOOK_SECRET && process.env.OPENAI_API_KEY && identityPresent(req.headers?.["x-vercel-oidc-token"])),
       quota_backend: "supabase_oidc",
+      ai_first_rollout: process.env.VERCEL_ENV==="production"&&["owner","1"].includes(process.env.GVS_AI_FIRST_ENABLED)&&process.env.GVS_AI_ENABLED==="1"&&process.env.GVS_AI_MODE==="owner_pilot"&&Boolean(WEBHOOK_SECRET&&process.env.OPENAI_API_KEY)?(process.env.GVS_AI_FIRST_ENABLED==="owner"?"owner_only":"consented_guests"):"off",
+      ai_first_version: globalThis.GVS_AI_FIRST?.VERSION||"unavailable",
       ai_runtime_verified: false, // This endpoint never invokes quota storage or OpenAI.
 
       widget_command: "/bana",
@@ -2358,11 +2360,11 @@ export default async function handler(req, res) {
     // Feature-flagged AI-first consultation, BEFORE legacy intent/pending mutations.
     // Consent, quota, webhook verification and group isolation remain mandatory.
     const core = globalThis.GVS_AI_FIRST;
-    if (core && process.env.GVS_AI_FIRST_ENABLED === "1" &&
-        process.env.GVS_AI_ENABLED === "1" && privateGuest && !rawText.startsWith("/")) {
+    const aiFirstRollout = process.env.GVS_AI_FIRST_ENABLED;
+    if (core && process.env.VERCEL_ENV === "production" && ["owner","1"].includes(aiFirstRollout) &&
+        process.env.GVS_AI_ENABLED === "1" && privateGuest && !rawText.startsWith("/") && (aiFirstRollout==="1" || ownerMemory)) {
       const turnRoute = core.route(rawText, aiFirstPriorContext.pendingQuestion);
-      const previewOwner = process.env.VERCEL_ENV === "preview" && isConfiguredOwner;
-      const eligibleOwner = ownerMemory || previewOwner;
+      const eligibleOwner = ownerMemory;
       let aiGuest = null;
       if (turnRoute !== "legacy" && !eligibleOwner && !isConfiguredOwner &&
           publicBetaAccess({env:process.env,actorId:message.from.id,chatId,updateId:update.update_id})) {
