@@ -28,3 +28,9 @@ Core and regression tests committed to feature branch. 23 assertions replayed in
 - https://www.intercom.com/help/en/articles/10210126-provide-fin-ai-agent-with-specific-guidance
 - https://www.intercom.com/help/en/articles/12495167-fin-procedures-explained
 - https://developers.openai.com/api/docs/guides/latency-optimization
+
+## v3 follow-up — 2026-12-07
+- Exact multilingual identity and gratitude responses skip model and quota reservation; mixed questions still use AI. Consent remains unchanged.
+- Short, unambiguous itinerary duration follow-ups in English, Russian and Vietnamese reuse existing allowlisted trip facts, including across cold instances. No raw transcript storage or new database schema.
+- Existing quota is retained for paid requests. The production quota broker is not a monetary cap and guest quota backend source was not found at supabase/functions/gvs-guest-ai-session/index.ts in this repo. Before relaxing the five-request ceiling, verify the deployed guest quota function, shared atomic reservation, duplicate update handling and an agreed budget. Never bypass the broker or increase paid calls by default.
+- Latest exact-branch source replay: 116/116 integration and regression assertions and 38/38 core/retrieval/syntax checks (154/154 total). In-memory JS runner, mocked network, no live provider or native CI result. New behavior is behind the existing AI-first flag. Live semantic quality, actual token charges, broader memory and production release remain unverified.
