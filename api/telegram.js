@@ -79,8 +79,14 @@ const GVS_TRIP_CONTEXT = (()=>{
   const preferences=[...new Set([...(usePrior?prior.preferences:[]),...prefs])];
   return {destination,days,party,preferences,at:now};
  }
+ // AI-first only: recognize short, unambiguous itinerary follow-ups without retaining raw chat.
+ function naturalFollowup(q){return typeof q==="string"&&q.length<=100&&/^(?:(?:what about|how about|make it|instead|and)\s+(?:[1-9]|[12]\d|30|one|two|three|four|five|six|seven)[ -]*days?|(?:а если|а на|а можно на)\s+(?:[1-9]|[12]\d|30)\s*(?:дня|дней|день)|(?:còn|thế|vậy|đổi thành)\s+(?:[1-9]|[12]\d|30)\s*ngày)(?:\s*(?:instead|тогда|thì sao))?[?!.]?$/iu.test(q.trim());}
+ function prepareNatural(q,prior,now=Date.now()){
+   if(naturalFollowup(q)&&valid(prior,now))return prepare("adjust our itinerary: "+q,prior,now);
+   return prepare(q,prior,now);
+ }
  function facts(x,now=Date.now()){if(!valid(x,now))return null;return {destination:x.destination,days:x.days,party:x.party,preferences:x.preferences};}
- return Object.freeze({prepare,facts,isFollowup});
+ return Object.freeze({prepare,facts,isFollowup,naturalFollowup,prepareNatural});
 })();
 
 // Separate server-authorized, versioned consultation context. Never fall back to volatile facts.
@@ -2368,13 +2374,13 @@ export default async function handler(req, res) {
           output={ok:true,text:core.protectedReply[lang],reason:"protected"};
         } else {
           const explicitTrip=GVS_TRIP_CONTEXT.prepare(rawText,null);
-          const followup=GVS_TRIP_CONTEXT.isFollowup(rawText);
+          const followup=GVS_TRIP_CONTEXT.isFollowup(rawText)||GVS_TRIP_CONTEXT.naturalFollowup(rawText);
           if(ownerMemory&&(explicitTrip||followup)){
             aiTripSnapshot=await tripStorage(guestIdentity,{op:"load",actor:message.from.id});
           }
           const prior=(ownerMemory?aiTripSnapshot:aiGuest);
           const priorFacts=prior?.ok&&prior.facts?{...prior.facts,at:Date.now()}:null;
-          aiTripFacts=GVS_TRIP_CONTEXT.facts(GVS_TRIP_CONTEXT.prepare(rawText,priorFacts));
+          aiTripFacts=GVS_TRIP_CONTEXT.facts(GVS_TRIP_CONTEXT.prepareNatural(rawText,priorFacts));
           const evidence=globalThis.GVS_AI_RETRIEVAL?.retrieve({
             question:rawText,lang,records:globalThis.GVS_SHARED_KNOWLEDGE?.records||[],trip:aiTripFacts
           })||[];
@@ -2396,7 +2402,7 @@ export default async function handler(req, res) {
           reply_to_message_id:message.message_id,allow_sending_without_reply:true,
           ...(output.ok?{}:{reply_markup:buttons(lang,aiFirstPriorContext)})
         });
-        if(action==="ai_first_answer"&&delivered?.ok===true&&aiTripFacts){
+        if(action==="ai_first_answer"&&output.reason!=="free_social"&&delivered?.ok===true&&aiTripFacts){
           if(ownerMemory&&aiTripSnapshot?.ok){
             await tripStorage(guestIdentity,{op:"save",actor:message.from.id,expected:aiTripSnapshot.version,update:update.update_id,facts:aiTripFacts});
           }else if(aiGuestReservation?.ok){
