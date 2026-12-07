@@ -1,2 +1,5 @@
 # ISOLATED PREVIEW ONLY — DO NOT MERGE OR PROMOTE
 This disposable branch intentionally has a minimal standalone tree, excluding Telegram, booking, credentials and the production website. It tests only Vercel routing and optional webhook challenge verification for Adapter v0.5; not the full adapter. The production branch must remain untouched. Never connect Meta until POST ingestion, authentication, isolated persistence and safety are separately verified. No configuration secrets are committed. Do not add customer data. Use the branch only as a Preview. Tests: npm test.
+
+## V4 fixed smoke
+Pinned CI-tested modules from Telegram main c65c47da35e8af8a36bcb9ac04cc893829afae94. GET /api/wa-ai-v4-smoke runs fixed synthetic fixtures only, no request input, real model, database or outbound send. Signed Meta webhook stays unchanged and discards payloads. No production credentials needed or used by smoke. Never merge/promote this branch.
