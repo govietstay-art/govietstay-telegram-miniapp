@@ -6,3 +6,6 @@ Pinned CI-tested modules from Telegram main c65c47da35e8af8a36bcb9ac04cc893829af
 
 ## Staging database probe
 GET /api/wa-db-staging-probe forwards a Vercel-issued workload identity to one fixed read-only Supabase Staging Edge Function. No browser-supplied query parameters, secret disclosure, state mutation, production calls or paid AI. Supabase verifies signed preview project/team identity; this is project-level, not branch-level authentication. Only a non-sensitive DB marker is accessible. Actual live response must be checked before claiming runtime acceptance.
+
+## Coexistence inspection only
+GET /api/wa-coexistence-check uses fixed app/config IDs provided by the owner and Meta's SDK. Version v5 launch based on current integration references; official full v5 documentation inaccessible at review time. No callback data captured, no token exchange, no backend registration. The owner must stop before granting asset permissions or connecting a number. Meta may deny access or require allowed domains/SDK settings. Public preview alias exposes the diagnostic, not a private admin panel; no privileged action endpoints are added. Do not promote. No production modifications.
