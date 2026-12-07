@@ -1,6 +1,7 @@
 import "../learning-engine.js";
 import "../consultant.js";
 import "../shared-knowledge.js";
+import "../ai-first-core.js";
 
 // Public deterministic low-risk travel knowledge; no GPT or payment actions.
 const GVS_PUBLIC_LOCAL = (()=>{
@@ -2234,6 +2235,7 @@ export default async function handler(req, res) {
       await sendMessage(chatId,cleared?{en:"Trip planning context cleared.",ru:"Контекст планирования поездки очищен.",vi:"Đã xóa thông tin tư vấn chuyến đi."}[lang]:{en:"I couldn’t clear the saved trip just now. Please try again.",ru:"Не удалось очистить данные поездки. Попробуйте ещё раз.",vi:"Chưa xóa được thông tin chuyến đi. Bạn thử lại nhé."}[lang]);
       return res.status(200).json({ok:cleared,action:cleared?"trip_context_cleared":"trip_context_unavailable"});
     }
+    const aiFirstPriorContext = {...context};
     enrichContext(text, context);
 
     if (message.chat?.type === "private" && (text === "/bana" || text.startsWith("/bana@") || /^(?:(?:ru|en|vi)_)?bana_widget$/.test(source || ""))) {
@@ -2344,6 +2346,47 @@ export default async function handler(req, res) {
 
       await sendMessage(chatId, pinText);
       return res.status(200).json({ ok: true });
+    }
+
+    // Feature-flagged AI-first consultation, BEFORE legacy intent/pending mutations.
+    // Consent, quota, webhook verification and group isolation remain mandatory.
+    const core = globalThis.GVS_AI_FIRST;
+    if (core && process.env.GVS_AI_FIRST_ENABLED === "1" &&
+        process.env.GVS_AI_ENABLED === "1" && privateGuest && !rawText.startsWith("/")) {
+      const turnRoute = core.route(rawText, aiFirstPriorContext.pendingQuestion);
+      const previewOwner = process.env.VERCEL_ENV === "preview" && isConfiguredOwner;
+      const eligibleOwner = ownerMemory || previewOwner;
+      let aiGuest = null;
+      if (turnRoute !== "legacy" && !eligibleOwner && !isConfiguredOwner &&
+          publicBetaAccess({env:process.env,actorId:message.from.id,chatId,updateId:update.update_id})) {
+        aiGuest = await guestStorage(guestIdentity,{op:"load",actor:message.from.id});
+      }
+      if (turnRoute !== "legacy" && (eligibleOwner || aiGuest?.enabled === true && aiGuest?.ok === true)) {
+        let output;
+        if (turnRoute === "protected") {
+          output={ok:true,text:core.protectedReply[lang],reason:"protected"};
+        } else {
+          const evidence=GVS_PUBLIC_LOCAL.lookupLocalKnowledge(rawText,lang) ||
+            GVS_PUBLIC_LOCAL.lookupDailyCulture(rawText,lang);
+          await sendTyping(chatId);
+          output=await core.respond({text:rawText,lang,context:aiFirstPriorContext,evidence,
+            env:process.env,fetcher:fetch,signal:AbortSignal.timeout(12000),
+            reserve:async()=>eligibleOwner
+              ? reserveSupabaseQuota(guestIdentity,update.update_id)
+              : (await guestStorage(guestIdentity,{op:"reserve",actor:message.from.id,
+                  expected:aiGuest.version,update:update.update_id})).ok===true});
+        }
+        const action=turnRoute==="protected"?"ai_first_protected":output.ok?"ai_first_answer":"ai_first_unavailable";
+        // Keep a booking draft intact while answering a separate question.
+        // Do not enrich or score the draft with unrelated text.
+        saveContext(message,aiFirstPriorContext);
+        const delivered=await sendMessage(chatId,output.ok?output.text:core.fallback[lang],{
+          reply_to_message_id:message.message_id,allow_sending_without_reply:true,
+          ...(output.ok?{}:{reply_markup:buttons(lang,aiFirstPriorContext)})
+        });
+        console.info("gvs_ai_first",JSON.stringify({action,reason:output.reason||null,usage:output.usage||null,knowledge_version:globalThis.GVS_SHARED_KNOWLEDGE?.version||null,delivered:delivered?.ok===true}));
+        return res.status(200).json({ok:delivered?.ok===true,action,language:lang});
+      }
     }
 
     const detectedCombo = detectCombo(text);
