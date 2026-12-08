@@ -12,7 +12,11 @@ const ids = (question, lang, extra = {}) => cat.retrieve({question, lang, now, .
 
 const cases = [
  ["Em có tua gì thú vị không", "vi", ["cat-overview"]],
- ["GoVietStay có tour gì ở mũi Né không", "vi", ["cat-other-areas"]],
+ ["GoVietStay có tour gì ở mũi Né không", "vi", ["cat-south"]],
+ ["Sài Gòn có gì vui", "vi", ["cat-south"]],
+ ["Hồ Tràm có gì chơi", "vi", ["cat-south"]],
+ ["We have a cruise stop at Phu My, what can we do?", "en", ["cat-phumy"]],
+ ["Nha Trang tours?", "en", ["cat-other-areas"]],
  ["Có xe đưa đón riêng không", "vi", ["cat-transfer"]],
  ["Vậy giờ liên hệ với họ bằng cách nào", "vi", ["cat-contact"]],
  ["Здравствуйте, есть готовые пакеты экскурсий в Фукуоке?", "ru", ["cat-phuquoc"]],

@@ -4,6 +4,10 @@ import "../shared-knowledge.js";
 import "../ai-first-core.js";
 import "../ai-first-retrieval.js";
 import "../service-catalog.js";
+import "../miniapp-guides.js";
+import "../guide-retrieval.js";
+import "../website-knowledge.js";
+import "../website-retrieval.js";
 
 // Public deterministic low-risk travel knowledge; no GPT or payment actions.
 const GVS_PUBLIC_LOCAL = (()=>{
@@ -2391,8 +2395,11 @@ export default async function handler(req, res) {
           const localEvidence=globalThis.GVS_AI_RETRIEVAL?.retrieve({
             question:rawText,lang,records:globalThis.GVS_SHARED_KNOWLEDGE?.records||[],trip:aiTripFacts
           })||[];
+          const guideEvidence=globalThis.GVS_GUIDE_RETRIEVAL?.retrieve({question:rawText,lang,trip:aiTripFacts})||[];
+          const webEvidence=globalThis.GVS_WEBSITE_RETRIEVAL?.retrieve({question:rawText,lang,trip:aiTripFacts})||[];
           aiCatalogUsed=catalogEvidence.length>0;
-          const evidence=[...catalogEvidence.slice(0,2),...localEvidence].slice(0,3);
+          // Our services first, then our own website copy, then curated local facts and Mini App guides.
+          const evidence=[...catalogEvidence.slice(0,2),...webEvidence.slice(0,2),...localEvidence.slice(0,1),...guideEvidence].slice(0,4);
           await sendTyping(chatId);
           output=await core.respond({text:rawText,lang,context:aiFirstPriorContext,evidence,trip:aiTripFacts,
             env:process.env,fetcher:fetch,signal:AbortSignal.timeout(12000),

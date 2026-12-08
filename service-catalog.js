@@ -16,9 +16,9 @@ const records = [
  },
  {
   id: "cat-overview", city: "any", topic: "overview",
-  en: "GoVietStay is a local team based in Da Nang. Services we actually operate: private cars and airport transfers; private and small-group day tours with English, Russian, Italian or Chinese-speaking guides (guide language confirmed per date); custom day-by-day itineraries; shore excursions for cruise guests at Chan May port; ticket and hotel stay support; help for independent travelers. Main areas: Da Nang, Hoi An, Hue, Phu Quoc; also Hanoi on request.",
-  ru: "GoVietStay — местная команда из Дананга. Что мы реально организуем: машины с водителем и трансферы из аэропорта; индивидуальные и мини-групповые экскурсии с гидом на английском, русском, итальянском или китайском (язык гида подтверждаем на дату); программы по дням под вас; экскурсии для круизных туристов из порта Тянмай; помощь с билетами и проживанием; советы для самостоятельных путешественников. Основные направления: Дананг, Хойан, Хюэ, Фукуок; Ханой — по запросу.",
-  vi: "GoVietStay là đội ngũ địa phương tại Đà Nẵng. Dịch vụ bên mình đang làm thật: xe riêng và đưa đón sân bay; tour riêng và tour nhóm nhỏ với HDV tiếng Anh, Nga, Ý hoặc Trung (xác nhận theo ngày); lịch trình riêng theo từng ngày; tour cho khách tàu biển cập cảng Chân Mây; hỗ trợ vé và lưu trú; tư vấn khách tự túc. Khu vực chính: Đà Nẵng, Hội An, Huế, Phú Quốc; Hà Nội theo yêu cầu."
+  en: "GoVietStay is a local team based in Da Nang that specializes in private trips tailored to each guest. Services we operate: private cars and airport transfers; private and small-group day tours with English, Russian, Italian or Chinese-speaking guides (guide language confirmed per date); custom day-by-day itineraries; shore excursions for cruise guests at Chan May port; ticket and hotel stay support; help for independent travelers. Main areas: Da Nang, Hoi An, Hue, Phu Quoc, Saigon, Mui Ne, Ho Tram, Long Thanh airport and the Chan May and Phu My cruise ports; Hanoi on request.",
+  ru: "GoVietStay — местная команда из Дананга, специализируемся на индивидуальных поездках под каждого гостя. Что мы организуем: машины с водителем и трансферы из аэропорта; индивидуальные и мини-групповые экскурсии с гидом на английском, русском, итальянском или китайском (язык гида подтверждаем на дату); программы по дням под вас; экскурсии для круизных туристов из порта Тянмай; помощь с билетами и проживанием; советы для самостоятельных путешественников. Направления: Дананг, Хойан, Хюэ, Фукуок, Сайгон, Муйне, Хочам, аэропорт Лонгтхань, круизные порты Тянмай и Фуми; Ханой — по запросу.",
+  vi: "GoVietStay là đội ngũ địa phương tại Đà Nẵng, chuyên tổ chức tour riêng theo từng khách. Dịch vụ bên mình: xe riêng và đưa đón sân bay; tour riêng và tour nhóm nhỏ với HDV tiếng Anh, Nga, Ý hoặc Trung (xác nhận theo ngày); lịch trình riêng theo từng ngày; tour cho khách tàu biển cập cảng Chân Mây; hỗ trợ vé và lưu trú; tư vấn khách tự túc. Khu vực: Đà Nẵng, Hội An, Huế, Phú Quốc, Sài Gòn, Mũi Né, Hồ Tràm, sân bay Long Thành, cảng tàu Chân Mây và Phú Mỹ; Hà Nội theo yêu cầu."
  },
  {
   id: "cat-danang", city: "dn", topic: "tours",
@@ -57,10 +57,22 @@ const records = [
   vi: "Ở Hà Nội bên mình đã làm city tour với HDV tiếng Nga. Các tuyến miền Bắc khác làm theo yêu cầu; đội ngũ sẽ xác nhận theo ngày của khách."
  },
  {
+  id: "cat-south", city: "south", topic: "tours",
+  en: "In southern Vietnam we organize private trips built around each guest: Saigon (city, food and culture, Cu Chi tunnels or Mekong Delta day trips), Mui Ne (sand dunes at sunrise, fishing village, Fairy Stream, jeep tours, kitesurf beaches), Ho Tram (quiet beach, forest, Binh Chau hot springs), transfers between them, and the new Long Thanh airport (arrivals, transfers, last-day experiences before a flight). Choose independent travel with our help, a private driver, or a private guided day.",
+  ru: "На юге Вьетнама мы организуем индивидуальные поездки под каждого гостя: Сайгон (город, еда и культура, туннели Кучи или дельта Меконга), Муйне (дюны на рассвете, рыбацкая деревня, Красный ручей, джип-туры, пляжи для кайта), Хочам (тихий пляж, лес, горячие источники Биньтяу), трансферы между ними и новый аэропорт Лонгтхань (встреча, трансферы, последний день перед вылетом). Самостоятельно с нашей помощью, с личным водителем или с гидом.",
+  vi: "Ở miền Nam bên mình chuyên tổ chức chuyến đi riêng theo từng khách: Sài Gòn (thành phố, ẩm thực, văn hóa, Củ Chi hoặc miền Tây), Mũi Né (đồi cát lúc bình minh, làng chài, Suối Tiên, tour jeep, biển lướt ván diều), Hồ Tràm (biển yên tĩnh, rừng, suối nước nóng Bình Châu), đưa đón giữa các nơi và sân bay Long Thành mới (đón khách, đưa đón, trải nghiệm ngày cuối trước chuyến bay). Khách tự đi có hỗ trợ, thuê xe riêng hoặc tour riêng có HDV."
+ },
+ {
+  id: "cat-phumy", city: "pm", topic: "tours",
+  en: "For cruise passengers at Phu My / Cai Mep and Phuoc An ports we arrange independent private shore excursions and transfers through one local contact: Saigon for longer calls (the port is about 80 km from the city), or Vung Tau and the coast for shorter calls. Berth, guide language, vehicle and price are confirmed for each call, with a safe return before all-aboard time.",
+  ru: "Для круизных пассажиров в портах Фуми / Каймеп и Фыокан организуем индивидуальные экскурсии и трансферы через одного местного координатора: Сайгон при долгой стоянке (порт примерно в 80 км от города) или Вунгтау и побережье при короткой. Причал, язык гида, машина и цена подтверждаются под каждую стоянку, возвращаемся с запасом до отправления.",
+  vi: "Khách tàu biển cập cảng Phú Mỹ / Cái Mép và Phước An: bên mình tổ chức tour riêng và đưa đón qua một đầu mối địa phương — Sài Gòn nếu tàu đậu lâu (cảng cách trung tâm khoảng 80 km), hoặc Vũng Tàu và vùng biển nếu đậu ngắn. Bến, ngôn ngữ HDV, xe và giá xác nhận theo từng chuyến, luôn về tàu sớm."
+ },
+ {
   id: "cat-other-areas", city: "other", topic: "tours",
-  en: "In Mui Ne, Nha Trang and Ho Chi Minh City we do not have a fixed tour list. We can still help with private cars, transfers and a custom day plan on request; our team checks and confirms each request.",
-  ru: "В Муйне, Нячанге и Хошимине у нас нет фиксированного списка экскурсий. Но по запросу поможем с машиной, трансфером и программой на день — команда проверит и подтвердит каждый запрос.",
-  vi: "Ở Mũi Né, Nha Trang và TP.HCM bên mình chưa có danh sách tour cố định. Vẫn hỗ trợ xe riêng, đưa đón và lịch trình riêng theo yêu cầu; đội ngũ kiểm tra và xác nhận từng yêu cầu."
+  en: "In Nha Trang we do not have a fixed tour list yet. We can still help with private cars, transfers and a custom day plan on request; our team checks and confirms each request.",
+  ru: "В Нячанге у нас пока нет фиксированного списка экскурсий. Но по запросу поможем с машиной, трансфером и программой на день — команда проверит и подтвердит запрос.",
+  vi: "Ở Nha Trang bên mình chưa có danh sách tour cố định. Vẫn hỗ trợ xe riêng, đưa đón và lịch trình riêng theo yêu cầu; đội ngũ kiểm tra và xác nhận từng yêu cầu."
  }
 ];
 const cities = [
@@ -69,7 +81,9 @@ const cities = [
  ["cruise", /cruise|chan\s*may|chân mây|тянмай|чан май|круиз|лайнер|tàu biển|du thuyền|shore excursion/iu],
  ["pq", /phu\s*quoc|phú quốc|фукуок|hon\s*thom|hòn thơm|хон тхом|sunset town|grand world|vinwonders|safari|сафари|squid|кальмар|câu mực/iu],
  ["hn", /hanoi|ha noi|hà nội|ханой/iu],
- ["other", /mui\s*ne|mũi né|муйн|nha\s*trang|нячанг|saigon|sài gòn|ho chi minh|hồ chí minh|hcmc|хошимин|сайгон|phan thiet|phan thiết|фантьет/iu]
+ ["pm", /phu\s*my|phú mỹ|cai\s*mep|cái mép|phuoc\s*an|phước an|фуми|фу ми|каймеп|фыокан|vung\s*tau|vũng tàu|вунгтау/iu],
+ ["south", /mui\s*ne|mũi né|муйн|saigon|sài gòn|ho chi minh|hồ chí minh|hcmc|хошимин|сайгон|phan thiet|phan thiết|фантьет|ho\s*tram|hồ tràm|хочам|хо трам|long\s*thanh|long thành|лонгтхань|лонг тхань|cu\s*chi|củ chi|кучи|mekong|mê kông|меконг|miền tây/iu],
+ ["other", /nha\s*trang|нячанг/iu]
 ];
 const serviceWords = /tour|excursion|trip|day trip|itinerary|guide|private car|car with driver|driver|transfer|pick ?up|airport|what (?:do|can) you (?:offer|do)|your services|govietstay|go viet stay|interesting|what (?:can|should) (?:we|i) (?:do|see|visit)|how (?:do|can) (?:we|i) get to|экскурс|тур(?![а-я])|туры|тура|добрат|доехать|что (?:можно )?(?:посмотреть|посетить|сделать)|куда (?:съездить|сходить)|гид|машин|водител|трансфер|встрет|аэропорт|что (?:вы )?(?:предлага|можете)|ваши услуг|интересн|программ|tour|tua|hướng dẫn viên|hdv|xe riêng|đưa đón|sân bay|lịch trình|dịch vụ|có gì|thú vị|đi đâu|chơi gì|nên đi|đi .{1,20} thế nào/iu;
 const transferWords = /transfer|pick ?up|airport|private car|car with driver|driver|трансфер|аэропорт|машин|водител|đưa đón|sân bay|xe riêng|thuê xe/iu;
@@ -81,11 +95,12 @@ function retrieve({question, lang, trip = null, now = Date.now()}) {
  if (today < CHECKED || today >= REVIEW_BY) return [];
  const q = question.normalize("NFC").replace(/ё/gi, "е");
  const wantsContact = contactWords.test(q);
- const wantsService = serviceWords.test(q) || cities[2][1].test(q);
+ const wantsService = serviceWords.test(q) || cities[2][1].test(q) || /phu\s*my|phú mỹ|cai\s*mep|cái mép|phuoc\s*an|phước an|фуми|каймеп|фыокан/iu.test(q);
  let hits = cities.filter(([, r]) => r.test(q)).map(([id]) => id);
  if (!hits.length && wantsService && typeof trip?.destination === "string") {
   hits = cities.filter(([, r]) => r.test(trip.destination)).map(([id]) => id);
  }
+ if (hits.includes("pm")) hits = hits.filter(c => c !== "cruise");
  const pick = [];
  const add = id => { const r = records.find(x => x.id === id); if (r && !pick.includes(r)) pick.push(r); };
  if (wantsService || wantsContact) {
@@ -99,5 +114,5 @@ function retrieve({question, lang, trip = null, now = Date.now()}) {
  }
  return pick.slice(0, 3).map(r => ({id: r.id, text: r[lang], source: SOURCE, checked: CHECKED, reviewBy: REVIEW_BY, catalog: true}));
 }
-globalThis.GVS_SERVICE_CATALOG = Object.freeze({version: "20261208-catalog-v1", records: Object.freeze(records.map(r => Object.freeze({...r}))), retrieve});
+globalThis.GVS_SERVICE_CATALOG = Object.freeze({version: "20261209-catalog-v2", records: Object.freeze(records.map(r => Object.freeze({...r}))), retrieve});
 })();
