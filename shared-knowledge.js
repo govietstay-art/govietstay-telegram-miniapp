@@ -1,6 +1,6 @@
 // Public, source-checked knowledge data only. Shared by the Bot and Mini App. No personal data.
 globalThis.GVS_SHARED_KNOWLEDGE = {
-  "version": "20261206-unified-v1",
+  "version": "20261208-cruise-v1",
   "records": [
     {
       "id": "P2-S3-009",
