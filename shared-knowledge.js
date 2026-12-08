@@ -211,6 +211,27 @@ globalThis.GVS_SHARED_KNOWLEDGE = {
       },
       "keys": "Как найти вегетарианскую еду? Vegetarian food in Vietnam Ăn chay tại Việt Nam",
       "match": "vegetarian|vegan|вегетариан|веган|ăn chay|đồ chay|món chay|thuần chay"
+    },
+    {
+      "id": "p4-cruise-port-independent",
+      "source": "https://www.royalcaribbean.com/faq/questions/do-i-need-to-book-a-shore-excursion",
+      "checked": "2026-12-08",
+      "reviewBy": "2027-03-07",
+      "en": "For a self-arranged port visit, first check the ship's own daily schedule and the exact all-aboard time shown onboard; the ship's departure time is not the return deadline. Confirm when passengers may actually go ashore, the terminal or tender arrangements, the return route and a generous traffic buffer. Do not assume a published port-arrival time is the time you can leave the ship. Royal Caribbean says its general all-aboard time is often about 30 minutes before sailing, but this is not a universal rule: follow your own ship's instructions. Before paying for transport or a tour, confirm what is included, meal and dietary arrangements, cancellation terms and the latest return plan. For an overnight Ha Long call, ask separately about published arrival, actual disembarkation clearance, next-day all-aboard deadline and your desired return time.",
+      "ru": "Если вы самостоятельно выходите в порту, сначала проверьте ежедневное расписание именно вашего судна и точное время «всем на борт», объявленное на борту. Время отправления судна — не крайний срок возвращения. Уточните, когда пассажирам разрешат сойти, как устроены терминал или тендерная переправа, каким маршрутом возвращаться и сколько времени оставить на пробки. Не считайте опубликованное время прибытия временем фактического выхода на берег. Royal Caribbean указывает, что обычно контрольное время может быть примерно за 30 минут до отправления, но это не универсальное правило: соблюдайте инструкции вашей компании. До оплаты транспорта или экскурсии подтвердите состав услуги, питание и ограничения по продуктам, условия отмены и план возвращения. При ночной стоянке в Халонге отдельно уточните время прибытия по расписанию, фактическое разрешение на сход, срок возвращения на борт на следующий день и желаемое время прибытия.",
+      "vi": "Nếu tự tham quan khi tàu cập cảng, trước hết hãy kiểm tra lịch hằng ngày của chính con tàu và giờ “all aboard” được thông báo trên tàu. Giờ tàu khởi hành không phải hạn chót để bắt đầu quay về. Hỏi riêng thời điểm hành khách thực tế được xuống bờ, cách ra/vào cảng hoặc tender, tuyến quay lại và khoảng dự phòng giao thông đủ rộng. Không mặc định giờ tàu cập cảng công bố là giờ có thể rời tàu. Royal Caribbean nêu giờ tập trung lên tàu thường có thể trước giờ khởi hành khoảng 30 phút, nhưng đây không phải quy tắc chung; phải theo thông báo của hãng tàu mình đi. Trước khi thanh toán xe hoặc tour, xác nhận dịch vụ bao gồm gì, bữa ăn và yêu cầu ăn uống, điều kiện hủy và kế hoạch quay lại. Với tàu ngủ đêm tại Hạ Long, hỏi riêng giờ cập cảng công bố, giờ thực tế được xuống tàu, hạn quay lại tàu ngày hôm sau và giờ khách muốn có mặt lại.",
+      "kind": "culture",
+      "city": "national",
+      "status": "source_checked_adaptation",
+      "articleId": "p4-cruise-port-independent",
+      "topic": "daily",
+      "title": {
+        "en": "How to plan an independent cruise-port day safely?",
+        "ru": "Как безопасно спланировать самостоятельный день в круизном порту?",
+        "vi": "Lên kế hoạch tự tham quan khi tàu biển cập cảng"
+      },
+      "keys": "How to plan an independent cruise-port day safely? cruise ship port day shore excursion all aboard return to ship disembarkation tender Ha Long overnight cruise Как безопасно спланировать самостоятельный день в круизном порту? круиз порт вернуться на судно время всем на борт Халонг đón tàu biển tự túc giờ quay lại tàu giờ xuống tàu Hạ Long",
+      "match": "(?:cruise|ship).{0,70}(?:shore|port|return|back|all aboard|reboard|disembark)|(?:shore|port).{0,70}(?:cruise|ship)|круиз.{0,70}(?:порт|вернут|судн|на борт|сойти)|(?:порт|вернут|судн).{0,70}круиз|(?:tàu biển|tàu du lịch).{0,70}(?:cảng|quay lại|xuống bờ|lên tàu)|(?:cảng|quay lại|xuống bờ).{0,70}tàu"
     }
   ]
 };
