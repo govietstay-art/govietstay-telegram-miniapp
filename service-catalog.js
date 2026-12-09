@@ -115,6 +115,18 @@ const playbook = [
   vi: "Bên mình thường đưa 3 lựa chọn: 1 — tour ghép với HDV tiếng Anh (tiết kiệm); 2 — xe riêng và HDV riêng (thoải mái, đi theo nhịp của khách, dừng tùy ý); 3 — HDV nói tiếng của khách hoặc nhóm nhỏ cùng ngôn ngữ nếu xác nhận được theo ngày. Giá chính xác, dịch vụ bao gồm và tình trạng chỗ do đội ngũ xác nhận trước khi đặt."
  }
 ];
+// Guest-reported tips: what real guests enjoyed (paraphrased, no names). Venue hours and
+// availability change; the team re-checks before recommending a booking.
+const tips = [
+ {
+  id: "tip-danang-food-tw", added: "2026-12-11",
+  when: /(?:da\s*nang|đà nẵng|дананг|hoi\s*an|hội an|хойан|峴港|岘港|會安|会安).{0,80}(?:eat|food|restaurant|dinner|lunch|massage|spa|makeup|leather|bag|еда|поесть|ресторан|ужин|обед|массаж|спа|макияж|кож|сумк|ăn|nhà hàng|quán|massage|trang điểm|túi da|吃|餐廳|按摩|化妝|包)|(?:eat|food|restaurant|dinner|massage|spa|makeup|leather|bag|еда|поесть|ресторан|ужин|массаж|макияж|кож|сумк|ăn gì|nhà hàng|quán ngon|massage|trang điểm|túi da|吃|餐廳|按摩|化妝|包包).{0,80}(?:da\s*nang|đà nẵng|дананг|hoi\s*an|hội an|хойан|峴港|岘港|會安|会安)|taiwan|đài loan|тайван|台灣|台湾/iu,
+  en: "What our Taiwanese guests loved on a first Da Nang trip: restaurants Bep Cuon (their favourite, every dish good), Pizza 4P's Indochina Da Nang, An Thoi, Luk Lak (great shrimp rolls; snails less so) and Thia Go. Book ahead where possible, they fill up. Daily massages and Grab made the days easy; a makeup artist came to the hotel and was great value; in Hoi An they had a genuine leather bag custom-made. Ask us to book tables, a makeup artist or a tailor.",
+  ru: "Что понравилось нашим гостям из Тайваня в первой поездке в Дананг: рестораны Bep Cuon (любимый, вкусно всё), Pizza 4P's Indochina Da Nang, An Thoi, Luk Lak (отличные роллы с креветкой, улитки — так себе) и Thia Go. Где можно — бронируйте заранее, места заканчиваются. Массаж каждый день и Grab сделали отдых лёгким; визажист приезжал в отель — отличное соотношение цены и качества; в Хойане сшили на заказ сумку из натуральной кожи. Можем помочь забронировать столик, визажиста или мастера.",
+  vi: "Khách Đài Loan lần đầu đến Đà Nẵng rất thích: nhà hàng Bếp Cuốn (thích nhất, món nào cũng ngon), Pizza 4P's Indochina Đà Nẵng, Ăn Thôi, Luk Lak (chả giò tôm rất ngon, ốc thì bình thường) và Thìa Gỗ. Nơi nào đặt bàn được thì nên đặt trước vì hay hết chỗ. Ngày nào cũng massage và đi Grab nên rất tiện; gọi chuyên viên trang điểm đến khách sạn, rất đáng tiền; ở Hội An đặt may túi da thật theo ý. Bên mình có thể hỗ trợ đặt bàn, gọi trang điểm hoặc thợ may.",
+  zh: "台灣旅客第一次來峴港最愛：Bếp Cuốn（最愛，每道都好吃）、Pizza 4P's Indochina Da Nang、Ăn Thôi、Luk Lak（蝦捲很讚，蝸牛普通）、Thìa Gỗ。能訂位的建議先訂位。每天按摩、搭Grab很方便；請化妝師到飯店化妝CP值很高；在會安客製真皮包包。需要訂位、化妝師或訂做，可以請我們協助。"
+ }
+];
 const cities = [
  ["dn", /da\s*nang|đà nẵng|дананг|hoi\s*an|hội an|хойан|ba\s*na|bà nà|бана|golden bridge|золот\S* мост|cầu vàng|cham island|cù lao chàm|острова? чам|marble|ngũ hành|мраморн|hai\s*van|hải vân|хайван|coconut|rừng dừa|кокосов/iu],
  ["hue", /\bhue\b|huế|хюэ|imperial city|đại nội|императорск/iu],
@@ -152,6 +164,9 @@ function retrieve({question, lang, trip = null, now = Date.now()}) {
   }
   if (wantsContact) add("cat-contact");
  }
+ // One guest-reported tip when the question is about food, massage, makeup or shopping there.
+ const tip = tips.find(t => t.when.test(q));
+ if (tip) pick.unshift(tip);
  // One playbook note per answer when the guest's situation matches (cruise timing, hotel location, pace...).
  if (pick.length || wantsService) {
   const pb = playbook.find(p => p.when.test(q));
@@ -159,5 +174,5 @@ function retrieve({question, lang, trip = null, now = Date.now()}) {
  }
  return pick.slice(0, 3).map(r => ({id: r.id, text: r[lang], source: SOURCE, checked: CHECKED, reviewBy: REVIEW_BY, catalog: true}));
 }
-globalThis.GVS_SERVICE_CATALOG = Object.freeze({version: "20261209-catalog-v3-playbook", records: Object.freeze(records.map(r => Object.freeze({...r}))), playbook: Object.freeze(playbook.map(r => Object.freeze({...r}))), retrieve});
+globalThis.GVS_SERVICE_CATALOG = Object.freeze({version: "20261211-catalog-v4-tips", records: Object.freeze(records.map(r => Object.freeze({...r}))), playbook: Object.freeze(playbook.map(r => Object.freeze({...r}))), tips: Object.freeze(tips.map(r => Object.freeze({...r}))), retrieve});
 })();

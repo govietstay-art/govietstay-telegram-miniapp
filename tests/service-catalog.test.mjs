@@ -77,3 +77,10 @@ test("playbook notes: three languages, short, no prices or personal data", () =>
   assert.doesNotMatch(r[l], /\d[\d., ]*\s*(?:VND|USD|EUR|руб)|[$€₽₫]|@|https?:|(?:\d[\s().+-]*){7,}/iu, r.id + " " + l);
  }
 });
+
+test("guest-reported Taiwanese tips answer food, massage and leather questions in Da Nang / Hoi An", () => {
+ for (const [q, l] of [["Где вкусно поесть в Дананге?", "ru"], ["Đà Nẵng có quán ăn nào ngon", "vi"], ["Best restaurants in Da Nang?", "en"], ["Можно ли сшить кожаную сумку в Хойане?", "ru"]])
+  assert.equal(ids(q, l)[0], "tip-danang-food-tw", q);
+ assert.ok(!ids("Есть экскурсии на Фукуоке?", "ru").includes("tip-danang-food-tw"));
+ for (const l of ["en", "ru", "vi", "zh"]) assert.ok(cat.tips[0][l].length <= 650 && /Bep Cuon|Bếp Cuốn/.test(cat.tips[0][l]));
+});
