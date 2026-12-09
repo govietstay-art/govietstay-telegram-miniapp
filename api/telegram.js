@@ -4,6 +4,7 @@ import "../shared-knowledge.js";
 import "../ai-first-core.js";
 import "../ai-first-retrieval.js";
 import "../service-catalog.js";
+import "../owner-reply.js";
 
 // Public deterministic low-risk travel knowledge; no GPT or payment actions.
 const GVS_PUBLIC_LOCAL = (()=>{
@@ -2104,6 +2105,75 @@ function fallback(context, lang) {
    WEBHOOK
 ========================================================= */
 
+
+// Owner reply brain (Trục trung tâm): Supabase broker via Vercel OIDC. Owner-only, production-only.
+async function ownerBrain(identity,payload){
+ if(!identityPresent(identity))return {ok:false};
+ try{
+  const r=await fetch("https://vscffgnxaexestnayvae.supabase.co/functions/v1/gvs-owner-reply",{method:"POST",headers:{Authorization:"Bearer "+identity,"Content-Type":"application/json"},body:JSON.stringify(payload),redirect:"error",signal:AbortSignal.timeout(7000)});
+  if(!r.ok)return {ok:false};
+  const b=await r.json();
+  return b&&b.ok===true?b:{ok:false};
+ }catch{return {ok:false};}
+}
+async function telegramPhotoDataUrl(photos){
+ const best=[...photos].filter(p=>p&&typeof p.file_id==="string"&&(!p.file_size||p.file_size<=5e6)).sort((a,b)=>(b.width*b.height)-(a.width*a.height))[0];
+ if(!best)return null;
+ const f=await telegram("getFile",{file_id:best.file_id});
+ const path=f?.result?.file_path;
+ if(!f?.ok||typeof path!=="string"||!/^[A-Za-z0-9_./-]{1,200}$/.test(path))return null;
+ try{
+  const r=await fetch("https://api.telegram.org/file/bot"+BOT_TOKEN+"/"+path,{redirect:"error",signal:AbortSignal.timeout(8000)});
+  if(!r.ok)return null;
+  const buf=Buffer.from(await r.arrayBuffer());
+  if(!buf.length||buf.length>5e6)return null;
+  const mime=/\.png$/i.test(path)?"image/png":/\.webp$/i.test(path)?"image/webp":"image/jpeg";
+  return "data:"+mime+";base64,"+buf.toString("base64");
+ }catch{return null;}
+}
+async function handleOwnerReply(req,res,message){
+ const OR=globalThis.GVS_OWNER_REPLY;
+ const input=OR.classify(message);
+ if(!input)return false;
+ const identity=req.headers?.["x-vercel-oidc-token"];
+ const chatId=message.chat.id;
+ if(input.kind==="help"){
+  await sendMessage(chatId,"Chế độ soạn trả lời: gửi ảnh chụp tin nhắn của khách (có thể ghi chú ở phần chú thích ảnh), hoặc gõ /reply rồi dán tin của khách.");
+  res.status(200).json({ok:true,action:"owner_reply_help"});return true;
+ }
+ if(input.kind==="final"){
+  const saved=await ownerBrain(identity,{op:"final_by_msg",msg_id:input.replyTo,final_text:OR.redact(input.finalText)});
+  if(!saved.ok)return false; // Not a draft: continue with the normal owner flow.
+  await sendMessage(chatId,"Đã lưu bản anh gửi. Lần sau gặp câu giống vậy em sẽ dùng bản này.",{reply_to_message_id:message.message_id,allow_sending_without_reply:true});
+  res.status(200).json({ok:true,action:"owner_reply_final"});return true;
+ }
+ await sendTyping(chatId);
+ const imageDataUrl=input.kind==="photo"?await telegramPhotoDataUrl(message.photo):null;
+ if(input.kind==="photo"&&!imageDataUrl){await sendMessage(chatId,"Em chưa đọc được ảnh này. Anh gửi lại ảnh (dạng ảnh, không phải file) hoặc dùng /reply rồi dán chữ nhé.");res.status(200).json({ok:true,action:"owner_reply_image_failed"});return true;}
+ const guestText=input.kind==="text"?OR.redact(input.guestText):"";
+ const ctx=await ownerBrain(identity,{op:"context",text:guestText||input.note||""});
+ if(!ctx.ok){await sendMessage(chatId,"Em chưa lấy được dữ liệu booking lúc này. Anh thử lại sau ít phút nhé.");res.status(200).json({ok:true,action:"owner_reply_context_failed"});return true;}
+ const context={families:ctx.families,catalog:ctx.catalog,cases:ctx.cases,templates:ctx.templates};
+ const d=await OR.draft({env:process.env,guestText,imageDataUrl,note:input.note||"",context,signal:AbortSignal.timeout(45000)});
+ if(!d){await sendMessage(chatId,"Em chưa soạn được câu trả lời. Anh thử gửi lại nhé.");res.status(200).json({ok:true,action:"owner_reply_draft_failed"});return true;}
+ const saved=await ownerBrain(identity,{op:"save_draft",language:d.language,intent:d.intent,family_code:d.family_code,variables:d.variables,guest_text:d.guest_text||"(ảnh)",draft_text:d.reply_guest,draft_vi:d.reply_vi,owner_notes:d.owner_notes_vi,needs_owner_decision:d.needs_owner_decision,similar_case_ids:d.used_case_ids,model:d.model});
+ await sendMessage(chatId,OR.ownerCard(d));
+ const sent=await sendMessage(chatId,d.reply_guest,saved.ok&&saved.id?{reply_markup:OR.buttons(saved.id)}:{});
+ if(saved.ok&&saved.id&&sent?.ok&&sent.result?.message_id)await ownerBrain(identity,{op:"set_msg",id:saved.id,msg_id:sent.result.message_id});
+ if(!saved.ok)await sendMessage(chatId,"(Lưu ý: ca này chưa lưu được vào kho.)");
+ res.status(200).json({ok:true,action:"owner_reply_draft",saved:saved.ok===true});return true;
+}
+async function handleOwnerCallback(req,res,cq){
+ const OR=globalThis.GVS_OWNER_REPLY;
+ const msg=cq.message;
+ const fake={chat:msg?.chat,from:cq.from};
+ const parsed=OR.parseCallback(cq.data);
+ if(!parsed||!OR.enabled(process.env,fake))return false;
+ const r=await ownerBrain(req.headers?.["x-vercel-oidc-token"],{op:parsed.action,id:parsed.id});
+ await telegram("answerCallbackQuery",{callback_query_id:cq.id,text:r.ok?(parsed.action==="promote"?"Đã lưu làm câu chuẩn":"Đã ghi nhận gửi nguyên văn"):"Chưa lưu được, anh thử lại"});
+ res.status(200).json({ok:true,action:"owner_reply_"+parsed.action,saved:r.ok===true});return true;
+}
+
 export default async function handler(req, res) {
   if (req.method === "GET") {
     return res.status(200).json({
@@ -2147,6 +2217,7 @@ export default async function handler(req, res) {
     if(!WEBHOOK_SECRET)return res.status(process.env.VERCEL_ENV==="preview"?403:503).json({ok:false,error:"Webhook authentication unavailable"});
     if(req.headers?.["x-telegram-bot-api-secret-token"]!==WEBHOOK_SECRET)return res.status(403).json({ok:false,error:"Forbidden"});
     const update = req.body || {};
+    if (update.callback_query && await handleOwnerCallback(req,res,update.callback_query)) return;
     const message = update.message;
 
     if (!message || message.from?.is_bot) {
@@ -2158,6 +2229,7 @@ export default async function handler(req, res) {
     const privateGuest=message.chat?.type==="private"&&Number.isSafeInteger(message.from?.id)&&message.from.id>0&&message.from.id===chatId;
     const guestIdentity=req.headers?.["x-vercel-oidc-token"];
     const isConfiguredOwner=String(message.from?.id)===process.env.GVS_AI_PILOT_TELEGRAM_ID;
+    if(globalThis.GVS_OWNER_REPLY?.enabled(process.env,message)&&await handleOwnerReply(req,res,message))return;
     const modeCommand=rawText.match(/^\/(ai_on|ai_off|forget_trip)(?:@govietstay_travel_bot)?\s*$/i);
     if(modeCommand&&(!isConfiguredOwner||modeCommand[1].toLowerCase()!=="forget_trip")){
       if(!privateGuest)return res.status(200).json({ok:true,action:"beta_private_only"});
