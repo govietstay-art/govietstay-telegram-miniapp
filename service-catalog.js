@@ -75,6 +75,46 @@ const records = [
   vi: "Ở Nha Trang bên mình chưa có danh sách tour cố định. Vẫn hỗ trợ xe riêng, đưa đón và lịch trình riêng theo yêu cầu; đội ngũ kiểm tra và xác nhận từng yêu cầu."
  }
 ];
+// Consulting playbook: how the owner actually advises guests (distilled from real, anonymized
+// consultations). Matched by situation, added after the service records.
+const playbook = [
+ {
+  id: "pb-cruise-timing", when: /cruise|chan\s*may|chân mây|тянмай|круиз|лайнер|tàu biển|du thuyền|all.?aboard|phu\s*my|phú mỹ|фуми/iu,
+  en: "How we plan cruise days: we work back from the ship's official all-aboard time and keep a safety margin (many guests like to be back an hour early). From Chan May, Hoi An can take close to three hours each way, so for a short call we honestly recommend Hue instead: closer, more time to explore, calmer return. The driver and guide wait outside the main port gate; the walk from the ship is roughly 350–500 m depending on the berth.",
+  ru: "Как мы планируем круизный день: считаем назад от официального времени all aboard и оставляем запас (многие гости хотят вернуться за час). Из Тянмая до Хойана бывает почти три часа в одну сторону, поэтому при короткой стоянке честно советуем Хюэ: ближе, больше времени на осмотр, спокойное возвращение. Водитель и гид ждут у главных ворот порта; пешком от судна около 350–500 м в зависимости от причала.",
+  vi: "Cách bên mình lên lịch cho khách tàu: tính ngược từ giờ all-aboard chính thức và luôn chừa thời gian dự phòng (nhiều khách muốn về sớm một tiếng). Từ Chân Mây đi Hội An có thể gần ba tiếng mỗi chiều, nên nếu tàu đậu ngắn bên mình thật lòng khuyên đi Huế: gần hơn, tham quan thoải mái, về tàu an toàn. Tài xế và HDV đợi ở cổng chính cảng; khách đi bộ khoảng 350–500 m tùy bến."
+ },
+ {
+  id: "pb-pq-hotel-location", when: /phu\s*quoc|phú quốc|фукуок/iu,
+  en: "Phu Quoc planning tip: hotels in the north (Vinpearl, Melia, Grand World area) are far from the southern sights (Hon Thom cable car, Sunset Town). Group tours from the north may add a transfer surcharge, so a private car is often more comfortable. A full south day with Hon Thom, Sunset Town and the Kiss of the Sea show can end around 11 pm. January is high season: book car, guide, cable car and show early.",
+  ru: "Совет по Фукуоку: отели на севере (Vinpearl, Melia, район Grand World) далеко от южных мест (канатка на Хон Тхом, Sunset Town). Для групповых туров с севера может быть доплата за трансфер, поэтому отдельная машина часто удобнее. Полный день на юге с Хон Тхомом, Sunset Town и шоу Kiss of the Sea может закончиться около 23:00. Январь — высокий сезон: машину, гида, канатку и шоу лучше бронировать заранее.",
+  vi: "Lưu ý Phú Quốc: khách sạn Bắc đảo (Vinpearl, Melia, khu Grand World) cách xa các điểm Nam đảo (cáp treo Hòn Thơm, Sunset Town). Tour ghép đón ở Bắc đảo có thể tính phụ phí đưa đón, nên xe riêng thường thoải mái hơn. Một ngày Nam đảo trọn vẹn với Hòn Thơm, Sunset Town và show Kiss of the Sea có thể kết thúc khoảng 23 giờ. Tháng 1 là mùa cao điểm: nên đặt sớm xe, HDV, cáp treo và vé show."
+ },
+ {
+  id: "pb-non-swimmers", when: /не (?:плава|купа)|без (?:плавания|купания|моря)|don.?t (?:swim|like swimming)|no swimming|not swim|culture|history|культур|истори|không (?:bơi|thích tắm biển)|văn hóa|lịch sử/iu,
+  en: "For guests who prefer culture and history to swimming we build days without water activities: in Phu Quoc a culture day (fish sauce house, pepper farm, sim wine, pearl farm, Ho Quoc Pagoda, the historic prison); in Central Vietnam Hue's Imperial City and tombs, Hoi An's crafts and old houses, My Son Cham temples. Hon Thom can be enjoyed for the cable-car views and walks alone.",
+  ru: "Тем, кто любит культуру и историю больше моря, собираем дни без воды: на Фукуоке — день культуры (фабрика рыбного соуса, перечная ферма, вино из сима, жемчужная ферма, пагода Хо Куок, историческая тюрьма); в Центральном Вьетнаме — Императорский город и гробницы Хюэ, ремёсла и старые дома Хойана, храмы Мишон. На Хон Тхом можно ехать ради видов с канатки и прогулок, не купаясь.",
+  vi: "Khách thích văn hóa, lịch sử hơn tắm biển: bên mình thiết kế ngày không có hoạt động dưới nước — Phú Quốc có tour văn hóa (nhà thùng nước mắm, vườn tiêu, rượu sim, ngọc trai, chùa Hộ Quốc, nhà tù Phú Quốc); miền Trung có Đại Nội và lăng tẩm Huế, làng nghề và nhà cổ Hội An, thánh địa Mỹ Sơn. Hòn Thơm vẫn đáng đi để ngắm cảnh từ cáp treo và dạo bộ."
+ },
+ {
+  id: "pb-multi-city", when: /(?:\d{1,2}|ten|seven|десят|семь|mười|bảy)\s*(?:days|дней|ngày)|whole (?:country|vietnam)|north to south|весь вьетнам|по всему вьетнаму|xuyên việt|ha\s*long|халонг|hạ long|ninh\s*binh|ниньбинь|ninh bình|sleeper train|поезд|tàu hỏa|itinerary|маршрут|lịch trình/iu,
+  en: "How we shape a multi-city private trip: Hanoi, Ninh Binh (Trang An boats, Hoa Lu), an overnight Ha Long or Lan Ha cruise (its crew guides on board), then Hue, Hoi An and My Son, ending in Da Nang or back in Hanoi. We add guides only on the key cultural days instead of every day, keep free days for the guests, and avoid tight same-day connections, e.g. Trang An the day before the cruise. Train lovers can take the overnight sleeper Hanoi–Hue and the daytime train Hue–Da Nang over the Hai Van Pass; we also price a flight option.",
+  ru: "Как мы строим индивидуальный маршрут по нескольким городам: Ханой, Ниньбинь (лодки Чанган, Хоалы), ночь на круизе в Халонге или Ланха (на борту свои гиды), затем Хюэ, Хойан и Мишон, финиш в Дананге или снова в Ханое. Гида берём только на ключевые культурные дни, а не каждый день, оставляем свободное время и избегаем тесных стыковок — например, Чанган за день до круиза. Любителям поездов — ночной поезд Ханой–Хюэ и дневной Хюэ–Дананг через перевал Хайван; вариант с перелётом тоже считаем.",
+  vi: "Cách bên mình thiết kế tour riêng nhiều điểm: Hà Nội, Ninh Bình (thuyền Tràng An, Hoa Lư), một đêm du thuyền Hạ Long hoặc Lan Hạ (trên tàu có hướng dẫn riêng), rồi Huế, Hội An, Mỹ Sơn, kết thúc ở Đà Nẵng hoặc quay về Hà Nội. Chỉ thuê HDV cho những ngày văn hóa quan trọng, giữ ngày tự do cho khách, tránh nối chặng sát giờ — ví dụ đi Tràng An trước ngày lên du thuyền. Khách thích tàu hỏa có thể đi tàu đêm Hà Nội–Huế và tàu ngày Huế–Đà Nẵng qua đèo Hải Vân; bên mình báo thêm phương án máy bay."
+ },
+ {
+  id: "pb-central-rain", when: /(?:october|november|december|октябр|ноябр|декабр|tháng (?:10|11|12)|mùa mưa|rain|дожд)/iu,
+  en: "October to December is the rainy season in Central Vietnam (Da Nang, Hoi An, Hue). Heavy rain can slow roads and change plans, so we keep buffers in the schedule, prefer flexible private arrangements and adjust the day order around the weather. Islands and boat trips depend on sea conditions and port permission.",
+  ru: "С октября по декабрь в Центральном Вьетнаме (Дананг, Хойан, Хюэ) сезон дождей. Сильный дождь может замедлить дороги и изменить планы, поэтому мы закладываем запас времени, предпочитаем гибкие индивидуальные варианты и меняем порядок дней под погоду. Острова и морские выезды зависят от моря и разрешения порта.",
+  vi: "Từ tháng 10 đến tháng 12 là mùa mưa ở miền Trung (Đà Nẵng, Hội An, Huế). Mưa lớn có thể làm đường chậm và thay đổi kế hoạch, nên bên mình luôn chừa thời gian dự phòng, ưu tiên phương án riêng linh hoạt và đổi thứ tự ngày theo thời tiết. Tour đảo và đi biển phụ thuộc sóng gió và cảng."
+ },
+ {
+  id: "pb-options", when: /price|cost|how much|quote|budget|group or private|private or group|цен|стоимост|сколько стоит|бюджет|групп|индивидуальн|giá|bao nhiêu|ngân sách|tour ghép|tour riêng/iu,
+  en: "How we usually offer a day: Option 1 — a group tour with an English-speaking guide (best value); Option 2 — a private car with your own guide (more comfort, your pace, flexible stops); Option 3 — a guide in your own language or a small group in that language, when we can confirm one for your dates. Exact price, inclusions and availability are confirmed by our team before you book.",
+  ru: "Как мы обычно предлагаем экскурсию: вариант 1 — групповой тур с англоговорящим гидом (выгоднее); вариант 2 — отдельная машина и личный гид (комфорт, свой темп, остановки по желанию); вариант 3 — гид на вашем языке или маленькая группа на нём, если сможем подтвердить на ваши даты. Точную цену, что включено и наличие команда подтверждает до бронирования.",
+  vi: "Bên mình thường đưa 3 lựa chọn: 1 — tour ghép với HDV tiếng Anh (tiết kiệm); 2 — xe riêng và HDV riêng (thoải mái, đi theo nhịp của khách, dừng tùy ý); 3 — HDV nói tiếng của khách hoặc nhóm nhỏ cùng ngôn ngữ nếu xác nhận được theo ngày. Giá chính xác, dịch vụ bao gồm và tình trạng chỗ do đội ngũ xác nhận trước khi đặt."
+ }
+];
 const cities = [
  ["dn", /da\s*nang|đà nẵng|дананг|hoi\s*an|hội an|хойан|ba\s*na|bà nà|бана|golden bridge|золот\S* мост|cầu vàng|cham island|cù lao chàm|острова? чам|marble|ngũ hành|мраморн|hai\s*van|hải vân|хайван|coconut|rừng dừa|кокосов/iu],
  ["hue", /\bhue\b|huế|хюэ|imperial city|đại nội|императорск/iu],
@@ -85,7 +125,7 @@ const cities = [
  ["south", /mui\s*ne|mũi né|муйн|saigon|sài gòn|ho chi minh|hồ chí minh|hcmc|хошимин|сайгон|phan thiet|phan thiết|фантьет|ho\s*tram|hồ tràm|хочам|хо трам|long\s*thanh|long thành|лонгтхань|лонг тхань|cu\s*chi|củ chi|кучи|mekong|mê kông|меконг|miền tây/iu],
  ["other", /nha\s*trang|нячанг/iu]
 ];
-const serviceWords = /tour|excursion|trip|day trip|itinerary|guide|private car|car with driver|driver|transfer|pick ?up|airport|what (?:do|can) you (?:offer|do)|your services|govietstay|go viet stay|interesting|what (?:can|should) (?:we|i) (?:do|see|visit)|how (?:do|can) (?:we|i) get to|экскурс|тур(?![а-я])|туры|тура|добрат|доехать|что (?:можно )?(?:посмотреть|посетить|сделать)|куда (?:съездить|сходить)|гид|машин|водител|трансфер|встрет|аэропорт|что (?:вы )?(?:предлага|можете)|ваши услуг|интересн|программ|tour|tua|hướng dẫn viên|hdv|xe riêng|đưa đón|sân bay|lịch trình|dịch vụ|có gì|thú vị|đi đâu|chơi gì|nên đi|đi .{1,20} thế nào/iu;
+const serviceWords = /\bplan(?:ning)?\b|help (?:us|me)|\d{1,2}\s*(?:days|дней|ngày)|спланир|помогите|lên kế hoạch|tour|excursion|trip|day trip|itinerary|guide|private car|car with driver|driver|transfer|pick ?up|airport|what (?:do|can) you (?:offer|do)|your services|govietstay|go viet stay|interesting|what (?:can|should) (?:we|i) (?:do|see|visit)|how (?:do|can) (?:we|i) get to|экскурс|тур(?![а-я])|туры|тура|добрат|доехать|что (?:можно )?(?:посмотреть|посетить|сделать)|куда (?:съездить|сходить)|гид|машин|водител|трансфер|встрет|аэропорт|что (?:вы )?(?:предлага|можете)|ваши услуг|интересн|программ|tour|tua|hướng dẫn viên|hdv|xe riêng|đưa đón|sân bay|lịch trình|dịch vụ|có gì|thú vị|đi đâu|chơi gì|nên đi|đi .{1,20} thế nào/iu;
 const transferWords = /transfer|pick ?up|airport|private car|car with driver|driver|трансфер|аэропорт|машин|водител|đưa đón|sân bay|xe riêng|thuê xe/iu;
 const contactWords = /contact|reach (?:you|the team)|whatsapp|talk to (?:a )?(?:human|person|team)|how (?:do|can) i book|связат|контакт|написать (?:вам|менеджер)|как (?:с вами|забронировать)|liên hệ|liên lạc|gặp người|đặt (?:tour|như thế nào)|book (?:with|through) you/iu;
 const sensitive = /passport|credit card|card number|password|otp\b|паспорт|номер карты|парол|hộ chiếu|số thẻ|mật khẩu/iu;
@@ -112,7 +152,12 @@ function retrieve({question, lang, trip = null, now = Date.now()}) {
   }
   if (wantsContact) add("cat-contact");
  }
+ // One playbook note per answer when the guest's situation matches (cruise timing, hotel location, pace...).
+ if (pick.length || wantsService) {
+  const pb = playbook.find(p => p.when.test(q));
+  if (pb) pick.push(pb);
+ }
  return pick.slice(0, 3).map(r => ({id: r.id, text: r[lang], source: SOURCE, checked: CHECKED, reviewBy: REVIEW_BY, catalog: true}));
 }
-globalThis.GVS_SERVICE_CATALOG = Object.freeze({version: "20261209-catalog-v2", records: Object.freeze(records.map(r => Object.freeze({...r}))), retrieve});
+globalThis.GVS_SERVICE_CATALOG = Object.freeze({version: "20261209-catalog-v3-playbook", records: Object.freeze(records.map(r => Object.freeze({...r}))), playbook: Object.freeze(playbook.map(r => Object.freeze({...r}))), retrieve});
 })();
