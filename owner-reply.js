@@ -80,20 +80,29 @@ function parseOutput(data) {
  };
 }
 
-async function draft({env, guestText, imageDataUrl, note, context, fetcher = fetch, signal}) {
+// Diagnostics log only status codes and provider error codes, never guest content.
+async function draft({env, guestText, imageDataUrl, note, context, fetcher = fetch, signal, log = console.warn}) {
  const model = env.GVS_OWNER_REPLY_MODEL || "gpt-6-luna";
- try {
-  const r = await fetcher("https://api.openai.com/v1/responses", {
-   method: "POST",
-   headers: {Authorization: "Bearer " + env.OPENAI_API_KEY, "Content-Type": "application/json"},
-   body: JSON.stringify({model, store: false, reasoning: {effort: "low"}, max_output_tokens: 2000, instructions: INSTRUCTIONS,
-    text: {format: {type: "json_object"}}, input: buildInput({guestText, imageDataUrl, note, context})}),
-   signal
-  });
-  if (!r.ok) return null;
-  const out = parseOutput(await r.json());
-  return out ? {...out, model} : null;
- } catch { return null; }
+ const input = buildInput({guestText, imageDataUrl, note, context});
+ const attempts = [
+  {model, store: false, reasoning: {effort: "low"}, max_output_tokens: 4000, instructions: INSTRUCTIONS, text: {format: {type: "json_object"}}, input},
+  {model, store: false, max_output_tokens: 4000, instructions: INSTRUCTIONS, input}
+ ];
+ for (const [i, body] of attempts.entries()) {
+  try {
+   const r = await fetcher("https://api.openai.com/v1/responses", {
+    method: "POST",
+    headers: {Authorization: "Bearer " + env.OPENAI_API_KEY, "Content-Type": "application/json"},
+    body: JSON.stringify(body), signal
+   });
+   let data = null; try { data = await r.json(); } catch {}
+   if (!r.ok) { log("owner_reply_provider_error", JSON.stringify({attempt: i, status: r.status, code: data?.error?.code || null, type: data?.error?.type || null, param: data?.error?.param || null})); if (r.status === 400) continue; return null; }
+   const out = parseOutput(data);
+   if (out) return {...out, model};
+   log("owner_reply_parse_failed", JSON.stringify({attempt: i, status: data?.status || null, reason: data?.incomplete_details?.reason || null}));
+  } catch (e) { log("owner_reply_fetch_failed", JSON.stringify({attempt: i, name: e?.name || null})); return null; }
+ }
+ return null;
 }
 
 // Owner-facing card (Vietnamese) and the copy-ready guest reply as a separate message.

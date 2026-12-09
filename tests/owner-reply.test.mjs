@@ -67,7 +67,7 @@ test("draft sends one request with image and context, never to a guest", async (
 });
 
 test("draft fails closed on provider error", async () => {
- const d = await OR.draft({env, guestText: "hi", context: {}, fetcher: async () => ({ok: false})});
+ const d = await OR.draft({env, guestText: "hi", context: {}, fetcher: async () => ({ok: false, status: 500, json: async () => ({})}), log: () => {}});
  assert.equal(d, null);
 });
 
