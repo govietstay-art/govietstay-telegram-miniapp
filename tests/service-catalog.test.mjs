@@ -12,15 +12,23 @@ const ids = (question, lang, extra = {}) => cat.retrieve({question, lang, now, .
 
 const cases = [
  ["Em có tua gì thú vị không", "vi", ["cat-overview"]],
- ["GoVietStay có tour gì ở mũi Né không", "vi", ["cat-other-areas"]],
+ ["GoVietStay có tour gì ở mũi Né không", "vi", ["cat-south"]],
+ ["Sài Gòn có gì vui", "vi", ["cat-south"]],
+ ["Hồ Tràm có gì chơi", "vi", ["cat-south"]],
+ ["We have a cruise stop at Phu My, what can we do?", "en", ["cat-phumy", "pb-cruise-timing"]],
+ ["Nha Trang tours?", "en", ["cat-other-areas"]],
  ["Có xe đưa đón riêng không", "vi", ["cat-transfer"]],
  ["Vậy giờ liên hệ với họ bằng cách nào", "vi", ["cat-contact"]],
- ["Здравствуйте, есть готовые пакеты экскурсий в Фукуоке?", "ru", ["cat-phuquoc"]],
+ ["Здравствуйте, есть готовые пакеты экскурсий в Фукуоке?", "ru", ["cat-phuquoc", "pb-pq-hotel-location"]],
  ["Подскажите в Хюэ как добраться лучше всего? Взять тур?", "ru", ["cat-hue"]],
  ["What tours do you have in Hoi An?", "en", ["cat-danang"]],
- ["We arrive by cruise ship at Chan May, what can we do?", "en", ["cat-cruise"]],
+ ["We arrive by cruise ship at Chan May, what can we do?", "en", ["cat-cruise", "pb-cruise-timing"]],
  ["Можно ли машину с водителем из аэропорта Дананга в Хойан?", "ru", ["cat-transfer", "cat-danang"]],
- ["Хочу связаться с вами", "ru", ["cat-contact"]]
+ ["Хочу связаться с вами", "ru", ["cat-contact"]],
+ ["Our ship stops at Chan May, can we visit Hoi An?", "en", ["cat-danang", "cat-cruise", "pb-cruise-timing"]],
+ ["Есть экскурсии на Фукуоке?", "ru", ["cat-phuquoc", "pb-pq-hotel-location"]],
+ ["Có tour riêng ở Đà Nẵng tháng 12 không", "vi", ["cat-danang", "pb-central-rain"]],
+ ["Сколько стоит экскурсия в Хюэ?", "ru", ["cat-hue", "pb-options"]]
 ];
 for (const [q, lang, expected] of cases) test("catalog retrieval: " + q, () => assert.deepEqual(ids(q, lang), expected));
 
@@ -58,4 +66,14 @@ test("telegram adapter loads catalog and adds contact buttons when catalog was u
  assert.match(src, /import "\.\.\/service-catalog\.js";/);
  assert.match(src, /GVS_SERVICE_CATALOG\?\.retrieve\(/);
  assert.match(src, /!output\.ok\|\|aiCatalogUsed\?\{reply_markup:buttons\(lang,aiFirstPriorContext\)\}/);
+});
+
+test("playbook: multi-city planning request gets the multi-city note", () =>
+ assert.ok(ids("We plan 10 days in Vietnam with Ha Long and Hue, can you help?", "en").includes("pb-multi-city")));
+
+test("playbook notes: three languages, short, no prices or personal data", () => {
+ for (const r of cat.playbook) for (const l of ["en", "ru", "vi"]) {
+  assert.ok(r[l].length > 50 && r[l].length <= 650, r.id + " " + l);
+  assert.doesNotMatch(r[l], /\d[\d., ]*\s*(?:VND|USD|EUR|руб)|[$€₽₫]|@|https?:|(?:\d[\s().+-]*){7,}/iu, r.id + " " + l);
+ }
 });
