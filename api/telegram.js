@@ -2066,12 +2066,39 @@ function buildLeadAnswer(context, lang) {
     ],
   };
 
-  return answer(
+  const result = answer(
     lines[lang].filter(Boolean).join("\n"),
     null,
     {},
     true
   );
+  result.lead = true;
+  return result;
+}
+
+// Durable lead (ops-hub #12): only after the guest's own request summary, never on /start.
+// Allowlisted fields only (no chat text, name, username or phone); the DB hashes the Telegram id
+// and de-duplicates per guest for 30 days. Fail-open: never delays or breaks the reply.
+function botLeadPayload(context, lang, actor) {
+  const service = String(context?.activeCombo || context?.activeTopic || "").toLowerCase();
+  const date = String(context?.travelDate || "");
+  const guests = Number(context?.guestCount);
+  return {
+    actor,
+    channel: "telegram_bot",
+    service: /^[a-z0-9_-]{1,40}$/.test(service) ? service : null,
+    travel_date: /^[0-9A-Za-z./ -]{1,20}$/.test(date) ? date : null,
+    guests: Number.isSafeInteger(guests) && guests > 0 && guests < 100 ? guests : null,
+    lang: ["ru", "en", "vi"].includes(lang) ? lang : null,
+    source: marketingSource(context),
+  };
+}
+async function captureBotLead(identity, payload, fetcher = fetch) {
+  if (!identityPresent(identity) || !Number.isSafeInteger(payload?.actor) || payload.actor <= 0) return false;
+  try {
+    const r = await fetcher("https://vscffgnxaexestnayvae.supabase.co/functions/v1/gvs-bot-lead", {method:"POST",headers:{Authorization:"Bearer "+identity,"Content-Type":"application/json"},body:JSON.stringify(payload),redirect:"error",signal:AbortSignal.timeout(3000)});
+    return r.ok;
+  } catch { return false; }
 }
 
 /* =========================================================
@@ -2665,6 +2692,9 @@ export default async function handler(req, res) {
       const facts=GVS_TRIP_CONTEXT.facts(tripContext);
       const saved=await tripStorage(req.headers?.["x-vercel-oidc-token"],{op:facts?"save":"clear",actor:message.from.id,expected:tripSnapshot.version,update:update.update_id,...(facts?{facts}:{})});
       if(!saved.ok)console.warn("Trip context not saved");
+    }
+    if (result.lead && delivery?.ok === true && message.chat?.type === "private" && WEBHOOK_SECRET) {
+      if (!await captureBotLead(req.headers?.["x-vercel-oidc-token"], botLeadPayload(context, lang, message.from?.id))) console.warn("Bot lead not captured");
     }
     delete context.consultationTrip;
     if (message.chat?.type === "private" && WEBHOOK_SECRET && !["ai_customer_natural","ai_customer_unavailable"].includes(action)) {
