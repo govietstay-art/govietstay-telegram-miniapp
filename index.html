@@ -828,4 +828,15 @@ function initNative(){const candidate=window.Telegram?.WebApp;if(!candidate||!ca
 // Official external links use Telegram's native handoff when available.
 document.addEventListener('click',event=>{const link=event.target.closest?.('a[href]');if(!tg||!link)return;const u=new URL(link.href,window.location.href);if(u.protocol!=='https:')return;const method=u.hostname==='t.me'?'openTelegramLink':'openLink';if(typeof tg[method]==='function'){const ok=nativeCall(()=>{tg[method](u.href);return true});if(ok)event.preventDefault();}});
 loadTrip();render();initNative();readSaved();if(tg)render();
+</script>
+<script>
+/* Google Maps attribution (ops-hub #12): the bot opens the Mini App with ?src=google_maps, or a
+   startapp link passes start_param. Whitelisted value only, kept for this session, and added as one
+   line to WhatsApp requests so the team records the source. No storage beyond sessionStorage. */
+(function(){var K="gvs_mini_src",ok=function(v){return /^(?:(?:ru|en|vi)_)?google_maps$/.test(String(v||""))};
+try{var p=new URLSearchParams(location.search).get("src"),sp=window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initDataUnsafe&&Telegram.WebApp.initDataUnsafe.start_param;
+if(ok(p)||ok(sp))sessionStorage.setItem(K,"google_maps");}catch(e){}
+var src=function(){try{return sessionStorage.getItem(K)}catch(e){return null}};
+if(typeof askLink==="function"){var base=askLink;askLink=function(text){return base(src()==="google_maps"?String(text||"")+"\n"+(typeof lang!=="undefined"&&lang==="ru"?"Источник":"Source")+": Google Maps":text)};}
+if(src()==="google_maps")render();})();
 </script></body></html>
