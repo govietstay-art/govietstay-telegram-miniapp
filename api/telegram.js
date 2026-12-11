@@ -609,6 +609,17 @@ function comboRecommendationAnswer(lang) {
   return answer(lines[lang], "combo_profile");
 }
 
+// Google Maps attribution (ops-hub #12). The website opens the bot with /start ru_google_maps or
+// en_google_maps; only whitelisted marketing sources are passed on, never inquiry codes or ids.
+// Kept in conversation context only (no storage, no Learning Engine, no owner training data).
+function marketingSource(context) {
+  return /^(?:(?:ru|en|vi)_)?google_maps$/.test(String(context?.source || "")) ? "google_maps" : null;
+}
+function miniAppUrl(context) {
+  const src = marketingSource(context);
+  return src ? `${MINI_APP_URL}?src=${src}` : MINI_APP_URL;
+}
+
 function buildWhatsAppUrl(context, lang) {
   const labels = {
     vi: {
@@ -618,7 +629,8 @@ function buildWhatsAppUrl(context, lang) {
       guests: "Số khách",
       area: "Khu vực",
       hotel: "Khách sạn",
-      language: "Ngôn ngữ"
+      language: "Ngôn ngữ",
+      source: "Nguồn"
     },
     en: {
       title: "Request from GoVietStay Assistant",
@@ -627,7 +639,8 @@ function buildWhatsAppUrl(context, lang) {
       guests: "Guests",
       area: "Area",
       hotel: "Hotel",
-      language: "Language"
+      language: "Language",
+      source: "Source"
     },
     ru: {
       title: "Запрос от GoVietStay Assistant",
@@ -636,7 +649,8 @@ function buildWhatsAppUrl(context, lang) {
       guests: "Гостей",
       area: "Район",
       hotel: "Отель",
-      language: "Язык"
+      language: "Язык",
+      source: "Источник"
     }
   };
 
@@ -652,7 +666,8 @@ function buildWhatsAppUrl(context, lang) {
     context.guestCount ? `${L.guests}: ${context.guestCount}` : null,
     context.location ? `${L.area}: ${locationName(context.location, lang)}` : null,
     context.hotel ? `${L.hotel}: ${context.hotel}` : null,
-    `${L.language}: ${lang.toUpperCase()}`
+    `${L.language}: ${lang.toUpperCase()}`,
+    marketingSource(context) ? `${L.source}: Google Maps` : null
   ].filter(Boolean);
 
   return `https://wa.me/84937762607?text=${encodeURIComponent(rows.join("\n"))}`;
@@ -1432,7 +1447,7 @@ function buttons(lang, context = null) {
     inline_keyboard: [
       [{
         text: labels[lang][0],
-        web_app: { url: MINI_APP_URL },
+        web_app: { url: miniAppUrl(context) },
       }],
       [{
         text: labels[lang][1],
