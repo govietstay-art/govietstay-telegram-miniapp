@@ -2093,6 +2093,39 @@ function botLeadPayload(context, lang, actor) {
     source: marketingSource(context),
   };
 }
+// AI-first answers bypass buildLeadAnswer, so a complete request (guest count + travel date in one
+// message, e.g. "2 người lớn ngày 20 tháng 10") is recognised here. Dates in words are accepted
+// only for this signal; the legacy booking parser is unchanged.
+const LEAD_MONTHS = {jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12,
+  "янв":1,"фев":2,"мар":3,"апр":4,"мая":5,"май":5,"июн":6,"июл":7,"авг":8,"сен":9,"окт":10,"ноя":11,"дек":12};
+function leadTravelDate(raw, now = Date.now()) {
+  const text = String(raw || "").toLowerCase();
+  const numeric = parseTravelDate(text);
+  if (numeric) return numeric.value;
+  let day = null, month = null, m;
+  if ((m = text.match(/ngày\s*([0-3]?\d)\s*tháng\s*([01]?\d)/))) { day = +m[1]; month = +m[2]; }
+  else if ((m = [...text.matchAll(/(?:^|[^0-9])([0-3]?\d)\s*(?:th|st|nd|rd)?\s+(?:of\s+)?([a-zа-я]{3})[a-zа-я]*/gu)].find((x) => LEAD_MONTHS[x[2]]))) { day = +m[1]; month = LEAD_MONTHS[m[2]]; }
+  else if ((m = [...text.matchAll(/\b([a-z]{3})[a-z]*\s+([0-3]?\d)\b/g)].find((x) => LEAD_MONTHS[x[1]]))) { day = +m[2]; month = LEAD_MONTHS[m[1]]; }
+  if (!day || !month || month > 12) return null;
+  const vn = new Date(now + 7 * 3600 * 1000);
+  let year = vn.getUTCFullYear();
+  const date = new Date(Date.UTC(year, month - 1, day));
+  if (date.getUTCDate() !== day) return null;
+  if (date.getTime() < Date.UTC(vn.getUTCFullYear(), vn.getUTCMonth(), vn.getUTCDate())) year += 1;
+  return `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+}
+function aiFirstLeadPayload(rawText, context, lang, actor, now = Date.now()) {
+  const text = normalize(rawText);
+  const guests = extractGuestCount(text);
+  const date = leadTravelDate(rawText, now);
+  if (!guests || !date) return null;
+  const place = String(rawText).toLowerCase().match(/m[uũ]i\s*n[eé]|муйне|phan thiet|phan thiết/u) ? "muine" : detectLocation(text);
+  return botLeadPayload({ ...context, activeTopic: context?.activeTopic || place, travelDate: date, guestCount: guests }, lang, actor);
+}
+// Google Maps touch from /start: no lead, only a hashed id + source so a later request is attributed.
+async function noteBotSource(identity, actor, fetcher = fetch) {
+  return captureBotLead(identity, { actor, channel: "touch", source: "google_maps" }, fetcher);
+}
 async function captureBotLead(identity, payload, fetcher = fetch) {
   if (!identityPresent(identity) || !Number.isSafeInteger(payload?.actor) || payload.actor <= 0) return false;
   try {
@@ -2400,6 +2433,7 @@ export default async function handler(req, res) {
       text === "/menu" || text.startsWith("/menu@")
     ) {
       if(ownerMemory)await clearTripStorage(req.headers?.["x-vercel-oidc-token"],message.from.id,update.update_id);
+      if(privateGuest&&WEBHOOK_SECRET&&marketingSource(context)==="google_maps")await noteBotSource(req.headers?.["x-vercel-oidc-token"],message.from.id);
       clearPending(context);
       openConversation(context);
       saveContext(message, context);
@@ -2531,6 +2565,10 @@ export default async function handler(req, res) {
           }else if(aiGuestReservation?.ok){
             await guestStorage(guestIdentity,{op:"save",actor:message.from.id,expected:aiGuestReservation.version,update:update.update_id,facts:aiTripFacts});
           }
+        }
+        if(action==="ai_first_answer"&&delivered?.ok===true&&WEBHOOK_SECRET){
+          const leadPayload=aiFirstLeadPayload(rawText,{...aiFirstPriorContext,source:context.source||aiFirstPriorContext.source},lang,message.from.id);
+          if(leadPayload&&!await captureBotLead(guestIdentity,leadPayload))console.warn("Bot lead not captured");
         }
         console.info("gvs_ai_first",JSON.stringify({action,reason:output.reason||null,usage:output.usage||null,knowledge_version:globalThis.GVS_SHARED_KNOWLEDGE?.version||null,catalog_version:aiCatalogUsed?globalThis.GVS_SERVICE_CATALOG?.version||null:null,delivered:delivered?.ok===true}));
         return res.status(200).json({ok:delivered?.ok===true,action,language:lang});
