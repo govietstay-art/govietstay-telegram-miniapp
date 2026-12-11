@@ -839,4 +839,17 @@ if(ok(p)||ok(sp))sessionStorage.setItem(K,"google_maps");}catch(e){}
 var src=function(){try{return sessionStorage.getItem(K)}catch(e){return null}};
 if(typeof askLink==="function"){var base=askLink;askLink=function(text){return base(src()==="google_maps"?String(text||"")+"\n"+(typeof lang!=="undefined"&&lang==="ru"?"Источник":"Source")+": Google Maps":text)};}
 if(src()==="google_maps")render();})();
+</script>
+<script>
+/* Lead capture (ops-hub #12): only when the guest taps a WhatsApp request (askLink, with text).
+   Sends the signed Telegram initData, the current screen id and the whitelisted source; the server
+   verifies the signature and de-duplicates per guest. Never blocks or delays opening WhatsApp. */
+(function(){var sent={};document.addEventListener("click",function(e){try{
+var a=e.target&&e.target.closest&&e.target.closest('a[href^="https://wa.me/"]');if(!a||a.href.indexOf("text=")<0)return;
+var w=window.Telegram&&Telegram.WebApp;if(!w||!w.initData)return;
+var svc=String((typeof tab!=="undefined"?tab:"")+(typeof topic!=="undefined"&&topic?"_"+topic:"")).toLowerCase().replace(/[^a-z0-9_-]/g,"").slice(0,40)||null;
+if(sent[svc])return;sent[svc]=1;
+var s=null;try{s=sessionStorage.getItem("gvs_mini_src")}catch(x){}
+fetch("/api/lead",{method:"POST",keepalive:true,headers:{"Content-Type":"application/json"},body:JSON.stringify({initData:w.initData,service:svc,lang:typeof lang!=="undefined"?lang:null,source:s==="google_maps"?"google_maps":null})}).catch(function(){});
+}catch(x){}},true);})();
 </script></body></html>

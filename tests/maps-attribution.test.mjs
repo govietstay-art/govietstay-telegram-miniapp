@@ -26,7 +26,7 @@ test("WhatsApp handoff adds one Source line for Google Maps and is unchanged oth
 });
 test("Mini App wraps askLink only for google_maps and keeps text otherwise",()=>{
  const html=fs.readFileSync(new URL("../index.html",import.meta.url),"utf8");
- const block=html.slice(html.lastIndexOf("<script>")+8,html.lastIndexOf("</script>"));
+ const start=html.indexOf("<script>",html.indexOf("Google Maps attribution (ops-hub #12)")-200)+8;const block=html.slice(start,html.indexOf("</script>",start));
  const run=(search,startParam)=>{const store={};const sb={location:{search},URLSearchParams,String,sessionStorage:{getItem:k=>store[k]??null,setItem:(k,v)=>{store[k]=v}},Telegram:{WebApp:{initDataUnsafe:{start_param:startParam}}},lang:"ru",renders:0};
   sb.window=sb;sb.render=()=>{sb.renders++};vm.createContext(sb);vm.runInContext("function askLink(t){return 'https://wa.me/84937762607?text='+encodeURIComponent(t)}",sb);vm.runInContext(block,sb);return sb;};
  const a=run("?src=google_maps");assert.match(decodeURIComponent(a.askLink("Здравствуйте")),/Здравствуйте\nИсточник: Google Maps$/);assert.equal(a.renders,1);
