@@ -38,7 +38,7 @@ Deno.serve(async(req)=>{
   if(raw.length>2048)return reply(413,{ok:false});
   const b=JSON.parse(raw);
   if(!b||typeof b!=="object"||Array.isArray(b)||Object.keys(b).some(k=>!ALLOWED.includes(k)))return reply(400,{ok:false});
-  if(!Number.isSafeInteger(b.actor)||b.actor<=0||!["telegram_bot","telegram_miniapp"].includes(b.channel))return reply(400,{ok:false});
+  if(!Number.isSafeInteger(b.actor)||b.actor<=0||!["telegram_bot","telegram_miniapp","touch"].includes(b.channel))return reply(400,{ok:false});
   const payload={
    service:typeof b.service==="string"&&/^[a-z0-9_-]{1,40}$/.test(b.service)?b.service:null,
    travel_date:typeof b.travel_date==="string"&&/^[0-9A-Za-z./ -]{1,20}$/.test(b.travel_date)?b.travel_date:null,
@@ -52,8 +52,11 @@ Deno.serve(async(req)=>{
   if(!base||!key)return reply(503,{ok:false});
   const headers:Record<string,string>={apikey:key,"Content-Type":"application/json"};
   if(!secret)headers.Authorization="Bearer "+key;
-  const upstream=await fetch(base+"/rest/v1/rpc/gvs_bot_capture_lead_v1",{
-   method:"POST",headers,redirect:"error",body:JSON.stringify({p_actor:b.actor,p_channel:b.channel,p_payload:payload}),signal:AbortSignal.timeout(3000)
+  // "touch": guest opened the bot from Google Maps; stores only hashed id + source, never a lead.
+  const touch=b.channel==="touch";
+  if(touch&&payload.source!=="google_maps")return reply(400,{ok:false});
+  const upstream=await fetch(base+"/rest/v1/rpc/"+(touch?"gvs_bot_note_source_v1":"gvs_bot_capture_lead_v1"),{
+   method:"POST",headers,redirect:"error",body:JSON.stringify(touch?{p_actor:b.actor,p_source:"google_maps"}:{p_actor:b.actor,p_channel:b.channel,p_payload:payload}),signal:AbortSignal.timeout(3000)
   });
   if(!upstream.ok)return reply(503,{ok:false});
   const result=await upstream.json();
