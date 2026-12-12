@@ -1,4 +1,5 @@
 import "../learning-engine.js";
+import { readAtlas } from "../discovery-feed.mjs";
 import "../consultant.js";
 import "../shared-knowledge.js";
 import "../ai-first-core.js";
@@ -2439,7 +2440,10 @@ export default async function handler(req, res) {
       saveContext(message, context);
 
       const welcomeAI=privateGuest&&!isConfiguredOwner&&publicBetaAccess({env:process.env,actorId:message.from.id,chatId,updateId:update.update_id})&&Boolean(process.env.OPENAI_API_KEY);
-      await sendMessage(chatId, T.welcome[lang](firstName)+(welcomeAI?"\n\n"+aiWelcomeNote(lang):""), {
+      const atlas = privateGuest && lang === "ru" && /^ru_map_[a-z0-9-]+_[a-z0-9-]+$/.test(source||"")
+        ? (await readAtlas()).find(row=>row.key===source) : null;
+      const mapLink = atlas ? "\n\n"+atlas.title+"\n"+atlas.url : "";
+      await sendMessage(chatId, T.welcome[lang](firstName)+mapLink+(welcomeAI?"\n\n"+aiWelcomeNote(lang):""), {
         reply_markup: buttons(lang, context),
       });
 
