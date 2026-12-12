@@ -1,0 +1,35 @@
+import {readFileSync} from "node:fs";
+
+import assert from "node:assert/strict";
+const source=readFileSync(new URL("../api/telegram.js",import.meta.url),"utf8");
+const sharedSource=readFileSync(new URL("../shared-knowledge.js",import.meta.url),"utf8");
+const aiFirstSource=readFileSync(new URL("../ai-first-core.js",import.meta.url),"utf8");
+const retrievalSource=readFileSync(new URL("../ai-first-retrieval.js",import.meta.url),"utf8");
+const htmlSource=readFileSync(new URL("../index.html",import.meta.url),"utf8");
+const stripped=source.replace(/^import .+;\s*$/gm,"").replace("export default async function handler","async function handler");
+const make=new Function("process","fetch","console","globalThis","AbortSignal","Date",stripped+"\nreturn {handler};");
+const now=Date.parse("2026-12-10T04:00:00Z");class FixedDate extends Date{constructor(...args){super(...(args.length?args:[now]))}static now(){return now}}
+function instance(env,tripDb={version:0,facts:null},guestDb=new Map()){let calls=[];let payloads=[];let aiInputs=[];let storageOps=[];let context={};new Function("globalThis",sharedSource)(context);new Function("globalThis",aiFirstSource)(context);new Function("globalThis",retrievalSource)(context);let fetcher=async(url,opts)=>{let u=String(url);if(u.startsWith("https://api.telegram.org/botmock/")){calls.push(u.split("/").at(-1));payloads.push(JSON.parse(opts.body));return {ok:true,json:async()=>({ok:true,result:{message_id:1}})}}if(u.endsWith("/gvs-owner-booking-draft")){let p=JSON.parse(opts.body);storageOps.push(p.op);if(p.op!=="load")throw Error("Unexpected booking mutation");return {ok:true,json:async()=>({ok:true,version:0,draft:null})}}if(u.endsWith("/gvs-owner-trip-context")){let p=JSON.parse(opts.body);if(tripDb.offline)return {ok:false,status:503};if(p.op==="load")return {ok:true,json:async()=>({ok:true,version:tripDb.version,facts:tripDb.facts})};if(p.expected!==tripDb.version)return {ok:false,status:409};tripDb.version++;tripDb.facts=p.op==="save"?p.facts:null;return {ok:true,json:async()=>({ok:true,version:tripDb.version})}}if(u.endsWith("/gvs-guest-ai-session")){let p=JSON.parse(opts.body);let s=guestDb.get(p.actor)||{version:0,facts:null,enabled:false,calls:0,last:-1};if(p.op==="load")return {ok:true,json:async()=>({ok:true,version:s.version,facts:s.facts,enabled:s.enabled})};if(p.expected!==s.version||(p.op==="save"?p.update!==s.last:p.update<=s.last))return {ok:false,status:409};if(p.op==="reserve"||p.op==="once"){if(s.calls>=5||(p.op==="reserve"&&!s.enabled))return {ok:false,status:400};s.calls++;}if(p.op==="on"){s.enabled=true;s.facts=null}if(p.op==="off"){s.enabled=false;s.facts=null}if(p.op==="clear")s.facts=null;if(p.op==="save"){if(!s.enabled)return {ok:false,status:403};s.facts=p.facts;}else s.last=p.update;s.version++;guestDb.set(p.actor,s);return {ok:true,json:async()=>({ok:true,version:s.version})}}if(u.endsWith("/gvs-ai-quota")){return {ok:true,json:async()=>({ok:true,reserved:true})}}if(u==="https://api.openai.com/v1/responses"){aiInputs.push(JSON.parse(JSON.parse(opts.body).input));return {ok:true,json:async()=>({status:"completed",output:[{type:"message",content:[{type:"output_text",text:"Day 1 — Coast. Enjoy quiet beach walks."}]}]})}}calls.push("unexpected");throw Error("Unexpected network request")};let o=make({env:{TELEGRAM_BOT_TOKEN:"mock",VERCEL_ENV:"production",GVS_AI_ENABLED:"0",...env}},fetcher,{error(){},warn(){},info(){},log(){}},context,{timeout:()=>undefined},FixedDate);return {...o,calls,payloads,aiInputs,storageOps};}
+async function invoke(i,method,headers={},msg="Hello",id=12345,type="private",updateId=123){let status,body;let res={status(n){status=n;return this},json(o){body=o;return o}};await i.handler({method,headers,body:{update_id:updateId,message:{message_id:1,text:msg,chat:{id,type},from:{id,language_code:"en",first_name:"Test"}}}},res);return {status,body,calls:[...i.calls]}}
+const env={TELEGRAM_WEBHOOK_SECRET:"s",GVS_AI_ENABLED:"1",GVS_AI_MODE:"owner_pilot",GVS_AI_PILOT_TELEGRAM_ID:"1",GVS_AI_FIRST_ENABLED:"1",GVS_AI_PUBLIC_BETA:"1",OPENAI_API_KEY:"mock"};
+const H={"x-telegram-bot-api-secret-token":"s","x-vercel-oidc-token":"a".repeat(30)+"."+"b".repeat(30)+"."+"c".repeat(30)};
+import test from "node:test";
+const run=async(msgs,id=777001,start=500)=>{const inst=instance(env);const out=[];let n=start;for(const m of msgs){const before=inst.payloads.length;const r=await invoke(inst,"POST",H,m,id,"private",n++);out.push({action:r.body?.action,payloads:inst.payloads.slice(before)});}return out;};
+test("greeting offers one-tap smart assistant instead of /ai commands",async()=>{const [g]=await run(["Здравствуйте"]);assert.equal(g.action,"greeting");const p=g.payloads.at(-1);assert.doesNotMatch(p.text,/\/ai_on/);assert.match(JSON.stringify(p.reply_markup),/gvs_ai_on/);});
+for(const q of ["Что посмотреть в Дананге за 3 дня?","Sài Gòn có gì vui","Hello, can you help me plan 5 days in central Vietnam?"])
+ test("no 'I didn't understand' for: "+q,async()=>{const [r]=await run([q]);assert.equal(r.action,"guest_ai_invitation");assert.match(JSON.stringify(r.payloads.at(-1).reply_markup),/gvs_ai_on/);});
+test("thanks gets a polite reply",async()=>{const [r]=await run(["Спасибо!"]);assert.equal(r.action,"thanks");});
+test("transfer price after a Hoi An question is about the transfer",async()=>{const r=await run(["Хочу экскурсию в Хойан на двоих 15 декабря","Сколько стоит трансфер из аэропорта Дананга в Хойан?"]);assert.match(r[1].payloads.at(-1).text,/Трансфер/);assert.doesNotMatch(r[1].payloads.at(-1).text,/Кокосовый/);});
+test("a new question is not swallowed by a pending date field",async()=>{const r=await run(["Хочу экскурсию в Хойан на двоих 15 декабря","Что посмотреть в Дананге за 3 дня?"]);assert.notEqual(r[1].action,"pending_followup");});
+test("tapping the button records consent and answers the original question",async()=>{
+ const db=new Map();const i2=instance(env,{version:0,facts:null},db);const gid=424242;const q="Что посмотреть в Дананге за 3 дня?";
+ await invoke(i2,"POST",H,q,gid,"private",900);const inv=i2.payloads.at(-1);
+ let body;const res={status(){return this},json(o){body=o;return o}};
+ await i2.handler({method:"POST",headers:H,body:{update_id:901,callback_query:{id:"cb1",data:"gvs_ai_on",from:{id:gid,language_code:"ru",first_name:"T"},message:{message_id:2,chat:{id:gid,type:"private"},text:inv.text,reply_to_message:{message_id:1,text:q,chat:{id:gid,type:"private"},from:{id:gid,language_code:"ru",first_name:"T"}}}}}},res);
+ assert.equal(body.action,"ai_first_answer");assert.equal(i2.aiInputs.length,1);assert.equal(db.get(gid).enabled,true);
+});
+test("callback from a group or another user does not enable AI",async()=>{
+ const db=new Map();const i2=instance(env,{version:0,facts:null},db);let body;const res={status(){return this},json(o){body=o;return o}};
+ await i2.handler({method:"POST",headers:H,body:{update_id:950,callback_query:{id:"cb2",data:"gvs_ai_on",from:{id:5,first_name:"X"},message:{message_id:2,chat:{id:-100,type:"supergroup"}}}}},res);
+ assert.equal(body.action,"guest_ai_on_unavailable");assert.equal(db.size,0);
+});

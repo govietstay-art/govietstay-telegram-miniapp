@@ -5,6 +5,10 @@ import "../ai-first-core.js";
 import "../ai-first-retrieval.js";
 import "../service-catalog.js";
 import "../owner-reply.js";
+import "../miniapp-guides.js";
+import "../guide-retrieval.js";
+import "../website-knowledge.js";
+import "../website-retrieval.js";
 
 // Public deterministic low-risk travel knowledge; no GPT or payment actions.
 const GVS_PUBLIC_LOCAL = (()=>{
@@ -127,6 +131,25 @@ async function guestStorage(identity,payload){
  }catch{return {ok:false};}
 }
 // Inform guests before activating AI. Legacy chat remains available without opt-in.
+// One tap instead of typing /ai and /ai_on. Same disclosure, same consent store.
+function aiInviteNote(lang){
+ return {en:"I can answer this properly with the GoVietStay smart assistant. Tap the button below and I will answer your question right away. Your question is sent to OpenAI to prepare the answer; please don't share personal or payment details. You can turn it off any time with /ai_off.",
+  ru:"На этот вопрос я могу ответить подробно с умным помощником GoVietStay. Нажмите кнопку ниже — и я сразу отвечу на ваш вопрос. Вопрос передаётся OpenAI для подготовки ответа; не отправляйте личные и платёжные данные. Отключить можно в любой момент: /ai_off.",
+  vi:"Câu này mình có thể trả lời kỹ hơn bằng trợ lý thông minh GoVietStay. Bạn bấm nút bên dưới, mình sẽ trả lời ngay câu vừa hỏi. Câu hỏi được gửi đến OpenAI để soạn câu trả lời; đừng gửi thông tin cá nhân hay thanh toán. Có thể tắt bất cứ lúc nào bằng /ai_off."}[lang];
+}
+function aiOnButtonRow(lang){
+ return [{text:{en:"✨ Turn on the smart assistant",ru:"✨ Включить умного помощника",vi:"✨ Bật trợ lý thông minh"}[lang],callback_data:"gvs_ai_on"}];
+}
+function withAiOnButton(lang,markup){
+ return {inline_keyboard:[aiOnButtonRow(lang),...(markup?.inline_keyboard||[])]};
+}
+function isThanks(text){
+ return /^(?:спасибо|благодарю|thanks?|thank you|thx|cảm ơn|cám ơn|ok cảm ơn|ок,? спасибо)[\s!.,)👍🙏❤️]*(?:большое|very much|a lot|nhiều|bạn|nhé)?[\s!.,)👍🙏❤️]*$/iu.test(String(text||"").trim());
+}
+function looksLikeNewQuestion(text){
+ const t=String(text||"").trim();
+ return t.includes("?")&&t.split(/\s+/).length>=4&&!/\b\d{1,2}[./-]\d{1,2}\b/.test(t);
+}
 function aiWelcomeNote(lang){
  return {en:"Want to ask about Vietnam or anything else? Send /ai to learn about GoVietStay AI, then /ai_on to enable natural chat. Eligible questions may be sent to OpenAI; basic trip preferences are remembered for 30 minutes. Avoid sharing private or payment details. You can turn it off with /ai_off.",ru:"Хотите узнать больше о Вьетнаме или задать другой вопрос? Отправьте /ai для информации об AI GoVietStay, затем /ai_on, чтобы включить свободное общение. Подходящие вопросы могут передаваться OpenAI, а основные параметры поездки сохраняются 30 минут. Не отправляйте личные и платёжные данные. Отключить AI: /ai_off.",vi:"Muốn hỏi thêm về Việt Nam hoặc kiến thức khác? Gửi /ai để xem hướng dẫn GoVietStay AI, sau đó /ai_on để trò chuyện tự nhiên. Câu hỏi phù hợp có thể gửi tới OpenAI; thông tin chuyến đi cơ bản được nhớ trong 30 phút. Đừng gửi dữ liệu riêng tư hay thanh toán. Dùng /ai_off để tắt AI."}[lang];
 }
@@ -1266,6 +1289,7 @@ const INTENTS = [
     words: [
       "sân bay", "đón sân bay", "airport", "airport transfer",
       "аэропорт", "трансфер",
+      "xe đưa đón",
     ],
   },
   {
@@ -2148,7 +2172,8 @@ function applyAnswer(context, result) {
 }
 
 function shouldInterruptPending(intent, text, context) {
-  if (!context.pendingQuestion || !intent) return false;
+  if (!context.pendingQuestion) return false;
+  if (!intent) return looksLikeNewQuestion(text);
 
   if (["price", "booking", "medicine"].includes(intent)) return true;
 
@@ -2238,6 +2263,31 @@ async function handleOwnerReply(req,res,message){
  if(!saved.ok)await sendMessage(chatId,"(Lưu ý: ca này chưa lưu được vào kho.)");
  res.status(200).json({ok:true,action:"owner_reply_draft",saved:saved.ok===true});return true;
 }
+// Guest tapped "turn on smart assistant": record consent, then answer the question they had asked.
+async function handleGuestAiOn(req,res,update){
+ const cq=update.callback_query,msg=cq.message,from=cq.from;
+ const privateChat=msg?.chat?.type==="private"&&msg.chat.id===from?.id&&Number.isSafeInteger(from?.id)&&from.id>0;
+ const lang=detectLanguage(msg?.reply_to_message?.text||"",getContext({chat:msg?.chat||{},from}),from?.language_code);
+ if(!privateChat||!publicBetaAccess({env:process.env,actorId:from.id,chatId:msg.chat.id,updateId:update.update_id})){
+  await telegram("answerCallbackQuery",{callback_query_id:cq.id});
+  return res.status(200).json({ok:true,action:"guest_ai_on_unavailable"});
+ }
+ const identity=req.headers?.["x-vercel-oidc-token"];
+ const snap=await guestStorage(identity,{op:"load",actor:from.id});
+ // Consent uses the update id just below this callback, so the follow-up answer can reserve with this one.
+ const saved=snap.ok?(snap.enabled?snap:await guestStorage(identity,{op:"on",actor:from.id,expected:snap.version,update:update.update_id-1})):{ok:false};
+ await telegram("answerCallbackQuery",{callback_query_id:cq.id,text:saved.ok?{en:"Smart assistant is on",ru:"Умный помощник включён",vi:"Đã bật trợ lý thông minh"}[lang]:undefined});
+ if(!saved.ok){
+  await sendMessage(msg.chat.id,{en:"Sorry, I couldn't turn it on just now. Please try again in a moment or write to us on WhatsApp.",ru:"Не получилось включить прямо сейчас. Попробуйте чуть позже или напишите нам в WhatsApp.",vi:"Chưa bật được ngay lúc này. Bạn thử lại sau ít phút hoặc nhắn WhatsApp cho bên mình nhé."}[lang],{reply_markup:buttons(lang)});
+  return res.status(200).json({ok:false,action:"guest_ai_on_failed"});
+ }
+ const question=msg?.reply_to_message;
+ if(question?.from?.id===from.id&&typeof question.text==="string"&&question.text.trim()&&!question.text.startsWith("/")){
+  return handler({...req,body:{update_id:update.update_id,message:question}},res);
+ }
+ await sendMessage(msg.chat.id,{en:"Done! Ask me anything about your trip.",ru:"Готово! Спрашивайте о поездке что угодно.",vi:"Xong rồi! Bạn cứ hỏi bất cứ điều gì về chuyến đi nhé."}[lang]);
+ return res.status(200).json({ok:true,action:"guest_ai_on"});
+}
 async function handleOwnerCallback(req,res,cq){
  const OR=globalThis.GVS_OWNER_REPLY;
  const msg=cq.message;
@@ -2292,6 +2342,7 @@ export default async function handler(req, res) {
     if(!WEBHOOK_SECRET)return res.status(process.env.VERCEL_ENV==="preview"?403:503).json({ok:false,error:"Webhook authentication unavailable"});
     if(req.headers?.["x-telegram-bot-api-secret-token"]!==WEBHOOK_SECRET)return res.status(403).json({ok:false,error:"Forbidden"});
     const update = req.body || {};
+    if (update.callback_query?.data==="gvs_ai_on") return handleGuestAiOn(req,res,update);
     if (update.callback_query && await handleOwnerCallback(req,res,update.callback_query)) return;
     const message = update.message;
 
@@ -2462,10 +2513,10 @@ export default async function handler(req, res) {
       }[lang];
 
       const greetingAI=privateGuest&&!isConfiguredOwner&&publicBetaAccess({env:process.env,actorId:message.from.id,chatId,updateId:update.update_id})&&Boolean(process.env.OPENAI_API_KEY);
-      await sendMessage(chatId, greetingText+(greetingAI?"\n\n"+aiWelcomeNote(lang):""), {
+      await sendMessage(chatId, greetingText+(greetingAI?"\n\n"+{en:"Ask me anything about your trip. For detailed answers you can turn on the smart assistant with the button below.",ru:"Спрашивайте о поездке что угодно. Для подробных ответов можно включить умного помощника кнопкой ниже.",vi:"Bạn cứ hỏi về chuyến đi. Muốn trả lời chi tiết hơn, bấm nút bên dưới để bật trợ lý thông minh."}[lang]:""), {
         reply_to_message_id: message.message_id,
         allow_sending_without_reply: true,
-        reply_markup: buttons(lang, context),
+        reply_markup: greetingAI ? withAiOnButton(lang, buttons(lang, context)) : buttons(lang, context),
       });
 
       return res.status(200).json({
@@ -2539,8 +2590,11 @@ export default async function handler(req, res) {
           const localEvidence=globalThis.GVS_AI_RETRIEVAL?.retrieve({
             question:rawText,lang,records:globalThis.GVS_SHARED_KNOWLEDGE?.records||[],trip:aiTripFacts
           })||[];
+          const guideEvidence=globalThis.GVS_GUIDE_RETRIEVAL?.retrieve({question:rawText,lang,trip:aiTripFacts})||[];
+          const webEvidence=globalThis.GVS_WEBSITE_RETRIEVAL?.retrieve({question:rawText,lang,trip:aiTripFacts})||[];
           aiCatalogUsed=catalogEvidence.length>0;
-          const evidence=[...catalogEvidence.slice(0,2),...localEvidence].slice(0,3);
+          // Our services first, then our own website copy, then curated local facts and Mini App guides.
+          const evidence=[...catalogEvidence.slice(0,2),...webEvidence.slice(0,2),...localEvidence.slice(0,1),...guideEvidence].slice(0,4);
           await sendTyping(chatId);
           output=await core.respond({text:rawText,lang,context:aiFirstPriorContext,evidence,trip:aiTripFacts,
             env:process.env,fetcher:fetch,signal:AbortSignal.timeout(12000),
@@ -2582,7 +2636,8 @@ export default async function handler(req, res) {
     // Never infer a service when several are mentioned or a combo is being selected.
     if (intent === "price" && !detectedCombo) {
       const serviceIds = new Set(["bana", "cham", "hoian", "hue", "airport", "visa", "phuquoc", "cruise"]);
-      const matches = INTENTS.filter(entry => serviceIds.has(entry.id) && entry.words.some(word => text.includes(word)));
+      let matches = INTENTS.filter(entry => serviceIds.has(entry.id) && entry.words.some(word => text.includes(word)));
+      if (matches.some(entry => entry.id === "airport")) matches = matches.filter(entry => entry.id === "airport");
       if (matches.length === 1) {
         if (context.activeCombo) context.activeCombo = null;
         setTopic(context, matches[0].id);
@@ -2702,10 +2757,15 @@ export default async function handler(req, res) {
       action = `intent_${intent}`;
     }
 
+    if (!result && isThanks(rawText)) {
+      result = answer({en:"You're welcome! 😊 Write any time if you need help with your trip.",ru:"Пожалуйста! 😊 Пишите в любое время, если понадобится помощь с поездкой.",vi:"Không có gì ạ! 😊 Cần hỗ trợ gì cho chuyến đi cứ nhắn mình nhé."}[lang], null, {}, true);
+      action = "thanks";
+    }
     if (!result) {
       result = fallback(context, lang);
-      if(guestSnapshot?.ok&&!guestSnapshot.enabled&&!intent&&!context.pendingQuestion&&!betaSensitiveQuestion(rawText)&&GVS_AI_PILOT.generalKnowledgeQuestion(rawText)){
-        result=answer(aiWelcomeNote(lang),null,{},false);action="guest_ai_invitation";
+      // Instead of "I didn't understand", offer the smart assistant with one tap; it answers this exact question.
+      if(guestSnapshot?.ok&&!guestSnapshot.enabled&&!intent&&!context.pendingQuestion&&!betaSensitiveQuestion(rawText)){
+        result=answer(aiInviteNote(lang),null,{},true);action="guest_ai_invitation";
       }
     }
 
@@ -2717,7 +2777,8 @@ export default async function handler(req, res) {
       ...(action === "public_verified_local" ? {link_preview_options:{is_disabled:true}} : {}),
       reply_to_message_id: message.message_id,
       allow_sending_without_reply: true,
-      reply_markup: action==="public_verified_local"&&message.chat?.type==="private"?guideLink(lang):result.showButtons
+      reply_markup: action==="guest_ai_invitation" ? withAiOnButton(lang, buttons(lang, context)) :
+        action==="public_verified_local"&&message.chat?.type==="private"?guideLink(lang):result.showButtons
         ? buttons(lang, context)
         : undefined,
     });
