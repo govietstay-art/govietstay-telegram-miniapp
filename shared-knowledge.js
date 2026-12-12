@@ -1,6 +1,6 @@
 // Public, source-checked knowledge data only. Shared by the Bot and Mini App. No personal data.
 globalThis.GVS_SHARED_KNOWLEDGE = {
-  "version": "20261206-unified-v1",
+  "version": "20261209-dining-v2",
   "records": [
     {
       "id": "P2-S3-009",
@@ -211,6 +211,27 @@ globalThis.GVS_SHARED_KNOWLEDGE = {
       },
       "keys": "Как найти вегетарианскую еду? Vegetarian food in Vietnam Ăn chay tại Việt Nam",
       "match": "vegetarian|vegan|вегетариан|веган|ăn chay|đồ chay|món chay|thuần chay"
+    },
+    {
+      "id": "p4-dn-ordering-practical",
+      "articleId": "p4-dn-ordering-practical",
+      "kind": "culture",
+      "city": "dn",
+      "topic": "dining",
+      "status": "source_checked_adaptation",
+      "source": "https://visitdanang.travel/en/what-to-eat-in-da-nang-top-famous-specialties-and-reputable-addresses-5433",
+      "checked": "2026-12-09",
+      "reviewBy": "2027-03-09",
+      "title": {
+        "en": "How to order local food and seafood in Da Nang",
+        "ru": "Как заказывать местную еду и морепродукты в Дананге",
+        "vi": "Cách gọi món địa phương và hải sản ở Đà Nẵng"
+      },
+      "en": "Before ordering seafood, ask whether the price is per kilogram or per plate, then ask for the full total including preparation. Ask what is in the broth, dipping sauce and toppings; request chili or dipping sauce separately if preferred. Tell staff about dietary restrictions before ordering and ask them to confirm ingredients. Check the menu or displayed price before the kitchen starts. These are practical questions, not a guarantee that a kitchen can prevent cross-contact.",
+      "ru": "Перед заказом морепродуктов уточните, указана ли цена за килограмм или за порцию, затем спросите полную сумму вместе с приготовлением. Уточните состав бульона, соуса и добавок; при желании попросите подать перец чили или соус отдельно. Сообщите об ограничениях в питании до заказа и попросите подтвердить состав. Проверьте меню или указанную цену до начала приготовления. Эти вопросы помогают уточнить заказ, но не гарантируют отсутствие перекрёстного контакта на кухне.",
+      "vi": "Trước khi gọi hải sản, hỏi giá tính theo ký hay theo đĩa, sau đó hỏi tổng tiền gồm cả phí chế biến. Hỏi thành phần nước dùng, nước chấm và đồ rắc; có thể yêu cầu ớt hoặc nước chấm để riêng. Báo trước yêu cầu ăn uống và nhờ nhân viên xác nhận thành phần. Kiểm tra menu hoặc giá niêm yết trước khi bếp chế biến. Những câu hỏi này giúp làm rõ món ăn, không bảo đảm bếp ngăn được nhiễm chéo.",
+      "keys": "How do I order seafood in Da Nang? How to order local food in Da Nang? price per kilo or plate preparation fee Vietnamese restaurant menu seafood ordering Дананг как заказать морепродукты цена за килограмм или порцию приготовление меню вьетнамская кухня как спросить Đà Nẵng gọi hải sản tính theo ký hay theo đĩa phí chế biến hỏi món ăn menu",
+      "match": "how to order (?:seafood|local food|food) in da nang|order seafood in da nang|price per (?:kilogram|kilo|plate)|seafood.*(?:preparation|total)|как заказать (?:морепродукты|еду) в дананге|морепродукты.*(?:килограмм|порци|приготовлен)|заказать еду в дананге|cách gọi (?:hải sản|món ăn) ở đà nẵng|gọi hải sản.*(?:ký|đĩa)|giá.*(?:ký|đĩa).*hải sản"
     }
   ]
 };
