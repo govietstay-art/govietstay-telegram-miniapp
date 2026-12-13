@@ -64,7 +64,7 @@ const records = [
  }
 ];
 const cities = [
- ["dn", /da\s*nang|đà nẵng|дананг|hoi\s*an|hội an|хой[\s-]*ан|ba[\s-]*na\b|bà nà|ба[\s-]*на(?![а-я])|чамск\S* остров|golden bridge|золот\S* мост|cầu vàng|cham island|cù lao chàm|острова? чам|marble|ngũ hành|мраморн|hai\s*van|hải vân|хайван|coconut|rừng dừa|кокосов/iu],
+ ["dn", /da\s*nang|đà nẵng|дананг|hoi\s*an|hội an|хой[\s-]*ан|ba[\s-]*na\b|bà nà|ба[\s-]*на(?![а-я])|чамск\S* остров|golden bridge|золот\S* мост|cầu vàng|cham island|cù lao chàm|острова? чам|marble|ngũ hành|микхе|my khe|мраморн|hai\s*van|hải vân|хайван|coconut|rừng dừa|кокосов/iu],
  ["hue", /\bhue\b|huế|хюэ|imperial city|đại nội|императорск|имперск\S* город/iu],
  ["cruise", /cruise|chan\s*may|chân mây|тянмай|чан май|круиз|лайнер|tàu biển|du thuyền|shore excursion/iu],
  ["pq", /phu\s*quoc|phú quốc|фукуок|hon\s*thom|hòn thơm|хон[\s-]*тх?ом|sunset town|grand world|vinwonders|safari|сафари|squid|кальмар|câu mực/iu],
@@ -88,11 +88,13 @@ function tourTargets(q) {
  if(!tail)return [];
  return tail.split(/\s+(?:из|from|từ)\s+/iu,1)[0]
   .split(/\s+(?:и (?:в|на|по)|and to|và đến)\s+/iu)
+  .map(part=>part.replace(/^(?:остров|горы|старому|древний город|пляж|the(?= (?:golden bridge|marble mountains)))\s+/iu,""))
   .filter(part=>!generalTopic.test(part))
   .map(part=>targets.find(([,re])=>re.test(part))?.[0]||null);
 }
 function unmatchedTour(question) {
  if(typeof question !== "string" || question.length>800)return false;
+ if(/ph[uú][\s-]*m[yỹ]|фу[\s-]*ми(?![а-я])/iu.test(question)&&/port|shore|cruise|порт|круиз|cảng|tàu biển/iu.test(question))return true;
  return tourTargets(question.normalize("NFC").replace(/ё/gi,"е")).includes(null);
 }
 const tourHelp = Object.freeze({
