@@ -5,6 +5,7 @@ import "../ai-first-core.js";
 import "../ai-first-retrieval.js";
 import "../service-catalog.js";
 import "../owner-reply.js";
+import "../ci-preview.js";
 
 // Public deterministic low-risk travel knowledge; no GPT or payment actions.
 const GVS_PUBLIC_LOCAL = (()=>{
@@ -2243,6 +2244,15 @@ async function handleOwnerCallback(req,res,cq){
 // Shared atomic deduplication is still required before multi-instance rollout.
 const aiUpdates=new Map();
 export default async function handler(req, res) {
+  if(req.method==="GET" && req.query?.ci==="1"){
+    res.setHeader("Cache-Control","private, no-store");
+    res.setHeader("X-Robots-Tag","noindex, nofollow");
+    if(process.env.VERCEL_ENV!=="preview" || process.env.VERCEL_GIT_COMMIT_REF!=="feature/chatgpt/ci-integrated-preview" ||
+       process.env.GVS_CI_PREVIEW_DISABLED==="1")return res.status(404).end();
+    res.setHeader("Content-Type","text/html; charset=utf-8");
+    res.setHeader("Content-Security-Policy","default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'");
+    return res.status(200).send(globalThis.GVS_CI_PREVIEW.render(req.query,GVS_TRIP_CONTEXT,Date.now()));
+  }
   if (req.method === "GET") {
     return res.status(200).json({
       ok: true,
