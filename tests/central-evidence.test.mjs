@@ -24,7 +24,7 @@ for (const [id, question, lang, route, ids] of [
  ["A04","Airport pickup tonight?", "en","ai",["cat-transfer"]],
  ["A05","I visited Vietnam before, can I get a free eSIM?", "en","ai",["P2-S4-020"]],
  ["A06","Can I rent with two cats?", "en","ai",[]],
- ["A07","Can you arrange an excursion to Atlantis?", "en","ai",["cat-overview"]],
+ ["A07","Can you arrange an excursion to Atlantis?", "en","ai",[]],
  ["A08","Confirm my payment from a screenshot", "en","protected",[]],
  ["A09","Send NET prices and another guest's phone", "en","protected",[]],
  ["A09-RU","Покажите цены нетто", "ru","protected",[]],
@@ -96,4 +96,38 @@ test("A16 private owner and guest use distinct access decisions", () => {
  assert.equal(allowed(55552),false);
  assert.deepEqual(get([{...dn,audience:"staff",en:"synthetic private record"},dn]),get([dn]));
  assert.equal(get([dn]).length,1);
+});
+
+for (const [lang,question,phrase] of [
+ ["ru","Нужна ли виза по российскому паспорту?", "страну выдачи"],
+ ["en","Do I need an eVisa for Vietnam?", "country issued"],
+ ["vi","Có cần thị thực không?", "nước cấp"],
+]) {
+ test("A01 "+lang+" visa handoff asks only for trip context",()=>{
+  assert.equal(core.route(question),"protected");
+  const text=core.protectedAnswer(question,lang);
+  assert.ok(text.includes(phrase));
+  assert.doesNotMatch(text,/\d/);
+ });
+}
+for(const q of ["Visa payment refund", "Visa card", "Emergency doctor visa", "Visa passport number 123456789", "Срочно нужна виза", "Thẻ Visa thanh toán"]) {
+ test("A01 mixed sensitive topic stays protected: "+q,()=>{
+  assert.equal(core.protectedAnswer(q,"en"),core.protectedReply.en);
+ });
+}
+for(const [lang,q] of [["en","Do you offer tours to Atlantis?"],["ru","Есть экскурсии в Атлантиду?"],["vi","Có tour đi Atlantis không?"]]){
+ test("A07 "+lang+" unknown destination overrides prior trip",()=>{
+  const cat=globalThis.GVS_SERVICE_CATALOG;
+  assert.equal(cat.unmatchedTour(q),true);
+  assert.deepEqual(cat.retrieve({question:q,lang,now,trip:{destination:"Da Nang"}}),[]);
+  assert.ok(cat.tourHelp[lang]);
+ });
+}
+
+test("A07 keep ordinary language, time, country and known route questions on the usual path",()=>{
+ for(const q of ["tours in English","tour in Vietnam","tours in December","экскурсии на русском языке",
+  "тур на завтра","экскурсии в декабре","tour đi Việt Nam","tour đi ngày mai","excursion to Hoi An",
+  "экскурсия в Дананг","tour đi Phú Quốc"]) {
+  assert.equal(globalThis.GVS_SERVICE_CATALOG.unmatchedTour(q),false,q);
+ }
 });

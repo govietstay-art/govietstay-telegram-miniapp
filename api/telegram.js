@@ -2524,7 +2524,10 @@ export default async function handler(req, res) {
       if (turnRoute !== "legacy" && (eligibleOwner || aiGuest?.enabled === true && aiGuest?.ok === true)) {
         let output, aiTripSnapshot=null, aiTripFacts=null, aiGuestReservation=null, aiCatalogUsed=false;
         if (turnRoute === "protected") {
-          output={ok:true,text:core.protectedReply[lang],reason:"protected"};
+          output={ok:true,text:core.protectedAnswer(rawText,lang),reason:"protected"};
+        } else if (globalThis.GVS_SERVICE_CATALOG?.unmatchedTour?.(rawText)) {
+          aiCatalogUsed=true;
+          output={ok:true,text:globalThis.GVS_SERVICE_CATALOG.tourHelp[lang]||globalThis.GVS_SERVICE_CATALOG.tourHelp.en,reason:"catalog_handoff"};
         } else {
           const explicitTrip=GVS_TRIP_CONTEXT.prepare(rawText,null);
           const localFollowup=GVS_TRIP_CONTEXT.localFollowup(rawText);

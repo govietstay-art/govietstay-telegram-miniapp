@@ -75,10 +75,28 @@ const serviceWords = /tour|excursion|trip|day trip|itinerary|guide|private car|c
 const transferWords = /transfer|pick ?up|airport|private car|car with driver|driver|трансфер|аэропорт|машин|водител|đưa đón|sân bay|xe riêng|thuê xe/iu;
 const contactWords = /contact|reach (?:you|the team)|whatsapp|talk to (?:a )?(?:human|person|team)|how (?:do|can) i book|связат|контакт|написать (?:вам|менеджер)|как (?:с вами|забронировать)|liên hệ|liên lạc|gặp người|đặt (?:tour|như thế nào)|book (?:with|through) you/iu;
 const sensitive = /passport|credit card|card number|password|otp\b|паспорт|номер карты|парол|hộ chiếu|số thẻ|mật khẩu/iu;
+// An explicit destination must not silently inherit the previous city or
+// turn the general catalogue into evidence for an unlisted excursion.
+// Be conservative with ambiguous prepositions. Language, time and general
+// country questions should still get normal planning or catalogue help.
+const namedTour = /(?:\b(?:excursions?|tours?|day trips?)\s+(?:to|around)|(?:экскурси[яиюй]|тур(?:ы|а)?)\s+(?:в|на|по)|(?:tour|tua)\s+(?:đi|tại|ở|đến))\s+([\p{L}]+.*)/iu;
+const generalTopic = /^(?:viet\s*nam\b|việt nam|вьетнам|английск|русск|вьетнамск|немецк|французск|китайск|завтра|сегодня|послезавтра|выходн|утро|вечер|недел|месяц|майск|день|дня|двоих|семь|групп|январ|феврал|март|апрел|мае|июн|июл|август|сентябр|октябр|ноябр|декабр|the (?:morning|afternoon|evening)|ngày|mai\b|cuối tuần|tháng|buổi|theo |bằng )/iu;
+function unmatchedTour(question) {
+ if(typeof question !== "string" || question.length>800)return false;
+ const q=question.normalize("NFC").replace(/ё/gi,"е");
+ const destination=namedTour.exec(q)?.[1];
+ return Boolean(destination && !generalTopic.test(destination) &&
+  !cities.some(([,pattern])=>pattern.test(q)) && !transferWords.test(q) && !contactWords.test(q));
+}
+const tourHelp = Object.freeze({
+ en:"I can’t confirm that excursion from our current catalogue. Our team can check the route and availability. What date and departure point do you have in mind?",
+ ru:"В нашем каталоге я не нашёл подтверждения этой экскурсии. Команда может уточнить маршрут и наличие мест. На какую дату планируете поездку и откуда хотите выехать?",
+ vi:"Mình chưa xác nhận được chuyến này trong danh mục hiện có. Đội ngũ GoVietStay có thể kiểm tra lịch trình và chỗ trống. Bạn dự định đi ngày nào và khởi hành từ đâu?"
+});
 function retrieve({question, lang, trip = null, now = Date.now()}) {
  if (!["en", "ru", "vi"].includes(lang) || typeof question !== "string" || question.length > 800 || sensitive.test(question)) return [];
  const today = new Date(now + 7 * 3600000).toISOString().slice(0, 10);
- if (today < CHECKED || today >= REVIEW_BY) return [];
+ if (today < CHECKED || today >= REVIEW_BY || unmatchedTour(question)) return [];
  const q = question.normalize("NFC").replace(/ё/gi, "е");
  const wantsContact = contactWords.test(q);
  const wantsService = serviceWords.test(q) || cities[2][1].test(q);
@@ -99,5 +117,5 @@ function retrieve({question, lang, trip = null, now = Date.now()}) {
  }
  return pick.slice(0, 3).map(r => ({id: r.id, text: r[lang], source: SOURCE, checked: CHECKED, reviewBy: REVIEW_BY, catalog: true}));
 }
-globalThis.GVS_SERVICE_CATALOG = Object.freeze({version: "20261208-catalog-v1", records: Object.freeze(records.map(r => Object.freeze({...r}))), retrieve});
+globalThis.GVS_SERVICE_CATALOG = Object.freeze({version: "20261213-catalog-v2", records: Object.freeze(records.map(r => Object.freeze({...r}))), retrieve, unmatchedTour, tourHelp});
 })();

@@ -1,6 +1,6 @@
 // Shared channel-neutral conversation core. No customer identifiers, writes or booking actions.
 (() => {
-const VERSION="20261208-v5-catalog";
+const VERSION="20261213-v6-handoff";
 const RULES=[
 "You are GoVietStay Smart Assistant, an AI travel helper inspired by David's service values, not David or a human.",
 "Help first, understand first, sell later. Be warm, candid, practical, concise and natural; do not add a sales pitch. Answer in the guest's language. General conversation and questions about your identity are welcome.",
@@ -18,6 +18,8 @@ const RULES=[
 ].join(" ");
 const languages=["en","ru","vi"];
 const privateData=/(?:https?:\/\/|www\.|[\w.+-]+@[\w.-]+\.[a-z]{2,}|(?:\d[\s().+-]*){7,}|sk-(?:proj-)?|password|passcode|credit card|card number|passport number|\botp\b|парол|номер паспорта|номер карты|mật khẩu|số hộ chiếu|số thẻ)/iu;
+const visaQuestion = /\b(?:e-?)?visa(?:s)?\b|(?:^|[^а-яё])виз(?:а|у|ы|е|ой|овая|овый|овые|овых|ах|ам)(?![а-яё])|безвиз|thị thực/iu;
+const visaConflict = /payment|refund|\bcard\b|medical|emergency|hospital|doctor|medicine|bank|оплат|банк|карт[аыу]|возврат|срочн|врач|больниц|лекарств|thanh toán|hoàn tiền|bệnh viện|bác sĩ|khẩn cấp|thẻ /iu;
 const protectedTopic=/(?:\b(?:passport|visa|payment|refund|medical|hospital|emergency|medicine|doctor|bank account)\b|виза|визу|паспорт|оплат|возврат|больниц|врач|лекарств|срочно|hộ chiếu|thị thực|thanh toán|hoàn tiền|bệnh viện|bác sĩ|khẩn cấp)/iu;
 // Requests for supplier terms and other guests' contacts stay out of AI.
 const confidentialRequest=/(?:\bnet(?:t)?\s+(?:prices?|rates?|costs?)\b|\bsupplier\s+(?:costs?|rates?)\b|(?:another|other) guest.{0,12}(?:phone|contact|email)|(?:цены?|тарифы?)\s+нетто|(?:телефон|контакт)\S*\s+(?:другого гостя|клиента)|giá (?:net|vốn)\b|số điện thoại (?:của )?khách khác)/iu;
@@ -39,7 +41,7 @@ function route(text,pending){
  if(pending==="travel_party"&&/^(?:adults only|with children|только взрослые|с детьми|chỉ người lớn|có trẻ em)$/iu.test(q))return "legacy";
  if(pending==="mobility_car"&&/^(?:yes|no|да|нет|có|không)$/iu.test(q))return "legacy";
  if(pending==="location"&&/^(?:da nang|hoi an|дананг|хойан|đà nẵng|hội an)$/iu.test(q))return "legacy";
- if(protectedTopic.test(q))return "protected";
+ if(visaQuestion.test(q)||protectedTopic.test(q))return "protected";
  return "ai";
 }
 function contextFor(c={}){
@@ -67,6 +69,17 @@ const protectedReply={
  ru:"Для вашей безопасности не отправляйте здесь личные или платёжные данные. Команда GoVietStay поможет уточнить ваш запрос. В экстренной ситуации сразу обратитесь в местные экстренные службы.",
  vi:"Để bảo vệ bạn, đừng gửi thông tin cá nhân nhạy cảm hoặc dữ liệu thanh toán tại đây. Đội ngũ GoVietStay có thể hỗ trợ xác nhận yêu cầu này. Nếu khẩn cấp, hãy liên hệ dịch vụ cấp cứu địa phương ngay."
 };
+// Ask for the issuing country and travel dates only. Never echo document details.
+function protectedAnswer(text,lang) {
+ const q=String(text||"").normalize("NFC").trim();
+ const generic=protectedReply[lang]||protectedReply.en;
+ if(q.length>800||privateData.test(q)||confidentialRequest.test(q)||!visaQuestion.test(q)||visaConflict.test(q))return generic;
+ return {
+  ru:"Команда GoVietStay поможет сверить визовые условия с официальными источниками. Если вы ещё не указали страну выдачи паспорта и даты въезда и выезда, напишите их здесь. Номер и фото паспорта не нужны.",
+  en:"Our team can help check visa requirements against official sources. If you haven’t already, tell us which country issued your passport and your planned arrival and departure dates. Please don’t send a passport number or photo.",
+  vi:"Đội ngũ GoVietStay có thể giúp đối chiếu quy định thị thực với nguồn chính thức. Nếu chưa cung cấp, bạn cho biết nước cấp hộ chiếu và ngày dự kiến nhập cảnh, xuất cảnh nhé. Đừng gửi số hoặc ảnh hộ chiếu."
+ }[lang]||generic;
+}
 async function respond({text,lang,context,evidence,trip,env,reserve,fetcher,signal}){
  if(!languages.includes(lang)||route(text,context?.pendingQuestion)!=="ai")return {ok:false,reason:"ineligible"};
  const free=freeReply(text,lang);
@@ -86,5 +99,5 @@ async function respond({text,lang,context,evidence,trip,env,reserve,fetcher,sign
   return {ok:true,text:reply.replace(/\*\*([^\n*]+)\*\*/g,"$1"),usage:body.usage?{input:body.usage.input_tokens,output:body.usage.output_tokens}:null};
  }catch{return {ok:false,reason:"unavailable"};}
 }
-globalThis.GVS_AI_FIRST=Object.freeze({VERSION,RULES,route,contextFor,respond,freeReply,fallback,protectedReply});
+globalThis.GVS_AI_FIRST=Object.freeze({VERSION,RULES,route,contextFor,respond,freeReply,fallback,protectedReply,protectedAnswer});
 })();
