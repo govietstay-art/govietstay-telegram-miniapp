@@ -5,10 +5,14 @@ function classifyLearning(input){
  const knownTopics=["bana","cham","hoian","hue","airport","visa","phuquoc","cruise","combo","price","booking","policy","medicine","contact","transport","money","esim","hotel"];
  const topic=knownTopics.includes(input.topic)?input.topic:"other";
  const act=String(input.action||"");
- const outcome=input.delivered===false?"delivery_failed":act==="fallback"?"unanswered":act==="pending_followup"?"followup_processed":/^(consultation_|knowledge_guide|intent_)/.test(act)?"answer_attempted":act==="greeting"||act==="welcome_v8"||act==="menu"?"greeting":"other";
+ const outcome=input.delivered===false ? "delivery_failed"
+  : ["fallback","ai_first_unavailable","catalog_handoff"].includes(act) ? "unanswered"
+  : act==="pending_followup" ? "followup_processed"
+  : act==="ai_first_answer"||act==="public_verified_local"||/^(consultation_|knowledge_guide|intent_)/.test(act) ? "answer_attempted"
+  : ["greeting","welcome_v8","menu"].includes(act) ? "greeting" : "other";
  const kind=q.startsWith("/")?"command":/not correct|incorrect|wrong answer|not helpful|does not answer|неверно|неправильно|не помог|не ответ|sai rồi|không đúng/.test(q)?"negative_feedback":/^(thanks|thank you|спасибо|благодарю|cảm ơn)[.! ]*$/.test(q)?"positive_feedback":/^(actually|in fact|just to let you know|на самом деле|к сведению|вообще-то|thực ra)\b/u.test(q)||/^(на самом деле|к сведению|вообще-то)/.test(q)?"customer_information":/^(and |what about|how about|а |а если|а как|còn |nếu )/.test(q)?"followup":/\?|^(how|what|where|when|why|which|can|could|is|are|do|does|will|сколько|где|как|когда|почему|можно|что|какой|bao nhiêu|ở đâu|khi nào|tại sao)/u.test(q)?"question":"statement";
  // Aggregate categories only. Never put raw text, identities, dates, or amounts in an event.
- const priority=outcome==="unanswered"||kind==="negative_feedback"?"review":kind==="customer_information"?"verify":kind==="positive_feedback"?"reinforce":"observe";
+ const priority=outcome==="delivery_failed"||outcome==="unanswered"||kind==="negative_feedback"?"review":kind==="customer_information"?"verify":kind==="positive_feedback"?"reinforce":"observe";
  return {v:1,language:lang,topic,kind,outcome,priority};
 }
 async function recordLearning(input){
@@ -23,4 +27,11 @@ async function recordLearning(input){
  if(!response.ok)console.warn("GVS_LEARNING_WRITE_FAILED",response.status);return response.ok;
  }catch{console.warn("GVS_LEARNING_WRITE_FAILED");return false;}
 }
-globalThis.GVS_LEARNING={classifyLearning,recordLearning};
+// AI-first collection is separately off by default, even if legacy learning
+// is active. Only the existing six-field aggregate can leave this module.
+async function recordAiTurn(input) {
+ if (process.env.GVS_AI_FIRST_LEARNING_ENABLED !== "1") return false;
+ if (!["ai_first_unavailable","ai_first_answer","catalog_handoff"].includes(input.action)) return false;
+ return recordLearning(input);
+}
+globalThis.GVS_LEARNING={classifyLearning,recordLearning,recordAiTurn};

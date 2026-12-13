@@ -2573,6 +2573,19 @@ export default async function handler(req, res) {
           const leadPayload=aiFirstLeadPayload(rawText,{...aiFirstPriorContext,source:context.source||aiFirstPriorContext.source},lang,message.from.id);
           if(leadPayload&&!await captureBotLead(guestIdentity,leadPayload))console.warn("Bot lead not captured");
         }
+        // Guest AI opt-in alone does not enable learning. Exclude owner,
+        // protected and social turns. An unavailable sink must not cause retries.
+        if (WEBHOOK_SECRET && privateGuest && !isConfiguredOwner && aiGuest?.enabled === true &&
+            aiGuest?.ok === true && turnRoute === "ai" && output.reason !== "free_social" &&
+            process.env.GVS_AI_FIRST_LEARNING_ENABLED === "1") {
+          try {
+            await globalThis.GVS_LEARNING?.recordAiTurn({
+              text:rawText, language:lang, topic:aiFirstPriorContext?.activeTopic,
+              action:output.reason==="catalog_handoff" ? "catalog_handoff" : action,
+              delivered:delivered?.ok===true
+            });
+          } catch { console.warn("GVS_AI_LEARNING_UNAVAILABLE"); }
+        }
         console.info("gvs_ai_first",JSON.stringify({action,reason:output.reason||null,usage:output.usage||null,knowledge_version:globalThis.GVS_SHARED_KNOWLEDGE?.version||null,catalog_version:aiCatalogUsed?globalThis.GVS_SERVICE_CATALOG?.version||null:null,delivered:delivered?.ok===true}));
         return res.status(200).json({ok:delivered?.ok===true,action,language:lang});
       }
