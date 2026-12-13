@@ -4,11 +4,8 @@
 // Only the checked-in public adaptations loaded before this module may supply
 // facts. A caller cannot give an arbitrary record public status by copying an
 // ID, flags or a source. Do not put private data in the public JS bundle.
-const manifest = globalThis.GVS_SHARED_KNOWLEDGE?.records;
-const published = new WeakSet();
-if (Array.isArray(manifest)) {
- for (const row of manifest) if (row && typeof row === "object") published.add(row);
-}
+const versionAtLoad=globalThis.GVS_SHARED_KNOWLEDGE?.version;
+const select=globalThis.GVS_PUBLIC_ROWS;
 const cities=[
  ["nt",/nha\s*trang|нячанг|nha trang/iu],["dn",/da\s*nang|đà nẵng|дананг/iu],
  ["mn",/mui\s*ne|mũi né|муйн|фантьет|phan thiet|phan thiết/iu],
@@ -24,7 +21,7 @@ const groups=[
 const sensitive=/allerg|anaphyl|аллерг|dị ứng|passport|payment details|credit card|паспорт|hộ chiếu|password|otp\b|парол|mật khẩu/iu;
 const venue=/nearest|near me|closest|ближайш|рядом со мной|gần tôi|gần nhất/iu;
 const anaphora=/^(?:and there|what about there|how about there|а там|а здесь|а в этом городе|còn ở đó|ở đó thì sao)/iu;
-function retrieve({question,lang,records=[],trip=null,now=Date.now()}){
+function retrieve({question,lang,records=[],version=versionAtLoad,trip=null,now=Date.now()}){
  if(!Array.isArray(records)||!["en","vi","ru"].includes(lang)||typeof question!=="string"||question.length>800||sensitive.test(question)||!Number.isFinite(now))return [];
  const q=question.normalize("NFC").replace(/ё/gi,"е").trim();
  let selected=cities.filter(([,r])=>r.test(q)).map(([id])=>id);
@@ -32,8 +29,8 @@ function retrieve({question,lang,records=[],trip=null,now=Date.now()}){
  const categories=groups.filter(([,r])=>r.test(q)).map(([id])=>id);
  const today=new Date(now+7*3600000).toISOString().slice(0,10);
  const out=[];
- for(const r of records){
-  if(!published.has(r)||typeof r[lang]!=="string"||typeof r.source!=="string"||!r.source.startsWith("https://")||!r.checked||!r.reviewBy||today<r.checked||today>=r.reviewBy)continue;
+ for(const r of select?.(records,version)??[]){
+  if(typeof r[lang]!=="string"||typeof r.source!=="string"||!r.source.startsWith("https://")||!r.checked||!r.reviewBy||today<r.checked||today>=r.reviewBy)continue;
   let match=false;
   if(r.kind==="local"&&categories.includes(r.category)){
    match=r.city==="national"||selected.length===1&&selected[0]===r.city&&!venue.test(q);

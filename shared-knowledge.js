@@ -230,7 +230,11 @@ function validDay(value) {
 if (Array.isArray(manifest)) {
  for (const row of manifest) {
   if (!row || typeof row.id !== "string" || !row.id || row.status !== "source_checked_adaptation") continue;
-  if (manifest.filter(other => other?.id === row.id).length !== 1) continue;
+  if (manifest.filter(other => other?.id === row.id).length !== 1 ||
+      typeof row.articleId !== "string" || !/^[A-Za-z0-9_-]+$/.test(row.articleId) ||
+      manifest.filter(other => other?.articleId === row.articleId).length !== 1) continue;
+  if (!["en","ru"].every(l=>typeof row.title?.[l]==="string" && row.title[l].trim())) continue;
+  Object.freeze(row.title);
   if (("audience" in row && row.audience !== "public") ||
       ("review_status" in row && row.review_status !== "approved") ||
       ("contains_pii" in row && row.contains_pii !== false) ||
@@ -243,13 +247,27 @@ if (Array.isArray(manifest)) {
 }
 shared.records = Object.freeze(rows);
 Object.freeze(shared);
-})();
+// Bind both projections to this exact validated release, including when
+// the caller requests only a subset. Check collisions before filtering.
+const published=new Set(rows);
+const reserved=new Set((Array.isArray(manifest)?manifest:[]).map(x=>x?.articleId));
+globalThis.GVS_PUBLIC_ROWS=function select(records,version){
+ if(version!==shared.version||!Array.isArray(records))return [];
+ const seen=new Set(),duplicates=new Set();
+ for(const x of records){
+  if(x?.audience!==undefined&&x.audience!=="public")continue;
+  if(seen.has(x?.articleId))duplicates.add(x?.articleId);
+  seen.add(x?.articleId);
+ }
+ return records.filter(x=>published.has(x)&&!duplicates.has(x.articleId));
+};
+const select=globalThis.GVS_PUBLIC_ROWS;
 
 // One projection for the Mini App and isolated integration preview.
 globalThis.GVS_MERGE_GUIDES = function mergeSharedGuides(legacy,shared,now=Date.now()){
  const aliases=new Set(["p2-market-nt","p2-market-dn","p2-market-mn","p2-market-sg","p2-market-hn","p2-food-delivery"]);
  const today=new Date(now+7*3600000).toISOString().slice(0,10);
- const rows=Array.isArray(shared?.records)?shared.records:[];
+ const rows=select(shared?.records,shared?.version);
  const active=rows.filter(x=>x.status==="source_checked_adaptation"&&today>=x.checked&&today<x.reviewBy&&/^[A-Za-z0-9_-]+$/.test(x.articleId)&&x.source?.startsWith("https://")&&x.title?.ru&&x.title?.en&&x.ru&&x.en);
  const byId=new Map(active.map(x=>[x.articleId,x]));
  const used=new Set();
@@ -257,8 +275,10 @@ globalThis.GVS_MERGE_GUIDES = function mergeSharedGuides(legacy,shared,now=Date.
   return {...old,id:x.articleId,topic:x.topic,city:x.city==="national"?"all":x.city,ru:x.title.ru,en:x.title.en,r:[x.ru.trim()],e:[x.en.trim()],keys:x.keys||"",source:x.source,sourceIds:[x.id],sourceType:"official_source_guidance",checkedOn:x.checked,reviewAfter:x.reviewBy,sharedVersion:shared.version};
  }
  const base=legacy.flatMap(old=>{
-  const row=byId.get(old.id);if(row){used.add(old.id);return [asGuide(row,old)]}
-  return aliases.has(old.id)||rows.some(x=>x.articleId===old.id)?[]:[old];
+  const row=byId.get(old.id);if(row){if(used.has(old.id))return [];used.add(old.id);return [asGuide(row,Object.hasOwn(old,"sharedVersion")?{}:old)]}
+  return aliases.has(old.id)||reserved.has(old.id)||Object.hasOwn(old,"sharedVersion")?[]:[old];
  });
  return base.concat(active.filter(x=>!used.has(x.articleId)).map(x=>asGuide(x)));
 };
+
+})();

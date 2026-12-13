@@ -1,11 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import {fingerprint,reviewReader} from "../scripts/reviewed-correction.mjs";
+import {fingerprint,reviewReader,scopedCorrection} from "../scripts/reviewed-correction.mjs";
 import "../shared-knowledge.js";
 const read=path=>readFileSync(new URL("../"+path,import.meta.url),"utf8");
 const html=read("index.html"),shared=read("shared-knowledge.js");
-const merge=new Function("shared","now",html.slice(html.indexOf("function mergeSharedGuides("),html.indexOf("const guideArticles="))+"\nreturn mergeSharedGuides([],shared,now)");
+const merge=new Function("globalThis","shared","now","legacy",html.slice(html.indexOf("function mergeSharedGuides("),html.indexOf("const guideArticles="))+"\nreturn mergeSharedGuides(legacy,shared,now)");
 const manifest=structuredClone(globalThis.GVS_SHARED_KNOWLEDGE);
 const id="P2-S3-010",row=manifest.records.find(x=>x.id===id),today="2026-12-13";
 row.source="https://example.invalid/synthetic-supermarket";
@@ -25,13 +25,13 @@ const approval={active:true,role:"knowledge_reviewer",reviewer:"reviewer",author
  approvedLanguages:{ru:true,en:true,vi:true},digest:fingerprint(input)};
 const reader=readCurrent=>reviewReader({readCurrent,clock:()=>now});
 const previewCorrection=reader(()=>approval);
-function readBoth(data,date=today){
+function readBoth(data,date=today,legacy=[]){
  const scope={GVS_SHARED_KNOWLEDGE:structuredClone(data)};
  new Function("globalThis",shared.slice(shared.indexOf("(() => {")))(scope);
  new Function("globalThis",read("ai-first-retrieval.js"))(scope);
  const now=Date.parse(date+"T05:00:00Z"),m=scope.GVS_SHARED_KNOWLEDGE;
  const bot=scope.GVS_AI_RETRIEVAL.retrieve({question:"Where can I buy groceries in Da Nang?",lang:"en",records:m.records,now}).find(x=>x.id===id);
- const guide=merge(m,now).find(x=>x.id===row.articleId);
+ const guide=merge(scope,m,now,legacy).find(x=>x.id===row.articleId);
  return {bot,guide};
 }
 test("synthetic correction reaches real retrieval and Mini App adapters, replay, expiry and rollback",()=>{
@@ -101,6 +101,7 @@ for(const [lang,question] of [
  ["en","Is there a supermarket in Da Nang near the beach?"]
 ])test("AI off corrected handler "+question,async()=>{
  const scope={GVS_SHARED_KNOWLEDGE:previewCorrection(input)};
+ new Function("globalThis",shared.slice(shared.indexOf("(() => {")))(scope);
  for(const filename of ["ai-first-core.js","consultant.js","service-catalog.js","ai-first-retrieval.js"])
   new Function("globalThis",read(filename))(scope);
  const src=read("api/telegram.js").replace('console.error("GoVietStay Assistant V8 webhook error");',"throw error;").replace(/^import .+;\s*$/gm,"").replace("export default async function handler","async function handler");
@@ -120,3 +121,31 @@ for(const [lang,question] of [
  assert.equal(sent.length,1);
  assert.ok(sent[0].includes(translations[lang]),sent[0]);
 });
+
+test("reviewed replay, withdrawal with cached guide, explicit base rollback",()=>{
+ let decision=approval;
+ const project=scopedCorrection({base:manifest,target:id,readCurrent:()=>decision,clock:()=>now});
+ const corrected=readBoth(project(input));
+ assert.equal(corrected.guide.e[0],translations.en);
+ assert.equal(corrected.bot.text,translations.en);
+ const prior=[corrected.guide];
+ const missing={bot:undefined,guide:undefined};
+ for(const override of [{active:false},{baseVersion:"other"},{digest:"superseded"}]){
+  decision={...approval,...override};
+  assert.deepEqual(readBoth(project(input),today,prior),missing);
+ }
+ decision=approval;
+ const changed=structuredClone(input);
+ changed.manifest.records.find(r=>r.id===id).source="https://example.invalid/changed";
+ assert.deepEqual(readBoth(project(changed),today,prior),missing);
+ assert.deepEqual(readBoth(manifest,today,prior),readBoth(manifest));
+});
+for(const patch of [{audience:"staff"},{review_status:"retired"},{review_status:"pending"},{contains_pii:true},{source_verified:false},{status:"pending"},{duplicate:true}]){
+ test("reject at manifest load on both paths "+JSON.stringify(patch),()=>{
+  const data=previewCorrection(input);
+  const r=data.records.find(x=>x.id===id);
+  if(patch.duplicate)data.records.push({...r,id:"another"});
+  else Object.assign(r,patch);
+  assert.deepEqual(readBoth(data),{bot:undefined,guide:undefined});
+ });
+}

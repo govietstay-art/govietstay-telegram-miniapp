@@ -2,9 +2,35 @@
 // No free text, Telegram identity, persistent session, model or database.
 (()=>{
  const cities=["Da Nang","Hanoi","Nha Trang","Mui Ne","Ho Chi Minh City","Hue"];
- const modes=["normal","switch","clear","expired","revoked","unknown","declined"];
- const labels=["Hỏi tiếp","Đổi điểm đến","Xóa phiên","Hết 30 phút","Rút nguồn","Ngoài phạm vi","Không đồng ý"];
+ const modes=["normal","switch","clear","expired","revoked","unknown","declined","other","withdraw"];
+ const labels=["Hỏi tiếp","Đổi điểm đến","Xóa phiên","Hết 30 phút","Rút nguồn","Ngoài phạm vi","Không đồng ý","Khách khác","Rút đồng ý"];
  const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+ // Offline adapter only. The caller supplies server-owned object identities,
+ // never query values. A new request gets a new, empty scope.
+ function sessions(engine,readConsent){
+  const state=new WeakMap();
+  function allowed(identity){
+   if(!identity||typeof identity!=="object")return false;
+   if(readConsent(identity)===true)return true;
+   state.delete(identity);
+   return false;
+  }
+  return {
+   remember(identity,text,now){
+    if(!allowed(identity))return;
+    const trip=engine.prepare(text,state.get(identity),now);
+    if(trip)state.set(identity,trip);
+    else state.delete(identity);
+   },
+   read(identity,now){
+    if(!allowed(identity))return null;
+    const facts=engine.facts(state.get(identity),now);
+    if(!facts)state.delete(identity);
+    return facts?structuredClone(facts):null;
+   },
+   clear(identity){state.delete(identity)}
+  };
+ }
  function run(params,engine,now){
   const city=cities.includes(params.city)?params.city:cities[0];
   const mode=modes.includes(params.mode)?params.mode:"normal";
@@ -12,14 +38,19 @@
   const first=lang==="ru"?"Планирую поездку в "+city+" на 7 дней.":"I am visiting "+city+" for 7 days.";
   const second=mode==="unknown"?(lang==="ru"?"А там есть планетарий?":"And there, is there a planetarium?"):
    lang==="ru"?"А там есть супермаркет?":"And there, where can I buy groceries?";
-  const session=mode==="declined"?null:engine.prepare(first,null,now-(mode==="expired"?1800000:0));
+  const guest={},other={};
+  const consent=new Map([[guest,mode!=="declined"],[other,true]]);
+  const session=sessions(engine,id=>consent.get(id));
+  session.remember(guest,first,now-(mode==="expired"?1800000:0));
   const change=mode==="switch"?(city==="Hanoi"?"Da Nang":"Hanoi"):null;
-  const current=mode==="clear"?null:change?engine.prepare(change,session,now):session;
-  const trip=engine.facts(current,now);
+  if(change)session.remember(guest,change,now);
+  if(mode==="clear")session.clear(guest);
+  if(mode==="withdraw")consent.set(guest,false);
+  const trip=session.read(mode==="other"?other:guest,now);
   const shared=globalThis.GVS_SHARED_KNOWLEDGE;
   const base={first,second,city,mode,lang,change,destination:trip?.destination,version:shared.version};
   const records=shared.records.filter(r=>r.kind==="local"&&r.category==="supermarket"&&mode!=="revoked");
-  const hits=globalThis.GVS_AI_RETRIEVAL.retrieve({question:second,lang,records,trip,now});
+  const hits=globalThis.GVS_AI_RETRIEVAL.retrieve({question:second,lang,records,version:shared.version,trip,now});
   if(hits.length!==1)return base;
   const hit=hits[0];
   const guide=globalThis.GVS_MERGE_GUIDES([],{version:shared.version,records},now)
@@ -46,5 +77,5 @@
   <small>ĐIỂM ĐẾN TRONG PHIÊN · ${esc(s.destination||"Trống")}</small>${answer}
   <footer>Phiên giả lập · Dữ liệu công khai ${esc(s.version)} · Không gọi mô hình AI</footer></html>`;
  }
- globalThis.GVS_CI_PREVIEW=Object.freeze({run,render});
+ globalThis.GVS_CI_PREVIEW=Object.freeze({run,render,sessions});
 })();
