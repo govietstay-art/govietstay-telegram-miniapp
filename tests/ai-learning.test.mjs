@@ -44,3 +44,14 @@ test("handoff, provider failure and delivery failure cannot reinforce a reply",(
   assert.equal(result.priority,"review");
  }
 });
+for(const [text,expected] of [
+ ["Это не неправильно, всё верно","statement"],["That was inaccurate","negative_feedback"],
+ ["Это ошибка, вы перепутали даты","negative_feedback"],["Bạn nhầm ngày rồi","negative_feedback"],
+ ["However, we have two children","statement"],["That was not inaccurate","statement"],
+ ["Bạn không nhầm","statement"],["Это не ошибка, но вы перепутали даты","negative_feedback"],
+ ["What time","question"],["Когда выезд","question"],["Thực ra xe đã đi","customer_information"]
+])test("feedback semantics "+text,()=>{
+ const result=sandbox({}).engine.classifyLearning({...synthetic,text});
+ assert.equal(result.kind,expected);
+ if(expected==="negative_feedback")assert.equal(result.priority,"review");
+});

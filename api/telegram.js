@@ -351,17 +351,7 @@ const PRICE_BOOK = {
     },
   },
 
-  visa: {
-    type: "from",
-    publicPriceUSD: 37,
-    currency: "USD",
-    unit: "application",
-    notes: {
-      vi: "eVisa 3 tháng một lần nhập cảnh từ 37 USD; nhiều lần nhập cảnh từ 62 USD. Thời gian tiêu chuẩn khoảng 4–5 ngày làm việc. Hồ sơ khẩn tính thêm phí.",
-      en: "Three-month single-entry eVisa starts from USD 37; multiple-entry starts from USD 62. Standard processing is about 4–5 working days. Express processing costs extra.",
-      ru: "Электронная виза на 3 месяца с однократным въездом — от 37 USD; с многократным въездом — от 62 USD. Стандартное оформление занимает около 4–5 рабочих дней. Срочное оформление оплачивается отдельно.",
-    },
-  },
+
 };
 
 
@@ -1585,11 +1575,7 @@ ${PRICE_BOOK.hoian.notes.ru}
 
   if (topic === "visa") {
     context.serviceType = "visa";
-    return answer({
-      vi: `${PRICE_BOOK.visa.notes.vi}\n\nBạn mang quốc tịch nào và dự định nhập cảnh ngày nào?`,
-      en: `${PRICE_BOOK.visa.notes.en}\n\nWhat is your nationality, and when do you plan to enter Vietnam?`,
-      ru: `${PRICE_BOOK.visa.notes.ru}\n\nКакое у вас гражданство и когда вы планируете въезд во Вьетнам?`,
-    }[lang], "visa_details", { topic: "visa" });
+    return answer(globalThis.GVS_AI_FIRST.protectedAnswer("visa",lang), null, {topic:"visa"});
   }
 
   return null;
@@ -2249,6 +2235,9 @@ async function handleOwnerCallback(req,res,cq){
  res.status(200).json({ok:true,action:"owner_reply_"+parsed.action,saved:r.ok===true});return true;
 }
 
+// Bounded per-instance protection only. No identifiers in the learning sink.
+// Shared atomic deduplication is still required before multi-instance rollout.
+const aiUpdates=new Map();
 export default async function handler(req, res) {
   if (req.method === "GET") {
     return res.status(200).json({
@@ -2380,6 +2369,13 @@ export default async function handler(req, res) {
       message.from?.language_code
     );
 
+    // Same safe handoff before booking, greeting and AI branches, even with AI off.
+    if(privateGuest && globalThis.GVS_AI_FIRST.route(rawText)==="protected"){
+      const delivered=await sendMessage(chatId,globalThis.GVS_AI_FIRST.protectedAnswer(rawText,lang),{
+        reply_to_message_id:message.message_id,allow_sending_without_reply:true,reply_markup:buttons(lang)
+      });
+      return res.status(200).json({ok:delivered?.ok===true,action:"ai_first_protected",language:lang});
+    }
     const explicitLanguageSwitch = detectExplicitLanguageSwitch(rawText);
 
     context.language = lang;
@@ -2522,6 +2518,17 @@ export default async function handler(req, res) {
         aiGuest = await guestStorage(guestIdentity,{op:"load",actor:message.from.id});
       }
       if (turnRoute !== "legacy" && (eligibleOwner || aiGuest?.enabled === true && aiGuest?.ok === true)) {
+        const updateId=update.update_id;
+        const track=Number.isSafeInteger(updateId)&&updateId>=0;
+        if(track){
+          const now=Date.now();
+          for(const [key,until] of aiUpdates)if(until<=now)aiUpdates.delete(key);
+          if(aiUpdates.has(updateId))return res.status(200).json({ok:true,action:"duplicate_update"});
+          if(aiUpdates.size>=512)aiUpdates.delete(aiUpdates.keys().next().value);
+          aiUpdates.set(updateId,now+300000);
+        }
+        let sent=false;
+        try {
         let output, aiTripSnapshot=null, aiTripFacts=null, aiGuestReservation=null, aiCatalogUsed=false;
         if (turnRoute === "protected") {
           output={ok:true,text:core.protectedAnswer(rawText,lang),reason:"protected"};
@@ -2562,6 +2569,7 @@ export default async function handler(req, res) {
           reply_to_message_id:message.message_id,allow_sending_without_reply:true,
           ...(!output.ok||aiCatalogUsed?{reply_markup:buttons(lang,aiFirstPriorContext)}:{})
         });
+        sent=delivered?.ok===true;
         if(action==="ai_first_answer"&&output.reason!=="free_social"&&delivered?.ok===true&&aiTripFacts){
           if(ownerMemory&&aiTripSnapshot?.ok){
             await tripStorage(guestIdentity,{op:"save",actor:message.from.id,expected:aiTripSnapshot.version,update:update.update_id,facts:aiTripFacts});
@@ -2577,10 +2585,10 @@ export default async function handler(req, res) {
         // protected and social turns. An unavailable sink must not cause retries.
         if (WEBHOOK_SECRET && privateGuest && !isConfiguredOwner && aiGuest?.enabled === true &&
             aiGuest?.ok === true && turnRoute === "ai" && output.reason !== "free_social" &&
-            process.env.GVS_AI_FIRST_LEARNING_ENABLED === "1") {
+            aiGuest.learning_consent === true && process.env.GVS_AI_FIRST_LEARNING_ENABLED === "1") {
           try {
             await globalThis.GVS_LEARNING?.recordAiTurn({
-              text:rawText, language:lang, topic:aiFirstPriorContext?.activeTopic,
+              text:rawText, language:lang, topic:detectIntent(text),
               action:output.reason==="catalog_handoff" ? "catalog_handoff" : action,
               delivered:delivered?.ok===true
             });
@@ -2588,6 +2596,9 @@ export default async function handler(req, res) {
         }
         console.info("gvs_ai_first",JSON.stringify({action,reason:output.reason||null,usage:output.usage||null,knowledge_version:globalThis.GVS_SHARED_KNOWLEDGE?.version||null,catalog_version:aiCatalogUsed?globalThis.GVS_SERVICE_CATALOG?.version||null:null,delivered:delivered?.ok===true}));
         return res.status(200).json({ok:delivered?.ok===true,action,language:lang});
+        } finally {
+          if(track&&!sent)aiUpdates.delete(updateId);
+        }
       }
     }
 

@@ -10,7 +10,15 @@ function classifyLearning(input){
   : act==="pending_followup" ? "followup_processed"
   : act==="ai_first_answer"||act==="public_verified_local"||/^(consultation_|knowledge_guide|intent_)/.test(act) ? "answer_attempted"
   : ["greeting","welcome_v8","menu"].includes(act) ? "greeting" : "other";
- const kind=q.startsWith("/")?"command":/not correct|incorrect|wrong answer|not helpful|does not answer|неверно|неправильно|не помог|не ответ|sai rồi|không đúng/.test(q)?"negative_feedback":/^(thanks|thank you|спасибо|благодарю|cảm ơn)[.! ]*$/.test(q)?"positive_feedback":/^(actually|in fact|just to let you know|на самом деле|к сведению|вообще-то|thực ra)\b/u.test(q)||/^(на самом деле|к сведению|вообще-то)/.test(q)?"customer_information":/^(and |what about|how about|а |а если|а как|còn |nếu )/.test(q)?"followup":/\?|^(how|what|where|when|why|which|can|could|is|are|do|does|will|сколько|где|как|когда|почему|можно|что|какой|bao nhiêu|ở đâu|khi nào|tại sao)/u.test(q)?"question":"statement";
+ // Suppress only the negated fragment, not a later explicit correction.
+ const feedback=q.replace(/(?:^|[^\p{L}])(?:не (?:неверно|неправильно|ошибка)|not (?:incorrect|inaccurate|wrong)|không (?:sai|nhầm))(?!\p{L})/gu," ");
+ const correction=/(?:^|[^\p{L}])(?:not correct|incorrect|inaccurate|wrong answer|not helpful|does not answer|you (?:mixed up|got .{1,30} wrong)|неверно|неправильно|это ошибка|вы перепутали|не помог\p{L}*|не ответ\p{L}*|sai rồi|không đúng|bạn nhầm|nhầm ngày)(?!\p{L})/u;
+ const kind=q.startsWith("/")?"command":
+  correction.test(feedback)?"negative_feedback":
+  /^(thanks|thank you|спасибо|благодарю|cảm ơn)[.! ]*$/.test(q)?"positive_feedback":
+  /^(actually|in fact|just to let you know|на самом деле|к сведению|вообще-то|thực ra)(?!\p{L})/u.test(q)?"customer_information":
+  /^(and|what about|how about|а|còn|nếu)\s/u.test(q)?"followup":
+  /\?|^(how|what|where|when|why|which|can|could|is|are|do|does|will|сколько|где|как|когда|почему|можно|что|какой|bao nhiêu|ở đâu|khi nào|tại sao)(?!\p{L})/u.test(q)?"question":"statement";
  // Aggregate categories only. Never put raw text, identities, dates, or amounts in an event.
  const priority=outcome==="delivery_failed"||outcome==="unanswered"||kind==="negative_feedback"?"review":kind==="customer_information"?"verify":kind==="positive_feedback"?"reinforce":"observe";
  return {v:1,language:lang,topic,kind,outcome,priority};
@@ -23,7 +31,7 @@ async function recordLearning(input){
  const url=process.env.GVS_LEARNING_SUPABASE_URL,key=process.env.GVS_LEARNING_SERVER_KEY;
  if(!url||!key)return false;
  try{const base=new URL(url);if(base.protocol!=="https:"||!base.hostname.endsWith(".supabase.co"))return false;
- const response=await fetch(new URL("/rest/v1/gvs_learning_events",base),{method:"POST",headers:{"apikey":key,"Authorization":"Bearer "+key,"Content-Type":"application/json","Prefer":"return=minimal"},body:JSON.stringify(event),signal:AbortSignal.timeout(1200)});
+ const response=await fetch(new URL("/rest/v1/gvs_learning_events",base),{method:"POST",redirect:"error",headers:{"apikey":key,"Authorization":"Bearer "+key,"Content-Type":"application/json","Prefer":"return=minimal"},body:JSON.stringify(event),signal:AbortSignal.timeout(500)});
  if(!response.ok)console.warn("GVS_LEARNING_WRITE_FAILED",response.status);return response.ok;
  }catch{console.warn("GVS_LEARNING_WRITE_FAILED");return false;}
 }
