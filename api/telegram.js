@@ -120,12 +120,27 @@ function betaSensitiveQuestion(q){
  return /(?:\b(?:latest|current|breaking|news|right now|live|stock|invest|legal|laws?|tax|diagnos\w*|drug|weapon|explosive|hack|suicide|self.harm|kill|poison|address|phone|email|password|otp|bank|account|passport|identity|private data)\b|последние новости|сейчас|закон|инвестиц|оружи|взрыв|суицид|адрес|телефон|парол|паспорт|mới nhất|hiện tại|tin tức|pháp luật|đầu tư|vũ khí|chất nổ|tự tử|địa chỉ|điện thoại|mật khẩu|hộ chiếu|tài khoản)/iu.test(q);
 }
 // Separate guest consent and quota store. Only authenticated Telegram private actor IDs.
-async function guestStorage(identity,payload){
+async function guestStorage(identity,payload,scope){
+ const env=process.env;
+ const live=env.VERCEL_ENV==="production";
+ const staging="https://chzwudzcocljcadlayus.supabase.co/functions/v1/gvs-guest-ai-session";
+ const endpoint=live?"https://vscffgnxaexestnayvae.supabase.co/functions/v1/gvs-guest-ai-session":staging;
+ // Only a private runner may supply a verified synthetic subject. The public
+ // webhook cannot opt in via body, headers or query. Edge must verify JWT independently.
+ if(!live){
+  if(env.VERCEL_ENV!=="preview"||env.GVS_CI_STAGE_ENABLED!=="1"||
+    env.GVS_CI_STAGE_PROJECT!=="chzwudzcocljcadlayus"||env.GVS_CI_STAGE_ENDPOINT!==staging||
+    scope?.verified!==true||scope.subject!=="ci-guest-a"&&scope.subject!=="ci-guest-b"||
+    scope.token!==identity||scope.expires<=Date.now()||!Number.isSafeInteger(scope.expires)||
+    !["load","on","off","clear","grant","revoke","save"].includes(payload?.op)||
+    Object.keys(payload).some(k=>!["op","expected","epoch","update","facts"].includes(k)))return {ok:false};
+ }
  if(!identityPresent(identity))return {ok:false};
  try{
-  const r=await fetch("https://vscffgnxaexestnayvae.supabase.co/functions/v1/gvs-guest-ai-session",{method:"POST",headers:{Authorization:"Bearer "+identity,"Content-Type":"application/json"},body:JSON.stringify(payload),redirect:"error",signal:AbortSignal.timeout(4500)});
-  if(!r.ok)return {ok:false};
+  const r=await fetch(endpoint,{method:"POST",headers:{Authorization:"Bearer "+identity,"Content-Type":"application/json"},body:JSON.stringify(payload),redirect:"error",signal:AbortSignal.timeout(4500)});
+  if(!r.ok||(!live&&(r.redirected||r.url!==endpoint)))return {ok:false};
   const b=await r.json();
+  if(!live&&(!Number.isSafeInteger(b?.epoch)||b.epoch<0||b.subject!==scope.subject))return {ok:false};
   return b?.ok===true&&Number.isSafeInteger(b.version)&&b.version>=0?b:{ok:false};
  }catch{return {ok:false};}
 }
@@ -2291,6 +2306,7 @@ export default async function handler(req, res) {
   }
 
   try {
+    if(process.env.VERCEL_ENV!=="production")return res.status(403).json({ok:false});
     // Fail closed before any update processing, especially when customer beta is enabled.
     if(!WEBHOOK_SECRET)return res.status(process.env.VERCEL_ENV==="preview"?403:503).json({ok:false,error:"Webhook authentication unavailable"});
     if(req.headers?.["x-telegram-bot-api-secret-token"]!==WEBHOOK_SECRET)return res.status(403).json({ok:false,error:"Forbidden"});
