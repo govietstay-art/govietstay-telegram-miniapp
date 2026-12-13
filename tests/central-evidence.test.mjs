@@ -166,3 +166,31 @@ test("dates and amounts in context, without broad numeric exemptions",()=>{
  for(const q of ["Свободны ли даты с 10.01.2027 по 20.01.2027?","10.01-20.01","гид на 15.01.2027?","1 500 000 VND","визажист","возвратимся в отель","сим-карта","SIM card"])assert.equal(core.route(q),"ai",q);
  for(const q of ["визa","vиза","Bизa","визового режима","please book a visa"])assert.equal(core.route(q),"protected",q);
 });
+for(const q of ["Экскурсия на остров Фукуок","Тур в горы Бана","Тур по старому Хойану","Тур в древний город Хойан","Тур на пляж Микхе","tour to the Marble Mountains","tour to the Golden Bridge"]){
+ test("N1 qualified "+q,()=>assert.equal(catalog.unmatchedTour(q),false));
+}
+test("N9 never substitute Chan May at Phu My",()=>{
+ for(const question of ["Phu My cruise port","круиз порт Фуми","cảng Phú Mỹ"])assert.deepEqual(catalog.retrieve({question,lang:"ru",now}),[]);
+});
+for(const q of ["У мужа сильная боль в груди","My mother fell and hurt her hip, she can't walk","chest pain and can't breathe","胸口痛，要叫救護車","đau ngực khó thở"]){
+ test("N2 "+q,()=>{
+  assert.equal(core.route(q),"protected");assert.match(core.protectedAnswer(q,"en"),/115/);
+ });
+}
+test("N3 financial and confidential requests cannot get visa-only advice",()=>{
+ for(const q of ["Visa или Mastercard принимаете?","Мне отказали в визе, верните деньги за тур","Работает ли Мир во Вьетнаме?","Как обойти санкции, чтобы перевести вам деньги из России?","Можно платить рублями или USDT?","нетто цены","телефон другого клиента","пожаловаться","付款方式","簽證"]){
+  assert.equal(core.route(q),"protected",q);assert.doesNotMatch(core.protectedAnswer(q,"ru"),/страну выдачи|экстренные службы/);
+ }
+});
+test("N5 formatted date range and VND",()=>{
+ assert.equal(core.route("10.01 - 15.01","travel_date"),"legacy");
+ assert.equal(core.route("1.550.000 VND"),"ai");
+ assert.equal(core.route("телефон 1.550.000 VND"),"protected");
+});
+for(const text of ["about 45 dollars per person","Yes, your booking is confirmed","сорок долларов","Бронь подтверждена","Đã xác nhận đặt phòng","five million dong"]){
+ test("N8 reject untrusted output "+text,async()=>{
+  const result=await core.respond({text:"Plan my trip",lang:"en",env:{OPENAI_API_KEY:"mock"},reserve:async()=>true,
+   fetcher:async()=>({ok:true,json:async()=>({status:"completed",output:[{type:"message",content:[{type:"output_text",text}]}]})})});
+  assert.equal(result.reason,"invalid_output");
+ });
+}
