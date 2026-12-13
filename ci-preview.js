@@ -2,33 +2,61 @@
 // No free text, Telegram identity, persistent session, model or database.
 (()=>{
  const cities=["Da Nang","Hanoi","Nha Trang","Mui Ne","Ho Chi Minh City","Hue"];
- const modes=["normal","switch","clear","expired","revoked","unknown","declined","other","withdraw"];
- const labels=["Hỏi tiếp","Đổi điểm đến","Xóa phiên","Hết 30 phút","Rút nguồn","Ngoài phạm vi","Không đồng ý","Khách khác","Rút đồng ý"];
+ const modes=["normal","switch","clear","expired","revoked","unknown","declined","other","withdraw","regrant"];
+ const labels=["Hỏi tiếp","Đổi điểm đến","Xóa phiên","Hết 30 phút","Rút nguồn","Ngoài phạm vi","Không đồng ý","Khách khác","Rút đồng ý","Cấp lại quyền"];
  const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
- // Offline adapter only. The caller supplies server-owned object identities,
- // never query values. A new request gets a new, empty scope.
- function sessions(engine,readConsent){
-  const state=new WeakMap();
-  function allowed(identity){
-   if(!identity||typeof identity!=="object")return false;
-   if(readConsent(identity)===true)return true;
-   state.delete(identity);
-   return false;
+ // Synchronous mock of one authoritative, versioned guest session service.
+ // Only the fixture server issues identity handles. Never take one from a URL.
+ function authority(){
+  const rows=new WeakMap();
+  function issue(){
+   const id=Object.freeze({});
+   rows.set(id,{epoch:0,until:0,trip:null});
+   return id;
   }
+  function transition(id,epoch,until,now){
+   const old=rows.get(id);
+   if(!old||!Number.isSafeInteger(epoch)||epoch<=old.epoch)return false;
+   // Newer malformed or already expired grants also invalidate older facts.
+   const valid=Number.isSafeInteger(now)&&now>=0&&Number.isSafeInteger(until)&&until>now;
+   rows.set(id,{epoch,until:valid?until:0,trip:null});
+   return valid;
+  }
+  function revoke(id,epoch){
+   const row=rows.get(id);
+   if(!row||!Number.isSafeInteger(epoch)||epoch<=row.epoch)return false;
+   rows.set(id,{epoch,until:0,trip:null});
+   return true;
+  }
+  function current(id,now){
+   const row=rows.get(id);
+   if(!row||!Number.isSafeInteger(now)||now<0)return null;
+   if(now>=row.until){row.trip=null;row.until=0;return null}
+   return row;
+  }
+  return {issue,grant:transition,revoke,current};
+ }
+ function sessions(engine,auth){
   return {
-   remember(identity,text,now){
-    if(!allowed(identity))return;
-    const trip=engine.prepare(text,state.get(identity),now);
-    if(trip)state.set(identity,trip);
-    else state.delete(identity);
+   remember(id,text,now,expected){
+    const row=auth.current(id,now);
+    if(!row||expected!==row.epoch)return false;
+    const trip=engine.prepare(text,row.trip,now);
+    if(auth.current(id,now)!==row)return false;
+    row.trip=trip;
+    return Boolean(trip);
    },
-   read(identity,now){
-    if(!allowed(identity))return null;
-    const facts=engine.facts(state.get(identity),now);
-    if(!facts)state.delete(identity);
+   read(id,now){
+    const row=auth.current(id,now);
+    if(!row||!row.trip)return null;
+    const facts=engine.facts(row.trip,now);
+    if(!facts)row.trip=null;
     return facts?structuredClone(facts):null;
    },
-   clear(identity){state.delete(identity)}
+   clear(id,now){
+    const row=auth.current(id,now);
+    if(row)auth.grant(id,row.epoch+1,row.until,now);
+   }
   };
  }
  function run(params,engine,now){
@@ -38,14 +66,17 @@
   const first=lang==="ru"?"Планирую поездку в "+city+" на 7 дней.":"I am visiting "+city+" for 7 days.";
   const second=mode==="unknown"?(lang==="ru"?"А там есть планетарий?":"And there, is there a planetarium?"):
    lang==="ru"?"А там есть супермаркет?":"And there, where can I buy groceries?";
-  const guest={},other={};
-  const consent=new Map([[guest,mode!=="declined"],[other,true]]);
-  const session=sessions(engine,id=>consent.get(id));
-  session.remember(guest,first,now-(mode==="expired"?1800000:0));
+  const auth=authority(),guest=auth.issue(),other=auth.issue();
+  const start=now-(mode==="expired"?1800000:0);
+  if(mode!=="declined")auth.grant(guest,1,now+3600000,start);
+  auth.grant(other,1,now+3600000,start);
+  const session=sessions(engine,auth);
+  session.remember(guest,first,start,1);
   const change=mode==="switch"?(city==="Hanoi"?"Da Nang":"Hanoi"):null;
-  if(change)session.remember(guest,change,now);
-  if(mode==="clear")session.clear(guest);
-  if(mode==="withdraw")consent.set(guest,false);
+  if(change)session.remember(guest,change,now,1);
+  if(mode==="clear")session.clear(guest,now);
+  if(mode==="withdraw"||mode==="regrant")auth.revoke(guest,2);
+  if(mode==="regrant")auth.grant(guest,3,now+3600000,now);
   const trip=session.read(mode==="other"?other:guest,now);
   const shared=globalThis.GVS_SHARED_KNOWLEDGE;
   const base={first,second,city,mode,lang,change,destination:trip?.destination,version:shared.version};
@@ -77,5 +108,5 @@
   <small>ĐIỂM ĐẾN TRONG PHIÊN · ${esc(s.destination||"Trống")}</small>${answer}
   <footer>Phiên giả lập · Dữ liệu công khai ${esc(s.version)} · Không gọi mô hình AI</footer></html>`;
  }
- globalThis.GVS_CI_PREVIEW=Object.freeze({run,render,sessions});
+ globalThis.GVS_CI_PREVIEW=Object.freeze({run,render,sessions,authority});
 })();
