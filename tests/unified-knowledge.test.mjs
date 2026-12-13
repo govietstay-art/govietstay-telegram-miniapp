@@ -238,6 +238,14 @@ const handoffStore=new Map([[54322,{version:0,facts:null,enabled:true,calls:5,la
 const handoffGuest=instance(firstEnv,{version:0,facts:null},handoffStore,true);
 const visa=await invoke(handoffGuest,"POST",ownerHeaders,"Do I need a visa for Vietnam?",54322,"private",761);
 check("A01 visa asks for dates without calling a model",visa.body?.action==="ai_first_protected"&&handoffGuest.payloads.at(-1)?.text?.includes("arrival and departure dates"),visa);
+for(const enabled of ["0","1"]){
+ const bot=instance({...firstEnv,GVS_AI_FIRST_ENABLED:enabled});
+ for(const question of ["Нужна виза?", "I need an ambulance", "Thẻ Visa 123456789"]){
+  const result=await invoke(bot,"POST",ownerHeaders,question,54326,"private",770+bot.payloads.length);
+  const last=bot.payloads.at(-1);
+  check("Protected contact with flag "+enabled+" "+question.slice(0,5),result.body?.action==="ai_first_protected" && last?.reply_markup?.inline_keyboard.flat().some(b=>b.url?.includes("wa.me")) && !/123456789|37 USD|USD 37/.test(JSON.stringify(last)) && !bot.aiInputs.length && !bot.storageOps.length,result);
+ }
+}
 const unknownTour=await invoke(handoffGuest,"POST",ownerHeaders,"Do you offer tours to Atlantis?",54322,"private",762);
 check("A07 unlisted destination receives team handoff without model or quota",unknownTour.body?.action==="ai_first_answer"&&handoffGuest.payloads.at(-1)?.text?.includes("can’t confirm that excursion")&&handoffGuest.aiInputs.length===0&&handoffStore.get(54322)?.calls===5&&handoffGuest.storageOps.length===0,unknownTour);
 const nameTurn=await invoke(freeGuest,"POST",ownerHeaders,"Как тебя зовут?",54321,"private",760);

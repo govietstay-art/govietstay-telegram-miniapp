@@ -99,7 +99,7 @@ test("A16 private owner and guest use distinct access decisions", () => {
 });
 
 for (const [lang,question,phrase] of [
- ["ru","Нужна ли виза по российскому паспорту?", "страну выдачи"],
+ ["ru","Нужна ли виза по российскому паспорту?", "Для российского паспорта"],
  ["en","Do I need an eVisa for Vietnam?", "country issued"],
  ["vi","Có cần thị thực không?", "nước cấp"],
 ]) {
@@ -110,7 +110,7 @@ for (const [lang,question,phrase] of [
   assert.doesNotMatch(text,/\d/);
  });
 }
-for(const q of ["Visa payment refund", "Visa card", "Emergency doctor visa", "Visa passport number 123456789", "Срочно нужна виза", "Thẻ Visa thanh toán"]) {
+for(const q of ["Visa payment refund", "Visa card", "Visa passport number 123456789", "Срочно нужна виза", "Thẻ Visa thanh toán"]) {
  test("A01 mixed sensitive topic stays protected: "+q,()=>{
   assert.equal(core.protectedAnswer(q,"en"),core.protectedReply.en);
  });
@@ -130,4 +130,39 @@ test("A07 keep ordinary language, time, country and known route questions on the
   "экскурсия в Дананг","tour đi Phú Quốc"]) {
   assert.equal(globalThis.GVS_SERVICE_CATALOG.unmatchedTour(q),false,q);
  }
+});
+
+const catalog=globalThis.GVS_SERVICE_CATALOG;
+for(const [target,id] of [["Чамские острова","danang"],["Ба На Хиллс","danang"],["Ба-На","danang"],["Хой Ан","danang"],["Хой-Ан","danang"],["Хон Том","phuquoc"],["имперский город","hue"]]){
+ test("A07 localized destination "+target,()=>{
+  const question="Экскурсия на "+target+" из Ханоя";
+  assert.deepEqual(catalog.retrieve({question,lang:"ru",now}).map(r=>r.id),["cat-"+id]);
+ });
+}
+test("A07 origin, contact or transfer cannot supply missing destination",()=>{
+ for(const q of ["экскурсию в Атлантиду из Дананга?", "тур в Сапу и в Хойан","тур в Сапу с трансфером","тур в Сапу как забронировать?","tour to Atlantis from Hue","tour đi Atlantis từ Hội An","тур в Хойан и в Сапу"])
+  assert.equal(catalog.unmatchedTour(q),true,q);
+});
+test("A07 schedule, language, transport and party modifiers",()=>{
+ for(const q of ["в субботу","на пятницу","на всю семью","на троих","на целый день","на закате","на следующей неделе","на Новый год","на казахском","на украинском","на катере"].map(x=>"экскурсия "+x).concat(["tour to see the sunrise","tours around the city"]))
+  assert.equal(catalog.unmatchedTour(q),false,q);
+});
+test("privacy takes precedence over booking, price and ambiguous Visa",()=>{
+ for(const q of ["Принимаете Visa?","Do you take Visa?","pay by Visa","Trả bằng Visa","Нужна виза, у меня болит зуб","виза, у ребёнка температура","виза, хочу вернуть деньги","виза, жалоба","виза, заплачу картой","Принимаете Мир?","Работает ли карта Мир во Вьетнаме?","Как обойти ограничения на платежи?","Платёж не прошёл","списали дважды","Я недоволен","Меня обманули","компенсацию","Отмените бронь","please book Ba Na Hills refund","visa passport number 10.01.2027","телефон 1 500 000","visa +84912345678","số thẻ 123456789"]){
+  assert.equal(core.route(q),"protected",q);
+  assert.equal(core.protectedAnswer(q,"en"),core.protectedReply.en,q);
+ }
+});
+test("Vietnam urgent support supersedes sensitive input without echo",()=>{
+ for(const q of ["Emergency doctor visa","I need an ambulance","Нужна скорая","Нужна полиция","Помогите!","Отравление","Украли телефон","cấp cứu"]){
+  assert.equal(core.route(q),"protected",q);
+  for(const lang of ["ru","en","vi"]){
+   const reply=core.protectedAnswer(q+" 123456789",lang);
+   assert.match(reply,/115/);assert.match(reply,/113/);assert.doesNotMatch(reply,/123456789/);
+  }
+ }
+});
+test("dates and amounts in context, without broad numeric exemptions",()=>{
+ for(const q of ["Свободны ли даты с 10.01.2027 по 20.01.2027?","10.01-20.01","гид на 15.01.2027?","1 500 000 VND","визажист","возвратимся в отель","сим-карта","SIM card"])assert.equal(core.route(q),"ai",q);
+ for(const q of ["визa","vиза","Bизa","визового режима","please book a visa"])assert.equal(core.route(q),"protected",q);
 });

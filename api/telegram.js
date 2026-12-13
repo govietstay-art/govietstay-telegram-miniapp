@@ -351,17 +351,7 @@ const PRICE_BOOK = {
     },
   },
 
-  visa: {
-    type: "from",
-    publicPriceUSD: 37,
-    currency: "USD",
-    unit: "application",
-    notes: {
-      vi: "eVisa 3 tháng một lần nhập cảnh từ 37 USD; nhiều lần nhập cảnh từ 62 USD. Thời gian tiêu chuẩn khoảng 4–5 ngày làm việc. Hồ sơ khẩn tính thêm phí.",
-      en: "Three-month single-entry eVisa starts from USD 37; multiple-entry starts from USD 62. Standard processing is about 4–5 working days. Express processing costs extra.",
-      ru: "Электронная виза на 3 месяца с однократным въездом — от 37 USD; с многократным въездом — от 62 USD. Стандартное оформление занимает около 4–5 рабочих дней. Срочное оформление оплачивается отдельно.",
-    },
-  },
+
 };
 
 
@@ -1585,11 +1575,7 @@ ${PRICE_BOOK.hoian.notes.ru}
 
   if (topic === "visa") {
     context.serviceType = "visa";
-    return answer({
-      vi: `${PRICE_BOOK.visa.notes.vi}\n\nBạn mang quốc tịch nào và dự định nhập cảnh ngày nào?`,
-      en: `${PRICE_BOOK.visa.notes.en}\n\nWhat is your nationality, and when do you plan to enter Vietnam?`,
-      ru: `${PRICE_BOOK.visa.notes.ru}\n\nКакое у вас гражданство и когда вы планируете въезд во Вьетнам?`,
-    }[lang], "visa_details", { topic: "visa" });
+    return answer(globalThis.GVS_AI_FIRST.protectedAnswer("visa",lang), null, {topic:"visa"});
   }
 
   return null;
@@ -2380,6 +2366,13 @@ export default async function handler(req, res) {
       message.from?.language_code
     );
 
+    // Same safe handoff before booking, greeting and AI branches, even with AI off.
+    if(privateGuest && globalThis.GVS_AI_FIRST.route(rawText)==="protected"){
+      const delivered=await sendMessage(chatId,globalThis.GVS_AI_FIRST.protectedAnswer(rawText,lang),{
+        reply_to_message_id:message.message_id,allow_sending_without_reply:true,reply_markup:buttons(lang)
+      });
+      return res.status(200).json({ok:delivered?.ok===true,action:"ai_first_protected",language:lang});
+    }
     const explicitLanguageSwitch = detectExplicitLanguageSwitch(rawText);
 
     context.language = lang;
