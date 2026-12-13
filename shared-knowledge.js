@@ -244,3 +244,21 @@ if (Array.isArray(manifest)) {
 shared.records = Object.freeze(rows);
 Object.freeze(shared);
 })();
+
+// One projection for the Mini App and isolated integration preview.
+globalThis.GVS_MERGE_GUIDES = function mergeSharedGuides(legacy,shared,now=Date.now()){
+ const aliases=new Set(["p2-market-nt","p2-market-dn","p2-market-mn","p2-market-sg","p2-market-hn","p2-food-delivery"]);
+ const today=new Date(now+7*3600000).toISOString().slice(0,10);
+ const rows=Array.isArray(shared?.records)?shared.records:[];
+ const active=rows.filter(x=>x.status==="source_checked_adaptation"&&today>=x.checked&&today<x.reviewBy&&/^[A-Za-z0-9_-]+$/.test(x.articleId)&&x.source?.startsWith("https://")&&x.title?.ru&&x.title?.en&&x.ru&&x.en);
+ const byId=new Map(active.map(x=>[x.articleId,x]));
+ const used=new Set();
+ function asGuide(x,old={}){
+  return {...old,id:x.articleId,topic:x.topic,city:x.city==="national"?"all":x.city,ru:x.title.ru,en:x.title.en,r:[x.ru.trim()],e:[x.en.trim()],keys:x.keys||"",source:x.source,sourceIds:[x.id],sourceType:"official_source_guidance",checkedOn:x.checked,reviewAfter:x.reviewBy,sharedVersion:shared.version};
+ }
+ const base=legacy.flatMap(old=>{
+  const row=byId.get(old.id);if(row){used.add(old.id);return [asGuide(row,old)]}
+  return aliases.has(old.id)||rows.some(x=>x.articleId===old.id)?[]:[old];
+ });
+ return base.concat(active.filter(x=>!used.has(x.articleId)).map(x=>asGuide(x)));
+};

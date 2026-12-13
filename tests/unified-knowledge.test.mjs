@@ -183,7 +183,7 @@ const adapterStart=htmlSource.indexOf("function mergeSharedGuides("),adapterEnd=
 const adapterSource=htmlSource.slice(adapterStart,adapterEnd);
 const guideStart=adapterEnd+"const guideArticles=mergeSharedGuides(".length,guideEnd=htmlSource.indexOf(",globalThis.GVS_SHARED_KNOWLEDGE);",guideStart);
 const legacyGuides=JSON.parse(htmlSource.slice(guideStart,guideEnd));
-const merge=new Function("legacy","shared","now",adapterSource+"\nreturn mergeSharedGuides(legacy,shared,now);");
+const merge=new Function("globalThis",adapterSource+"\nreturn mergeSharedGuides;")(sharedContext);
 const guides=merge(legacyGuides,sharedData,now);
 check("shared manifest has unique IDs and article IDs",sharedData.records.length>=10&&new Set(sharedData.records.map(x=>x.id)).size===sharedData.records.length&&new Set(sharedData.records.map(x=>x.articleId)).size===sharedData.records.length);
 check("Mini App retains legacy IDs and adds non-overlapping active guides",guides.length===legacyGuides.length+sharedData.records.filter(x=>x.checked<="2026-12-06"&&x.reviewBy>"2026-12-06"&&!legacyGuides.some(a=>a.id===x.articleId)).length&&legacyGuides.every(a=>guides.some(b=>b.id===a.id)));
