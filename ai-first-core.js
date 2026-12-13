@@ -1,6 +1,6 @@
 // Shared channel-neutral conversation core. No customer identifiers, writes or booking actions.
 (() => {
-const VERSION="20261208-v5-catalog";
+const VERSION="20261213-v7-safety";
 const RULES=[
 "You are GoVietStay Smart Assistant, an AI travel helper inspired by David's service values, not David or a human.",
 "Help first, understand first, sell later. Be warm, candid, practical, concise and natural; do not add a sales pitch. Answer in the guest's language. General conversation and questions about your identity are welcome.",
@@ -18,7 +18,19 @@ const RULES=[
 ].join(" ");
 const languages=["en","ru","vi"];
 const privateData=/(?:https?:\/\/|www\.|[\w.+-]+@[\w.-]+\.[a-z]{2,}|(?:\d[\s().+-]*){7,}|sk-(?:proj-)?|password|passcode|credit card|card number|passport number|\botp\b|парол|номер паспорта|номер карты|mật khẩu|số hộ chiếu|số thẻ)/iu;
-const protectedTopic=/(?:\b(?:passport|visa|payment|refund|medical|hospital|emergency|medicine|doctor|bank account)\b|виза|визу|паспорт|оплат|возврат|больниц|врач|лекарств|срочно|hộ chiếu|thị thực|thanh toán|hoàn tiền|bệnh viện|bác sĩ|khẩn cấp)/iu;
+const visaQuestion = /簽證|\b(?:e-?)?visas?\b|(?:^|[^\p{L}])[вvb][иi][зz](?:[аa]|у|ы|е|ой|ами|ах|ам|ов[а-яё]*)?(?!\p{L})|безвиз|thị thực/iu;
+const urgent=/боль в груди|болит грудь|трудно дышать|задыха|не могу дышать|chest pain|(?:can't|can’t|cannot|struggling to|difficulty) breath|shortness of breath|đau (?:tức )?ngực|khó thở|胸(?:口)?痛|救護車|呼吸困難|(?:fell|fall|упал|паден|ngã|跌倒).{0,80}(?:can['’]t walk|cannot walk|unable to walk|не может (?:идти|ходить|встать)|không (?:đi|đứng) được|無法走)|\b(?:ambulance|police|emergency|poisoning|stolen)\b|нужна скорая|скорую|полици|помогите!|отравлен|украли|cấp cứu|khẩn cấp|công an|ngộ độc/iu;
+const visaConflict = /master\s*card|(?:visa|мир).{0,18}(?:принима|accepted|работает)|работает ли мир|(?:оплатить|платить) мир|санкци|перевести.{0,15}деньги|рубл[яеюи]|(?:^|[^\p{L}])(?:mir|rub|usdt)(?!\p{L})|sanction|верните|пожаловаться|退款|付款|支付|信用卡|\b(?:pay|paying|payments?|refund\w*|credit cards?|debit cards?|visa cards?|medical|hospital|doctor|medicine|bank|complaint|charged|fever|pain|cancel my booking)\b|(?:take|accept)\s+visa|(?:принимаете|принимают)\s+(?:visa|мир)|карт(?:[аыу]|ой|ами|е)\s+(?:мир|visa|mastercard)|(?:плачу|платить|платите|заплачу) карт|плат[её]ж|оплат|заплачу|списали|банк|возврат(?!им|ит)|вернуть деньги|жалоб|недоволен|обманули|компенсаци|отмените бронь|срочн|врач(?!еб)|больниц|лекарств|болит|температур|thanh toán|hoàn tiền|bệnh viện|bác sĩ|thẻ (?:visa|ngân hàng|tín dụng)|trả bằng|nhận visa|chấp nhận visa|khiếu nại|đau |sốt/iu;
+const protectedTopic=/\bpassport\b|паспорт|hộ chiếu/iu;
+function privateInput(q) {
+ if(!privateData.test(q))return false;
+ if(/phone|contact|tel\b|whatsapp|телефон|номер|điện thoại|\+\d/iu.test(q))return true;
+ // Remove only isolated calendar formats and grouped VND amounts in price context.
+ const clean=q.replace(/(?<![\d.+])(?:0[1-9]|[12]\d|3[01])\.(?:0[1-9]|1[012])(?:\.20\d\d|\s*[-–]\s*(?:0[1-9]|[12]\d|3[01])\.(?:0[1-9]|1[012]))(?![\d.])/gu," DATE ");
+ return privateData.test(clean.replace(/(?<![\d+])\b[1-9]\d{0,2}[ .]\d{3}[ .]\d{3}(?=\s*(?:vnd|₫|đồng|донг))/giu," AMOUNT "));
+}
+// Requests for supplier terms and other guests' contacts stay out of AI.
+const confidentialRequest=/нетто (?:цен|тариф)|телефон другого клиента|(?:\bnet(?:t)?\s+(?:prices?|rates?|costs?)\b|\bsupplier\s+(?:costs?|rates?)\b|(?:another|other) guest.{0,12}(?:phone|contact|email)|(?:цены?|тарифы?)\s+нетто|(?:телефон|контакт)\S*\s+(?:другого гостя|клиента)|giá (?:net|vốn)\b|số điện thoại (?:của )?khách khác)/iu;
 const booking=/(?:\b(?:i want to book|i would like to book|we want to book|please book|can i book|reserve for me|book this tour)\b|хочу забронировать|хотим забронировать|забронируйте|хочу заказать|muốn đặt|đặt giúp|đặt ngay)/iu;
 const directPrice=/(?:price|how much|cost|цена|стоимость|сколько стоит|giá|bao nhiêu)/iu;
 const service=/(?:\b(?:ba na hills|ba na|cham island|coconut forest|combo [1-4]|da nang airport transfer)\b|бана хиллс|чамские острова|комбо [1-4]|bà nà|cù lao chàm|rừng dừa|đón sân bay đà nẵng)/iu;
@@ -26,18 +38,18 @@ const unrelatedPrice=/(?:bus|taxi|public transport|hotel|food|restaurant|авт�
 const date=/^(?:today|tomorrow|day after tomorrow|сегодня|завтра|послезавтра|hôm nay|ngày mai|ngày kia|\d{1,2}[./-]\d{1,2}(?:[./-]\d{2,4})?)$/iu;
 const guest=/^(?:[1-9]|[1-4]\d|50)(?:\s*(?:people|guests?|adults?|человек|гостей|взрослых|người|khách))?$/iu;
 function route(text,pending){
- const q=String(text||"").trim();
+ const q=String(text||"").normalize("NFKC").trim();
  if(!q||q.startsWith("/"))return "legacy";
- if(q.length>800||privateData.test(q))return "protected";
+ if(q.length>800||privateInput(q)||confidentialRequest.test(q)||urgent.test(q)||visaConflict.test(q)||visaQuestion.test(q)||protectedTopic.test(q))return "protected";
  if(booking.test(q))return "legacy";
  if(directPrice.test(q)&&service.test(q)&&!unrelatedPrice.test(q))return "legacy";
- if(pending==="travel_date"&&date.test(q))return "legacy";
+ if(pending==="travel_date"&&(date.test(q)||/^\d\d?\.\d\d?\s*[-–]\s*\d\d?\.\d\d?$/u.test(q)))return "legacy";
  if(pending==="guest_count"&&guest.test(q))return "legacy";
  if(pending==="child_ages"&&/^(?:[0-9]|1[0-7])(?:\s*[,;&+]\s*(?:[0-9]|1[0-7]))*(?:\s*(?:years old|лет|tuổi))?$/iu.test(q))return "legacy";
  if(pending==="travel_party"&&/^(?:adults only|with children|только взрослые|с детьми|chỉ người lớn|có trẻ em)$/iu.test(q))return "legacy";
  if(pending==="mobility_car"&&/^(?:yes|no|да|нет|có|không)$/iu.test(q))return "legacy";
  if(pending==="location"&&/^(?:da nang|hoi an|дананг|хойан|đà nẵng|hội an)$/iu.test(q))return "legacy";
- if(protectedTopic.test(q))return "protected";
+
  return "ai";
 }
 function contextFor(c={}){
@@ -61,10 +73,40 @@ const fallback={
  vi:"Lúc này mình chưa thể kiểm tra thông tin đó một cách đáng tin cậy. Mình không muốn tư vấn sai; bạn có thể nhờ đội ngũ GoVietStay hỗ trợ."
 };
 const protectedReply={
- en:"For your privacy and safety, please don't share sensitive personal or payment details here. Our local team can help confirm this request. If this is an emergency, contact local emergency services immediately.",
- ru:"Для вашей безопасности не отправляйте здесь личные или платёжные данные. Команда GoVietStay поможет уточнить ваш запрос. В экстренной ситуации сразу обратитесь в местные экстренные службы.",
- vi:"Để bảo vệ bạn, đừng gửi thông tin cá nhân nhạy cảm hoặc dữ liệu thanh toán tại đây. Đội ngũ GoVietStay có thể hỗ trợ xác nhận yêu cầu này. Nếu khẩn cấp, hãy liên hệ dịch vụ cấp cứu địa phương ngay."
+ en:"For your privacy and safety, please don't share sensitive personal or payment details here. Our local team can help confirm this request.",
+ ru:"Для вашей безопасности не отправляйте здесь личные или платёжные данные. Команда GoVietStay поможет уточнить ваш запрос.",
+ vi:"Để bảo vệ bạn, đừng gửi thông tin cá nhân nhạy cảm hoặc dữ liệu thanh toán tại đây. Đội ngũ GoVietStay có thể hỗ trợ xác nhận yêu cầu này."
 };
+// Ask for the issuing country and travel dates only. Never echo document details.
+function protectedAnswer(text,lang) {
+ const q=String(text||"").normalize("NFKC").trim();
+ const generic=protectedReply[lang]||protectedReply.en;
+ // Vietnam only. https://www.gov.uk/foreign-travel-advice/vietnam/getting-help checked 2026-12-13
+ if(/\p{Script=Han}/u.test(q)){
+  if(urgent.test(q))return "如在越南遇到緊急情況，請立即撥打 115 叫救護車，或撥打 113 報警。我沒有代您聯絡救援，請不要等待聊天回覆。";
+  return "請透過 WhatsApp 聯絡 GoVietStay 團隊核實。請勿傳送護照、信用卡資料或驗證碼。";
+ }
+ if(urgent.test(q))return ({
+  ru:"Если вы во Вьетнаме и нужна срочная помощь, звоните сразу. Скорая помощь — 115, полиция — 113. Я не вызвал помощь. Не ждите ответа в чате.",
+  vi:"Nếu đang ở Việt Nam và cần trợ giúp khẩn cấp, hãy gọi ngay 115 để cấp cứu hoặc 113 để báo công an. Mình chưa gọi giúp bạn. Đừng chờ trả lời trong chat.",
+  en:"For urgent help in Vietnam, call 115 for an ambulance or 113 for police now. I haven’t contacted anyone. Don’t wait for a chat reply."
+ })[lang]||generic;
+ if(q.length>800||privateInput(q)||confidentialRequest.test(q)||!visaQuestion.test(q)||visaConflict.test(q))return generic;
+ if(/ночн\S* тур|night tour|tour đêm/iu.test(q))
+  return ({ru:"Команда может отдельно проверить визовые требования и варианты ночной экскурсии. Напишите нам через WhatsApp. Не отправляйте фото или номер паспорта.",en:"Please contact our team on WhatsApp to check both entry requirements and night tour options. No passport photo or number is needed.",vi:"Bạn nhắn đội ngũ qua WhatsApp để kiểm tra cả điều kiện nhập cảnh và tour đêm nhé. Không cần gửi số hoặc ảnh hộ chiếu."})[lang]||generic;
+ if(/российск\S* паспорт/iu.test(q)&&lang==="ru")
+  return "Для российского паспорта команда уточнит визовые условия. Если даты въезда и выезда ещё не указаны, напишите их. Номер и фото паспорта не нужны.";
+ return {
+  ru:"Команда GoVietStay поможет сверить визовые условия с официальными источниками. Если вы ещё не указали страну выдачи паспорта и даты въезда и выезда, напишите их здесь. Номер и фото паспорта не нужны.",
+  en:"Our team can help check visa requirements against official sources. If you haven’t already, tell us which country issued your passport and your planned arrival and departure dates. Please don’t send a passport number or photo.",
+  vi:"Đội ngũ GoVietStay có thể giúp đối chiếu quy định thị thực với nguồn chính thức. Nếu chưa cung cấp, bạn cho biết nước cấp hộ chiếu và ngày dự kiến nhập cảnh, xuất cảnh nhé. Đừng gửi số hoặc ảnh hộ chiếu."
+ }[lang]||generic;
+}
+// Generated prose is never a source of commercial authority.
+function unsafeClaim(value){
+ const plain=value.normalize("NFKC").replace(/[\p{Cf}*_]/gu,"");
+ return /[$€₽₫¥£]|\b(?:usd|eur|vnd|rub|dollars?|euros?|dong|rubles?|bucks|million|thousand)\b|рубл|донг|доллар|тысяч|миллион|đồng|triệu|nghìn|越南盾|美元|(?:price|total|costs?|per (?:person|guest)|стоимость|цена|giá).{0,25}\d|\d.{0,12}per (?:person|guest)|\b(?:confirmed|booked|reserved|guaranteed|paid|payment received|we confirm|availability is assured)\b|подтвержд|подтвержу|подтвержда|забронирован|оплачен|бронь готова|đã (?:xác nhận|đặt|thanh toán)|已確認|已付款/iu.test(plain);
+}
 async function respond({text,lang,context,evidence,trip,env,reserve,fetcher,signal}){
  if(!languages.includes(lang)||route(text,context?.pendingQuestion)!=="ai")return {ok:false,reason:"ineligible"};
  const free=freeReply(text,lang);
@@ -80,9 +122,9 @@ async function respond({text,lang,context,evidence,trip,env,reserve,fetcher,sign
   const body=await response.json();
   if(body?.status!=="completed"||!Array.isArray(body.output))return {ok:false,reason:"incomplete"};
   const reply=body.output.filter(x=>x.type==="message").flatMap(x=>x.content||[]).filter(x=>x.type==="output_text").map(x=>x.text).join("\n").trim();
-  if(!reply||reply.length>1500||privateData.test(reply)||/[$€₽₫]|\d[\d., ]*\s*(?:VND|USD|руб)/iu.test(reply))return {ok:false,reason:"invalid_output"};
+  if(!reply||reply.length>1500||privateData.test(reply)||unsafeClaim(reply)||/[$€₽₫]|\d[\d., ]*\s*(?:VND|USD|руб)/iu.test(reply))return {ok:false,reason:"invalid_output"};
   return {ok:true,text:reply.replace(/\*\*([^\n*]+)\*\*/g,"$1"),usage:body.usage?{input:body.usage.input_tokens,output:body.usage.output_tokens}:null};
  }catch{return {ok:false,reason:"unavailable"};}
 }
-globalThis.GVS_AI_FIRST=Object.freeze({VERSION,RULES,route,contextFor,respond,freeReply,fallback,protectedReply});
+globalThis.GVS_AI_FIRST=Object.freeze({VERSION,RULES,route,contextFor,respond,freeReply,fallback,protectedReply,protectedAnswer,unsafeClaim,visaEntry:q=>visaQuestion.test(q)&&!visaConflict.test(q)&&!urgent.test(q)&&!privateInput(q)&&!confidentialRequest.test(q)});
 })();

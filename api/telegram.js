@@ -14,7 +14,7 @@ const records=(shared?.records||[]).filter(x=>x.kind==="local");
 
 const normalize=q=>String(q||"").normalize("NFC").toLowerCase().replace(/ё/g,"е").trim();
 const cityRules=[["nt",/nha trang|nhatrang|нячанг/],["dn",/da nang|danang|дананг|đà nẵng/],["mn",/mui ne|muine|муйн|фантьет|phan thiet|mũi né|phan thiết/],["sg",/saigon|sai gon|ho chi minh|hcmc|сайгон|хошимин|сài gòn|hồ chí minh/],["hn",/hanoi|ha noi|ханой|ханое|hà nội/],["pq",/phu quoc|фукуок|phú quốc/],["ha",/hoi an|хойан|hội an/],["hue",/\bhue\b|хюэ|huế/],["ht",/ho tram|hồ tràm|хочам/]];
-const groups=[["supermarket",/supermarket|hypermarket|grocery|lot te mart|lotte mart|супермаркет|гипермаркет|продуктов|siêu thị/],["food_delivery",/food delivery|order food|grabfood|доставк[аиу].*ед[ыу]|заказать еду|giao đồ ăn|đặt đồ ăn/],["sim",/\besim\b|\bsim\b|сим-карт|симкарт|viettel|sim du lịch/]];
+const groups=[["supermarket",/supermarket|hypermarket|grocery|groceries|lot te mart|lotte mart|супермаркет|гипермаркет|продуктов|где купить продукт|mua thực phẩm|siêu thị/],["food_delivery",/food delivery|order food|grabfood|доставк[аиу].*ед[ыу]|заказать еду|giao đồ ăn|đặt đồ ăn/],["sim",/\besim\b|\bsim\b|сим-карт|симкарт|viettel|sim du lịch/]];
 const excluded=/https?:|www\.|@|[\d]{5,}|passport number|credit card|password|card number|otp\b|emergency|visa|medical|refund|discount|price|how much|cost|free|booking|pay for|card fee|atm|withdraw|виза|паспортные данные|парол|срочно|врач|возврат|скид|цен[аыу]|сколько стоит|бесплат|брони|банкомат|hộ chiếu|mật khẩu|khẩn cấp|bác sĩ|hoàn tiền|giá|bao nhiêu|miễn phí|đặt tour|tiền cọc|rút tiền/i;
 function lookupLocalKnowledge(q,locale,now=Date.now()){
  if(!["en","ru","vi"].includes(locale)||typeof q!=="string"||q.length<5||q.length>500||!Number.isFinite(now)||excluded.test(q)||q.startsWith("/"))return null;
@@ -85,6 +85,8 @@ const GVS_TRIP_CONTEXT = (()=>{
  function naturalFollowup(q){return typeof q==="string"&&q.length<=180&&/^(?:(?:what about|how about|make it|instead|and)\s+(?:[1-9]|[12]\d|30|one|two|three|four|five|six|seven)[ -]*days?|(?:а если|а на|а можно на)\s+(?:[1-9]|[12]\d|30)\s*(?:дня|дней|день)|(?:còn|thế|vậy|đổi thành)\s+(?:[1-9]|[12]\d|30)\s*ngày)(?:\s*(?:instead|тогда|thì sao))?[?!.]?(?:\s+(?:we (?:prefer|love|like|don't like|do not like)|мы (?:предпочитаем|любим|не любим|не хотим)|tôi (?:thích|không thích)|chúng tôi (?:thích|không thích|muốn|không muốn))[^?]{1,100})?$/iu.test(q.trim());}
  function prepareNatural(q,prior,now=Date.now()){
    if(naturalFollowup(q)&&valid(prior,now))return prepare("adjust our itinerary: "+q,prior,now);
+   if(valid(prior,now)&&/^(?:what|how|when|where|can|could|and|is |do |а |как|где|что|сколько|можно|còn |ở đâu|bao nhiêu|nên |thế |vậy )/iu.test(q)&&!cities.some(([,r])=>r.test(q)))
+    return prepare("adjust our itinerary: "+q,prior,now);
    return prepare(q,prior,now);
  }
  // Unambiguous local travel continuation, not a new city or unrelated topic.
@@ -169,7 +171,8 @@ async function consultAI(args,fetcher,signal,reserve=async()=>false){
  try{
   const response=await fetcher("https://api.openai.com/v1/responses",{method:"POST",headers:{Authorization:"Bearer "+env.OPENAI_API_KEY,"Content-Type":"application/json"},body:JSON.stringify({model:"gpt-6-luna",store:false,reasoning:{effort:"low"},max_output_tokens:320,instructions,input:JSON.stringify({language:args.lang,question:args.text,...(tripFacts?{trip_context:tripFacts}:{})})}),signal});
   if(!response.ok)return null;
-  return extractText(await response.json());
+  const result=extractText(await response.json());
+  return result&&!globalThis.GVS_AI_FIRST.unsafeClaim(result)?result:null;
  }catch{return null;}
 }
 
@@ -351,17 +354,7 @@ const PRICE_BOOK = {
     },
   },
 
-  visa: {
-    type: "from",
-    publicPriceUSD: 37,
-    currency: "USD",
-    unit: "application",
-    notes: {
-      vi: "eVisa 3 tháng một lần nhập cảnh từ 37 USD; nhiều lần nhập cảnh từ 62 USD. Thời gian tiêu chuẩn khoảng 4–5 ngày làm việc. Hồ sơ khẩn tính thêm phí.",
-      en: "Three-month single-entry eVisa starts from USD 37; multiple-entry starts from USD 62. Standard processing is about 4–5 working days. Express processing costs extra.",
-      ru: "Электронная виза на 3 месяца с однократным въездом — от 37 USD; с многократным въездом — от 62 USD. Стандартное оформление занимает около 4–5 рабочих дней. Срочное оформление оплачивается отдельно.",
-    },
-  },
+
 };
 
 
@@ -756,6 +749,7 @@ function normalize(text = "") {
   return text
     .toLowerCase()
     .replace(/ё/g, "е")
+    .replace(/(\d)\.(?=\d)/g, "$1/")
     .replace(/[.,!;:()[\]{}"'«»]/g, " ")
     .replace(/\s+/g, " ")
     .trim();
@@ -872,7 +866,7 @@ function detectExplicitLanguageSwitch(rawText) {
   };
 
   for (const [lang, phrases] of Object.entries(commands)) {
-    if (phrases.some((phrase) => text === phrase || text.includes(phrase))) {
+    if (phrases.some((phrase) => text === phrase)) {
       return lang;
     }
   }
@@ -1585,11 +1579,7 @@ ${PRICE_BOOK.hoian.notes.ru}
 
   if (topic === "visa") {
     context.serviceType = "visa";
-    return answer({
-      vi: `${PRICE_BOOK.visa.notes.vi}\n\nBạn mang quốc tịch nào và dự định nhập cảnh ngày nào?`,
-      en: `${PRICE_BOOK.visa.notes.en}\n\nWhat is your nationality, and when do you plan to enter Vietnam?`,
-      ru: `${PRICE_BOOK.visa.notes.ru}\n\nКакое у вас гражданство и когда вы планируете въезд во Вьетнам?`,
-    }[lang], "visa_details", { topic: "visa" });
+    return answer(globalThis.GVS_AI_FIRST.protectedAnswer("visa",lang), null, {topic:"visa"});
   }
 
   return null;
@@ -2316,6 +2306,7 @@ export default async function handler(req, res) {
         ru:{on:"Режим AI включён. Теперь можно задавать вопросы без /ai. Подходящие вопросы могут передаваться OpenAI. Основные параметры поездки хранятся 30 минут. Не отправляйте личные и платёжные данные. До 5 AI-запросов в сутки UTC, с общим лимитом. /ai_off отключает AI и очищает память поездки; /forget_trip только очищает память. AI может ошибаться; данные не проверяются в реальном времени. Настройка сбрасывается после 30 дней без использования.",off:"Режим AI отключён, сохранённые параметры поездки очищены. Обычный чат доступен.",clear:"Сохранённые параметры поездки очищены.",fail:"Не удалось изменить настройку AI. Попробуйте ещё раз."},
         vi:{on:"Đã bật AI. Bạn cứ hỏi bình thường, không cần /ai nữa. Câu hỏi phù hợp có thể được gửi đến OpenAI; các sở thích chuyến đi cơ bản được nhớ trong 30 phút. Đừng gửi dữ liệu cá nhân hay thanh toán. Tối đa 5 lượt AI/ngày UTC, trong hạn mức chung. /ai_off để tắt AI và xóa bộ nhớ; /forget_trip chỉ xóa bộ nhớ chuyến đi. AI có thể trả lời sai và không xác minh trực tuyến. Cài đặt AI hết hạn sau 30 ngày không sử dụng.",off:"Đã tắt AI và xóa thông tin chuyến đi đã lưu. Chat GoVietStay thông thường vẫn hoạt động.",clear:"Đã xóa thông tin chuyến đi đã lưu.",fail:"Chưa thay đổi được cài đặt AI. Bạn thử lại nhé."}
       }[language];
+      const local=getContext(message);delete local.visaUntil;saveContext(message,local);
       const op=command==="ai_on"?"on":command==="ai_off"?"off":"clear";
       const available=op!=="on"||publicBetaAccess({env:process.env,actorId:message.from.id,chatId,updateId:update.update_id});
       const snapshot=available?await guestStorage(guestIdentity,{op:"load",actor:message.from.id}):{ok:false};
@@ -2330,6 +2321,10 @@ export default async function handler(req, res) {
       const question=(betaCommand[1]||"").trim();
       const betaContext=getContext(message);
       const betaLang=detectLanguage(question||"",betaContext,message.from?.language_code);
+      if(globalThis.GVS_AI_FIRST.route(question)==="protected"){
+        await sendMessage(chatId,globalThis.GVS_AI_FIRST.protectedAnswer(question,betaLang),{reply_markup:buttons(betaLang)});
+        return res.status(200).json({ok:true,action:"beta_restricted",language:betaLang});
+      }
       const say=async(text,action)=>{const delivered=await sendMessage(chatId,text,{reply_to_message_id:message.message_id,allow_sending_without_reply:true,link_preview_options:{is_disabled:true},...(action==="beta_verified_knowledge"?{reply_markup:guideLink(betaLang)}:{})});return res.status(200).json({ok:delivered?.ok===true,action,language:betaLang});};
       const words={
         en:{help:"Try GoVietStay AI: send /ai followed by a question. Your question may be sent to OpenAI to generate an answer. Please don't include personal, payment or booking details. AI has shared usage limits (5 requests per UTC day per guest); answers may be wrong and aren't live-verified. For natural chat, send /ai_on to consent to sending eligible questions to OpenAI and saving basic trip preferences for 30 minutes. /ai_off disables it and clears saved trip preferences. Example: /ai Why is the sky blue?",off:"AI is currently unavailable. You can still use the regular GoVietStay assistant.",blocked:"For this question, please use the regular GoVietStay chat or contact the local team. AI doesn't handle private details, booking, payments or time-sensitive advice.",busy:"I couldn't answer through AI just now. The shared limit may have been reached or the question may be outside its current scope. You can try regular GoVietStay chat."},
@@ -2363,6 +2358,18 @@ export default async function handler(req, res) {
     }
     if (message.chat?.type !== "private" && !rawText.toLowerCase().includes(`@${BOT_USERNAME}`) && !wasReplyToDao(message)) return res.status(200).json({ok:true,action:"group_silent"});
 
+    if(privateGuest && Array.isArray(message.photo) && message.photo.length){
+      // No image download, forwarding, retention or model inference.
+      const caption=String(message.caption||"");
+      const lang=detectLanguage(caption,{},message.from?.language_code);
+      const reply=globalThis.GVS_AI_FIRST.route(caption)==="protected"
+       ? globalThis.GVS_AI_FIRST.protectedAnswer(caption,lang)
+       : ({ru:"Я не могу прочитать фото здесь. Напишите вопрос текстом без личных данных и реквизитов карты.",
+           vi:"Mình chưa đọc được ảnh ở đây. Bạn gõ câu hỏi và bỏ thông tin cá nhân, thanh toán nhé.",
+           en:"I can’t read photos here yet. Please type your question without personal or payment details."})[lang];
+      await sendMessage(chatId,reply,{reply_markup:buttons(lang)});
+      return res.status(200).json({ok:true,action:"photo_handoff"});
+    }
     if (!rawText) {
       return res.status(200).json({ ok: true });
     }
@@ -2380,6 +2387,24 @@ export default async function handler(req, res) {
       message.from?.language_code
     );
 
+    // Same safe handoff before booking, greeting and AI branches, even with AI off.
+    if(privateGuest && globalThis.GVS_AI_FIRST.route(rawText)==="protected"){
+      const visa=globalThis.GVS_AI_FIRST.visaEntry(rawText);
+      const delivered=await sendMessage(chatId,globalThis.GVS_AI_FIRST.protectedAnswer(rawText,lang),{
+        reply_to_message_id:message.message_id,allow_sending_without_reply:true,reply_markup:buttons(lang)
+      });
+      if(visa&&delivered?.ok){context.visaUntil=Date.now()+10*60000;context.language=lang;saveContext(message,context);}
+      return res.status(200).json({ok:delivered?.ok===true,action:"ai_first_protected",language:lang});
+    }
+    if(privateGuest && context.visaUntil>Date.now() && !rawText.startsWith("/") && /\d|russia|kazakh|росси|казах|việt nam|nga\b/iu.test(rawText) && !/tour|тур|hotel|отель|экскурс/iu.test(rawText)){
+      delete context.visaUntil;
+      saveContext(message,context);
+      const response={en:"For the visa check, please send your travel dates and passport country directly to our team via WhatsApp. No document photo or number is needed.",
+       ru:"Для проверки визовых условий отправьте даты и страну выдачи паспорта команде в WhatsApp. Фото и номер паспорта не нужны.",
+       vi:"Để kiểm tra thị thực, bạn gửi ngày đi và nước cấp hộ chiếu cho đội ngũ qua WhatsApp nhé. Không cần ảnh hoặc số hộ chiếu."};
+      await sendMessage(chatId,response[context.language||lang],{reply_markup:buttons(lang)});
+      return res.status(200).json({ok:true,action:"visa_followup"});
+    }
     const explicitLanguageSwitch = detectExplicitLanguageSwitch(rawText);
 
     context.language = lang;
@@ -2524,7 +2549,10 @@ export default async function handler(req, res) {
       if (turnRoute !== "legacy" && (eligibleOwner || aiGuest?.enabled === true && aiGuest?.ok === true)) {
         let output, aiTripSnapshot=null, aiTripFacts=null, aiGuestReservation=null, aiCatalogUsed=false;
         if (turnRoute === "protected") {
-          output={ok:true,text:core.protectedReply[lang],reason:"protected"};
+          output={ok:true,text:core.protectedAnswer(rawText,lang),reason:"protected"};
+        } else if (globalThis.GVS_SERVICE_CATALOG?.unmatchedTour?.(rawText)) {
+          aiCatalogUsed=true;
+          output={ok:true,text:globalThis.GVS_SERVICE_CATALOG.tourHelp[lang]||globalThis.GVS_SERVICE_CATALOG.tourHelp.en,reason:"catalog_handoff"};
         } else {
           const explicitTrip=GVS_TRIP_CONTEXT.prepare(rawText,null);
           const localFollowup=GVS_TRIP_CONTEXT.localFollowup(rawText);
