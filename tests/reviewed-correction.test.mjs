@@ -114,7 +114,7 @@ for(const [lang,question] of [
  };
  class Fixed extends Date{constructor(...args){super(...(args.length?args:[now]))}static now(){return now}}
  const handler=new Function("globalThis","process","fetch","Date",src+"\nreturn handler")(scope,
-  {env:{TELEGRAM_BOT_TOKEN:"mock",TELEGRAM_WEBHOOK_SECRET:"mock",GVS_AI_ENABLED:"0"}},fetcher,Fixed);
+  {env:{VERCEL_ENV:"production",TELEGRAM_BOT_TOKEN:"mock",TELEGRAM_WEBHOOK_SECRET:"mock",GVS_AI_ENABLED:"0"}},fetcher,Fixed);
  await handler({method:"POST",headers:{"x-telegram-bot-api-secret-token":"mock"},body:{update_id:333,
   message:{message_id:1,text:question,chat:{id:12345,type:"private"},from:{id:12345,language_code:lang}}}},
   {status(){return this},json(x){return x}});
