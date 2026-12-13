@@ -67,3 +67,19 @@ export function reviewReader({readCurrent,clock=Date.now}){
  return {version,records:manifest.records.map(x=>x===row?next:x)};
  };
 }
+
+// Re-evaluate the current decision on every offline replay. Withdrawal is
+// distinct from an explicit rollback to a separately verified base release.
+export function scopedCorrection({base,target,readCurrent,clock}){
+ const apply=reviewReader({readCurrent,clock});
+ const pinned=structuredClone(base);
+ const baseHash=hash(pinned);
+ return candidate=>{
+  if(candidate?.id===target && hash(candidate.manifest)===baseHash){
+   try{return apply(candidate)}
+   catch(error){if(error.message!=="Correction requires review")throw error}
+  }
+  return {version:"withdrawn-"+hash([baseHash,target]).slice(0,24),
+   records:structuredClone(pinned.records.filter(row=>row.id!==target))};
+ };
+}
