@@ -55,3 +55,11 @@ for(const [text,expected] of [
  assert.equal(result.kind,expected);
  if(expected==="negative_feedback")assert.equal(result.priority,"review");
 });
+for(const text of ["Вы ошиблись с датой","No, that's wrong","Это не так…","No, that’s wrong"]){
+ test("N14 signal "+text,()=>{
+  const result=sandbox({}).engine.classifyLearning({...synthetic,text});
+  assert.equal(result.kind,"negative_feedback");
+  assert.equal(result.priority,"review");
+  assert.equal(Object.keys(result).length,6);
+ });
+}

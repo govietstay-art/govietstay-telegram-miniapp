@@ -9,13 +9,13 @@ const retrievalSource=readFileSync(new URL("../ai-first-retrieval.js",import.met
 const htmlSource=readFileSync(new URL("../index.html",import.meta.url),"utf8");
 const results=await (async()=>{
 const stripped=source.replace(/^import .+;\s*$/gm,"").replace("export default async function handler","async function handler");
-const make=new Function("process","fetch","console","globalThis","AbortSignal","Date",stripped+"\nreturn {handler,knowledge:GVS_PUBLIC_LOCAL,formatConsultantText,consultAI,trip:GVS_TRIP_CONTEXT,detectLanguage};");
+const make=new Function("process","fetch","console","globalThis","AbortSignal","Date",stripped+"\nreturn {handler,parseTravelDate,normalize,knowledge:GVS_PUBLIC_LOCAL,formatConsultantText,consultAI,trip:GVS_TRIP_CONTEXT,detectLanguage};");
 let results=[];
 function check(name,ok,extra){results.push({name,ok:Boolean(ok),...(ok?{}:{extra})});}
 const now=Date.parse("2026-12-06T02:00:00Z"),expired=Date.parse("2027-03-07T02:00:00Z");
 class FixedDate extends Date{constructor(...args){super(...(args.length?args:[now]))}static now(){return now}}
 function instance(env,tripDb={version:0,facts:null},guestDb=new Map(),withCatalog=false,learning=null){let calls=[];let payloads=[];let aiInputs=[];let storageOps=[];let context={GVS_LEARNING:learning};if(withCatalog)new Function("globalThis",catalogSource)(context);new Function("globalThis",sharedSource)(context);new Function("globalThis",aiFirstSource)(context);new Function("globalThis",retrievalSource)(context);let fetcher=async(url,opts)=>{let u=String(url);if(u.startsWith("https://api.telegram.org/botmock/")){calls.push(u.split("/").at(-1));payloads.push(JSON.parse(opts.body));return {ok:true,json:async()=>({ok:true,result:{message_id:1}})}}if(u.endsWith("/gvs-owner-booking-draft")){let p=JSON.parse(opts.body);storageOps.push(p.op);if(p.op!=="load")throw Error("Unexpected booking mutation");return {ok:true,json:async()=>({ok:true,version:0,draft:null})}}if(u.endsWith("/gvs-owner-trip-context")){let p=JSON.parse(opts.body);if(tripDb.offline)return {ok:false,status:503};if(p.op==="load")return {ok:true,json:async()=>({ok:true,version:tripDb.version,facts:tripDb.facts})};if(p.expected!==tripDb.version)return {ok:false,status:409};tripDb.version++;tripDb.facts=p.op==="save"?p.facts:null;return {ok:true,json:async()=>({ok:true,version:tripDb.version})}}if(u.endsWith("/gvs-guest-ai-session")){let p=JSON.parse(opts.body);let s=guestDb.get(p.actor)||{version:0,facts:null,enabled:false,calls:0,last:-1};if(p.op==="load")return {ok:true,json:async()=>({ok:true,version:s.version,facts:s.facts,enabled:s.enabled,learning_consent:s.learning_consent})};if(p.expected!==s.version||(p.op==="save"?p.update!==s.last:p.update<=s.last))return {ok:false,status:409};if(p.op==="reserve"||p.op==="once"){if(s.calls>=5||(p.op==="reserve"&&!s.enabled))return {ok:false,status:400};s.calls++;}if(p.op==="on"){s.enabled=true;s.facts=null}if(p.op==="off"){s.enabled=false;s.facts=null}if(p.op==="clear")s.facts=null;if(p.op==="save"){if(!s.enabled)return {ok:false,status:403};s.facts=p.facts;}else s.last=p.update;s.version++;guestDb.set(p.actor,s);return {ok:true,json:async()=>({ok:true,version:s.version})}}if(u.endsWith("/gvs-ai-quota")){return {ok:true,json:async()=>({ok:true,reserved:true})}}if(u==="https://api.openai.com/v1/responses"){aiInputs.push(JSON.parse(JSON.parse(opts.body).input));return {ok:true,json:async()=>({status:"completed",output:[{type:"message",content:[{type:"output_text",text:"Day 1 — Coast. Enjoy quiet beach walks."}]}]})}}calls.push("unexpected");throw Error("Unexpected network request")};let o=make({env:{TELEGRAM_BOT_TOKEN:"mock",VERCEL_ENV:"production",GVS_AI_ENABLED:"0",...env}},fetcher,{error(){},warn(){},info(){},log(){}},context,{timeout:()=>undefined},FixedDate);return {...o,calls,payloads,aiInputs,storageOps};}
-async function invoke(i,method,headers={},msg="Hello",id=12345,type="private",updateId=123){let status,body;let res={status(n){status=n;return this},json(o){body=o;return o}};await i.handler({method,headers,body:{update_id:updateId,message:{message_id:1,text:msg,chat:{id,type},from:{id,language_code:"en",first_name:"Test"}}}},res);return {status,body,calls:[...i.calls]}}
+async function invoke(i,method,headers={},msg="Hello",id=12345,type="private",updateId=123){let status,body;let res={status(n){status=n;return this},json(o){body=o;return o}};await i.handler({method,headers,body:{update_id:updateId,message:{message_id:1,...(typeof msg==="string"?{text:msg}:msg),chat:{id,type},from:{id,language_code:"en",first_name:"Test"}}}},res);return {status,body,calls:[...i.calls]}}
 let i,x;
 i=instance({VERCEL_ENV:"preview"});x=await invoke(i,"POST",{});check("missing preview secret fails closed",x.status===403&&x.calls.length===0,x);
 i=instance({TELEGRAM_WEBHOOK_SECRET:"mock-secret"});x=await invoke(i,"POST",{});check("missing header blocked",x.status===403&&x.calls.length===0,x);
@@ -200,6 +200,25 @@ const crossExplicit=await invoke(cross,"POST",ownerHeaders,"/ai Where is LOTTE M
 check("explicit verified reply links to Mini App without paid GPT",crossExplicit.body?.action==="beta_verified_knowledge"&&cross.aiInputs.length===0&&Boolean(cross.payloads.at(-1)?.reply_markup?.inline_keyboard?.[0]?.[0]?.web_app?.url),crossExplicit);
 // AI-first end-to-end mocked webhook regression. Preserve original legacy assertions above.
 const firstEnv={...ownerEnv,GVS_AI_FIRST_ENABLED:"1"};
+const bookingCheck=instance(firstEnv);
+check("N7 dotted date preserved through legacy normalize",bookingCheck.parseTravelDate(bookingCheck.normalize("05.01.2027"))?.value==="2027-01-05");
+for(const caption of ["","Help with my trip","胸口痛，要叫救護車"]){
+ const photo=await invoke(bookingCheck,"POST",ownerHeaders,{photo:[{file_id:"never-download"}],caption},55554,"private",980);
+ check("N12 no photo retention "+caption,photo.body?.action==="photo_handoff"&&bookingCheck.calls.every(c=>c==="sendMessage")&&!bookingCheck.aiInputs.length&&(!caption.includes("胸")||bookingCheck.payloads.at(-1)?.text.includes("115")));
+}
+const qaDb=new Map([[55551,{enabled:true,version:0,calls:0,last:1,facts:null}]]);
+const qa=instance(firstEnv,undefined,qaDb,true);
+await invoke(qa,"POST",ownerHeaders,"Da Nang, 7 days",55551,"private",971);
+await invoke(qa,"POST",ownerHeaders,"What should we do?",55551,"private",972);
+check("N4 ordinary continuation retains seven days",qa.aiInputs.at(-1)?.trip_context?.days===7);
+await invoke(qa,"POST",ownerHeaders,"Есть гид на русском?",55551,"private",973);
+check("N6 guide query reaches consultation",qa.aiInputs.at(-1)?.question==="Есть гид на русском?");
+const offline=instance({...firstEnv,GVS_AI_FIRST_ENABLED:"0",GVS_AI_ENABLED:"0"});
+await invoke(offline,"POST",ownerHeaders,"Do I need a visa?",55552,"private",974);
+const cont=await invoke(offline,"POST",ownerHeaders,"Russia, 10.01.2027",55552,"private",975);
+check("CTX08 follow-up private no model",cont.body?.action==="visa_followup"&&!offline.aiInputs.length);
+await invoke(offline,"POST",ownerHeaders,"Where can I buy groceries in Da Nang?",55553,"private",976);
+check("offline grocery parity",offline.payloads.at(-1)?.text?.includes("Nại Nam"),offline.payloads.at(-1));
 const firstDb={version:0,facts:null};
 const firstBot=instance(firstEnv,firstDb);
 const firstTurn=await invoke(firstBot,"POST",ownerHeaders,initial,12345,"private",701);

@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import {fingerprint,previewCorrection} from "../scripts/reviewed-correction.mjs";
+import {fingerprint,reviewReader} from "../scripts/reviewed-correction.mjs";
 import "../shared-knowledge.js";
 const read=path=>readFileSync(new URL("../"+path,import.meta.url),"utf8");
 const html=read("index.html"),shared=read("shared-knowledge.js");
@@ -17,7 +17,14 @@ const input={manifest,id,today,translations,
  research:{id:"private-research",source_set:"synthetic",category:row.category,location:row.city,
   source_confidence:"high",source_verified:today,recheck_by:"2026-12-20",ru_review_needed:false,review_status:"approved",
   record:{audience:"public",language:"en",text:translations.en,contains_pii:false,source:{url:row.source},
-   target_id:id,template_id:"private-template",review_digest:fingerprint(row,translations)}}};
+   target_id:id,template_id:"private-template",case_id:"private-case"}}};
+const now=Date.parse(today+"T05:00:00Z");
+const approval={active:true,role:"knowledge_reviewer",reviewer:"reviewer",author:"editor",
+ approvedAt:now-1000,piiReviewed:true,revision:3,baseVersion:manifest.version,
+ caseId:input.replyCase.id,templateId:input.template.id,researchId:input.research.id,
+ approvedLanguages:{ru:true,en:true,vi:true},digest:fingerprint(input)};
+const reader=readCurrent=>reviewReader({readCurrent,clock:()=>now});
+const previewCorrection=reader(()=>approval);
 function readBoth(data,date=today){
  const scope={GVS_SHARED_KNOWLEDGE:structuredClone(data)};
  new Function("globalThis",shared.slice(shared.indexOf("(() => {")))(scope);
@@ -38,7 +45,7 @@ test("synthetic correction reaches real retrieval and Mini App adapters, replay,
  assert.equal(guide.r[0],translations.ru);
  assert.equal(guide.source,bot.source);
  assert.equal(guide.sharedVersion,next.version);
- assert.equal(previewCorrection({...input,manifest:next}),next);
+ assert.deepEqual(previewCorrection(input),next);
  assert.deepEqual(readBoth(next,"2026-12-20"),{bot:undefined,guide:undefined});
  assert.deepEqual(readBoth(manifest),before);
 });
@@ -53,4 +60,63 @@ for(const [path,value] of [
  const draft=structuredClone(input),keys=path.split("."),last=keys.pop();
  keys.reduce((o,k)=>o[k],draft)[last]=value;
  assert.throws(()=>previewCorrection(draft),/requires review/);
+});
+
+test("N6 independent reviewer and time are required",()=>{
+ for(const overrides of [{reviewer:null},{reviewer:"editor"},{role:"guest"},{approvedAt:now+1},{piiReviewed:false},{approvedLanguages:{en:true}}])
+  assert.throws(()=>reader(()=>({...approval,...overrides}))(input));
+});
+test("N7 IDs and N8 recomputed client digest do not grant approval",()=>{
+ const edit=structuredClone(input);
+ edit.translations.ru="Другой вход";
+ edit.research.record.review_digest=fingerprint(edit);
+ assert.throws(()=>previewCorrection(edit));
+ for(const key of ["template","replyCase","research"]){
+  const swapped=structuredClone(input);swapped[key].id="other";
+  assert.throws(()=>previewCorrection(swapped));
+ }
+});
+test("N9 name cue still fails even if marked reviewed",()=>{
+ const edit=structuredClone(input);
+ edit.translations.ru="Звоните менеджеру Ивану";
+ assert.throws(()=>reader(()=>({...approval,digest:fingerprint(edit)}))(edit));
+});
+test("N10 rebuild rejects retired and superseded approvals even after rollback",()=>{
+ let current=approval;
+ const resolve=reader(()=>current);
+ const next=resolve(input);
+ assert.throws(()=>resolve({...input,manifest:next}));
+ current={...approval,active:false};
+ assert.throws(()=>resolve(input));
+ current={...approval,revision:4,digest:"replacement"};
+ assert.throws(()=>resolve(input));
+ current=null;
+ assert.throws(()=>resolve(input));
+});
+
+for(const [lang,question] of [
+ ["en","Where can I buy groceries in Da Nang?"],
+ ["ru","Где супермаркет в Дананге?"],
+ ["vi","Ở Đà Nẵng có siêu thị nào?"],
+ ["en","Is there a supermarket in Da Nang near the beach?"]
+])test("AI off corrected handler "+question,async()=>{
+ const scope={GVS_SHARED_KNOWLEDGE:previewCorrection(input)};
+ for(const filename of ["ai-first-core.js","consultant.js","service-catalog.js","ai-first-retrieval.js"])
+  new Function("globalThis",read(filename))(scope);
+ const src=read("api/telegram.js").replace('console.error("GoVietStay Assistant V8 webhook error");',"throw error;").replace(/^import .+;\s*$/gm,"").replace("export default async function handler","async function handler");
+ const sent=[];
+ const fetcher=async(url,opts)=>{
+  if(String(url)==="https://api.telegram.org/botmock/sendChatAction")return {ok:true,json:async()=>({ok:true})};
+  assert.ok(String(url).startsWith("https://api.telegram.org/botmock/sendMessage"));
+  sent.push(JSON.parse(opts.body).text);
+  return {ok:true,json:async()=>({ok:true})};
+ };
+ class Fixed extends Date{constructor(...args){super(...(args.length?args:[now]))}static now(){return now}}
+ const handler=new Function("globalThis","process","fetch","Date",src+"\nreturn handler")(scope,
+  {env:{TELEGRAM_BOT_TOKEN:"mock",TELEGRAM_WEBHOOK_SECRET:"mock",GVS_AI_ENABLED:"0"}},fetcher,Fixed);
+ await handler({method:"POST",headers:{"x-telegram-bot-api-secret-token":"mock"},body:{update_id:333,
+  message:{message_id:1,text:question,chat:{id:12345,type:"private"},from:{id:12345,language_code:lang}}}},
+  {status(){return this},json(x){return x}});
+ assert.equal(sent.length,1);
+ assert.ok(sent[0].includes(translations[lang]),sent[0]);
 });

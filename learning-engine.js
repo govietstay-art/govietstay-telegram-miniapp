@@ -12,7 +12,7 @@ function classifyLearning(input){
   : ["greeting","welcome_v8","menu"].includes(act) ? "greeting" : "other";
  // Suppress only the negated fragment, not a later explicit correction.
  const feedback=q.replace(/(?:^|[^\p{L}])(?:не (?:неверно|неправильно|ошибка)|not (?:incorrect|inaccurate|wrong)|không (?:sai|nhầm))(?!\p{L})/gu," ");
- const correction=/(?:^|[^\p{L}])(?:not correct|incorrect|inaccurate|wrong answer|not helpful|does not answer|you (?:mixed up|got .{1,30} wrong)|неверно|неправильно|это ошибка|вы перепутали|не помог\p{L}*|не ответ\p{L}*|sai rồi|không đúng|bạn nhầm|nhầm ngày)(?!\p{L})/u;
+ const correction=/(?:^|[^\p{L}])(?:вы ошиблись|это не так|no,\s*that[’']s wrong|not correct|incorrect|inaccurate|wrong answer|not helpful|does not answer|you (?:mixed up|got .{1,30} wrong)|неверно|неправильно|это ошибка|вы перепутали|не помог\p{L}*|не ответ\p{L}*|sai rồi|không đúng|bạn nhầm|nhầm ngày)(?!\p{L})/u;
  const kind=q.startsWith("/")?"command":
   correction.test(feedback)?"negative_feedback":
   /^(thanks|thank you|спасибо|благодарю|cảm ơn)[.! ]*$/.test(q)?"positive_feedback":
