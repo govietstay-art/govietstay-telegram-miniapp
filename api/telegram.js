@@ -2247,7 +2247,7 @@ export default async function handler(req, res) {
   if(req.method==="GET" && req.query?.ci==="1"){
     res.setHeader("Cache-Control","private, no-store");
     res.setHeader("X-Robots-Tag","noindex, nofollow");
-    if(process.env.VERCEL_ENV!=="preview" || process.env.VERCEL_GIT_COMMIT_REF!=="feature/chatgpt/ci-reviewed-preview" ||
+    if(process.env.VERCEL_ENV!=="preview" || process.env.VERCEL_GIT_COMMIT_REF!=="feature/chatgpt/ci-consent-epoch" ||
        process.env.GVS_CI_PREVIEW_DISABLED==="1")return res.status(404).end();
     res.setHeader("Content-Type","text/html; charset=utf-8");
     res.setHeader("Content-Security-Policy","default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'");
