@@ -214,3 +214,33 @@ globalThis.GVS_SHARED_KNOWLEDGE = {
     }
   ]
 };
+
+// Only public adaptations belong in this downloadable file. This runtime
+// check prevents inconsistent records from appearing in answers or guides.
+// It is not a substitute for reviewing the file before publication.
+(() => {
+const shared = globalThis.GVS_SHARED_KNOWLEDGE;
+const manifest = shared.records;
+const rows = [];
+function validDay(value) {
+ if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+ const date = new Date(value);
+ return Number.isFinite(date.getTime()) && date.toISOString().slice(0,10) === value;
+}
+if (Array.isArray(manifest)) {
+ for (const row of manifest) {
+  if (!row || typeof row.id !== "string" || !row.id || row.status !== "source_checked_adaptation") continue;
+  if (manifest.filter(other => other?.id === row.id).length !== 1) continue;
+  if (("audience" in row && row.audience !== "public") ||
+      ("review_status" in row && row.review_status !== "approved") ||
+      ("contains_pii" in row && row.contains_pii !== false) ||
+      ("source_verified" in row && row.source_verified !== true)) continue;
+  if (typeof row.source !== "string" || !row.source.startsWith("https://")) continue;
+  if (!["ru", "en", "vi"].every(lang => typeof row[lang] === "string" && row[lang].trim())) continue;
+  if (!validDay(row.checked) || !validDay(row.reviewBy) || row.checked >= row.reviewBy) continue;
+  rows.push(Object.freeze(row));
+ }
+}
+shared.records = Object.freeze(rows);
+Object.freeze(shared);
+})();
