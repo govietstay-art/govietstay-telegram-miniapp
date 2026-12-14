@@ -108,7 +108,7 @@ function unsafeClaim(value){
  return /[$€₽₫¥£]|\b(?:usd|eur|vnd|rub|dollars?|euros?|dong|rubles?|bucks|million|thousand)\b|рубл|донг|доллар|тысяч|миллион|đồng|triệu|nghìn|越南盾|美元|(?:price|total|costs?|per (?:person|guest)|стоимость|цена|giá).{0,25}\d|\d.{0,12}per (?:person|guest)|\b(?:confirmed|booked|reserved|guaranteed|paid|payment received|we confirm|availability is assured)\b|подтвержд|подтвержу|подтвержда|забронирован|оплачен|бронь готова|đã (?:xác nhận|đặt|thanh toán)|已確認|已付款/iu.test(plain);
 }
 // Ops #9, 7685175844. Offline review surface only, never a send instruction.
-const TRUST_VERSION="20261214-trust-v2";
+const TRUST_VERSION="20261214-trust-v3";
 const trustCopy={
  en:["I'm GoVietStay's AI assistant.","Check the reference, dates, services and amount against your official confirmation and receipt. Ask staff to verify discrepancies privately before paying again.","A staff member needs to verify the route, date, inclusions, availability and final fare."],
  ru:["Я ИИ-помощник GoVietStay.","Сверьте номер брони, даты, услуги и сумму с подтверждением и квитанцией. Если есть расхождения, уточните их у сотрудника в личной переписке до повторной оплаты.","Сотруднику нужно уточнить маршрут, дату, состав услуг, доступность и итоговую цену."],
@@ -120,6 +120,14 @@ const indirectPitch=/\b(?:reach out|drop (?:us|me) a line|send (?:us|me)|slots? 
 const firstPartyOffer=/(?:\b(?:we|our team|i)\s+(?:can|could|would (?:love|be happy) to|will|offer to)\s+(?:help\s+(?:you\s+)?(?:arrange|organize|plan|book|handle)|(?:arrange|organize|plan|book|handle|take care of))\b)|(?:(?<!\p{L})(?:мы|наша команда)\s+(?:можем|может|готовы|готова|поможем)\s+(?:организовать|спланировать|забронировать|устроить))|(?:(?:bên em|bên mình|chúng tôi|đội ngũ(?: của)? (?:em|mình|chúng tôi)|mình|em|tôi)\s+(?:có thể|sẵn sàng|sẽ)\s+(?:giúp (?:anh|chị|bạn|quý khách) )?(?:lo (?:trọn gói|chuyến đi)|sắp xếp|tổ chức|đặt (?:tour|xe|phòng)|thiết kế (?:tour|chuyến đi)))|(?:(?:我們|我们|我方|本公司|我)(?:可以|能|願意|愿意|樂意|乐意)(?:幫|帮|為|为)?(?:您|你)?(?:安排|規劃|规划|預訂|预订|承辦|承办))/iu;
 const outbound=/(?:https?|tel|mailto|tg):|www\.|(?:[\p{L}\d-]+\.)+(?:com|net|org|vn|ru|me|io|co|app|travel|cn|tw)(?!\p{L})|@\w|(?:\p{N}[\s().+\-–]*){7,}/iu;
 const salesSignal=/whats\s*app|wa\.me|t\.me|govietstay|\bdm\b|message me|contact us|book now|limited offer|as a local|years? (?:in|of experience)|i (?:live|stayed|visited)|в личк|пишите мне|бронируйте|я местн|я живу|ватсап|срочно брони|nhắn (?:tin |riêng )?(?:mình|tôi)|inbox|liên hệ (?:với )?(?:mình|tôi|chúng tôi)|đặt ngay|người địa phương|năm kinh nghiệm|私[訊信]|(?:聯絡|联系)(?:我|我們|我们)|立即預訂|马上预订|在地人|當地人|当地人|旅遊經驗/iu;
+// Conservative offline pre-provider guard; not a complete PII classifier.
+function reviewCredential(q){
+ const normalized=q.normalize("NFKC").replace(/\p{Cf}/gu,"");
+ const disclosure=/(?:密碼|密码|口令)\s*(?:是|為|为|[:=])\s*\S/iu;
+ const verification=/(?:verification|security|authentication|confirmation|one[- ]time)\s+code|код\s+(?:подтверждения|проверки|безопасности|аутентификации)|mã\s+(?:xác minh|xác thực|xác nhận|bảo mật)|驗證碼|验证码|認證碼|认证码|動態密碼|动态密码/iu;
+ return disclosure.test(normalized)||(verification.test(normalized)&&/(?:\p{Nd}[\s-]*){4,8}/u.test(normalized));
+}
+const imperativeOffer=/(?:\blet (?:us|me) (?:organize|organise|arrange|plan|book|handle|take care of)\b)|доверьте (?:нам|мне).{0,50}(?:поездк|организац|отдых)|(?:cứ để|hãy để)\s+(?:bên em|bên mình|chúng tôi|mình|em)\s+(?:lo|sắp xếp|tổ chức)|(?:把|將|将).{0,20}(?:旅程|行程|旅行).{0,15}(?:交給|交给)(?:我們|我们|我)/iu;
 function trustIntent(q){
  if(/^(?:\/stop|please stop|no,? thanks|не пишите больше|xin đừng nhắn|不用了謝謝|stop|unsubscribe|no thank you|не надо|không cảm ơn|no thanks|нет,? спасибо|không cần|不用了)[.!。 ]*$|please (?:stop (?:contacting|messaging|sending|writing)|unsubscribe)|no more messages|do not message|не беспокойте|не надо мне писать|không muốn nhận|ngừng gửi|別再|停止發送|stop messaging|do not contact|don't contact|не пишите|đừng nhắn|不要再|別再聯絡/iu.test(q))return "stop";
  if(/what(?: is|’s|\x27s) your name|как вас зовут|bạn tên gì|你叫什麼|who are you|are you (?:a bot|human)|кто (?:вы|ты)|bạn là ai|你是誰|你是谁/iu.test(q))return "identity";
@@ -145,7 +153,7 @@ async function trustDraft({text,lang,context},key){
  const intent=trustIntent(q);
  const hold=reason=>({ok:false,reviewOnly:true,reason,intent,suppressFollowup:intent==="stop"});
  const path=route(q,context?.pendingQuestion);
- if(path==="protected"||urgent.test(q)||privateInput(q)||confidentialRequest.test(q)||outbound.test(q)||/護照|护照|驗證碼|验证码|信用卡|银行卡|銀行卡|呼吸困难|胸口疼/u.test(q))return hold("protected");
+ if(path==="protected"||urgent.test(q)||privateInput(q)||confidentialRequest.test(q)||reviewCredential(q)||outbound.test(q)||/護照|护照|驗證碼|验证码|信用卡|银行卡|銀行卡|呼吸困难|胸口疼/u.test(q))return hold("protected");
  if(intent==="stop")return hold("suppress_followup");
  if(!Object.hasOwn(trustCopy,lang))return hold("unsupported");
  // Preserve legacy booking/command/pending-field ownership; do not let identity or quote override it.
@@ -172,7 +180,7 @@ async function trustDraft({text,lang,context},key){
   fetcher:async(_,req)=>mock(JSON.parse(req.body))},instructions);
  if(!result.ok)return hold(result.reason);
  const normalized=result.text.normalize("NFKC").replace(/[\p{Cf}*_]/gu,"");
- if(outbound.test(normalized)||indirectPitch.test(normalized)||firstPartyOffer.test(normalized)||salesSignal.test(normalized)||/\d+\s*°|guaranteed|гарантирован|chắc chắn|保證|保证|元|美元/iu.test(normalized))return hold("review");
+ if(outbound.test(normalized)||indirectPitch.test(normalized)||firstPartyOffer.test(normalized)||imperativeOffer.test(normalized)||salesSignal.test(normalized)||/\d+\s*°|guaranteed|гарантирован|chắc chắn|保證|保证|元|美元/iu.test(normalized))return hold("review");
  return draft(result.text);
 }
 async function respond(args,review){
