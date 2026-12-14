@@ -124,6 +124,13 @@ async function guestStorage(identity,payload,scope){
  const env=process.env;
  const live=env.VERCEL_ENV==="production";
  const staging="https://chzwudzcocljcadlayus.supabase.co/functions/v1/gvs-guest-ai-session";
+ // Staging accepts only the two documented synthetic SQL fixtures.
+ function fixtureFacts(f){
+  return f!==null&&typeof f==="object"&&!Array.isArray(f)&&
+   Object.keys(f).length===4&&["destination","days","party","preferences"].every(k=>Object.hasOwn(f,k))&&
+   ["Da Nang","Hanoi"].includes(f.destination)&&f.days===2&&f.party==="solo"&&
+   Array.isArray(f.preferences)&&f.preferences.length===0;
+ }
  const endpoint=live?"https://vscffgnxaexestnayvae.supabase.co/functions/v1/gvs-guest-ai-session":staging;
  // Only a private runner may supply a verified synthetic subject. The public
  // webhook cannot opt in via body, headers or query. Edge must verify JWT independently.
@@ -134,6 +141,8 @@ async function guestStorage(identity,payload,scope){
     scope.token!==identity||scope.expires<=Date.now()||!Number.isSafeInteger(scope.expires)||
     !["load","on","off","clear","grant","revoke","save"].includes(payload?.op)||
     Object.keys(payload).some(k=>!["op","expected","epoch","update","facts"].includes(k))||
+    (payload.op==="load"&&Object.keys(payload).length!==1)||
+    (payload.op==="save"?!fixtureFacts(payload.facts):Object.hasOwn(payload,"facts"))||
     (payload.op!=="load"&&(!Number.isSafeInteger(payload.expected)||payload.expected<0||payload.expected>=Number.MAX_SAFE_INTEGER||
       !Number.isSafeInteger(payload.epoch)||payload.epoch<0||payload.epoch>=Number.MAX_SAFE_INTEGER||
       !Number.isSafeInteger(payload.update)||payload.update<0)))return {ok:false};
@@ -145,7 +154,11 @@ async function guestStorage(identity,payload,scope){
   const b=await r.json();
   if(!live){
    // A delayed response must not outlive the verified fixture authority.
-   if(scope.expires<=Date.now()||!Number.isSafeInteger(b?.epoch)||b.epoch<0||b.subject!==scope.subject)return {ok:false};
+   if(scope.expires<=Date.now()||!Number.isSafeInteger(b?.epoch)||b.epoch<0||b.subject!==scope.subject||
+      b.ok!==true||typeof b.enabled!=="boolean"||typeof b.learning_consent!=="boolean"||
+      (b.facts!==null&&!fixtureFacts(b.facts))||
+      (!b.enabled&&(b.learning_consent||b.facts!==null))||
+      Object.keys(b).some(k=>!["ok","version","epoch","subject","enabled","learning_consent","facts"].includes(k)))return {ok:false};
    if(payload.op!=="load"){
     const expectedEpoch=payload.epoch+(payload.op==="save"?0:1);
     if(!Number.isSafeInteger(expectedEpoch)||!Number.isSafeInteger(payload.expected)||
