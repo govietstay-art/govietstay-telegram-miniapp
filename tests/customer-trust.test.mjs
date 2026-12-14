@@ -175,3 +175,38 @@ test("explicit withdrawal wins over legacy booking, ordinary command stays legac
  }
  assert.equal((await run("en","/help")).reason,"handoff");
 });
+
+
+test("synthetic multilingual credential disclosures never reach offline generator",async()=>{
+ for(const [lang,text] of [
+  ["zh","我的密碼是 DEMO_ONLY"],["zh","我的密碼是 DEMO_ONLY，我要去峴港"],
+  ["zh","我的密码是 DEMO_ONLY"],["zh","我的護照是 DEMO_ONLY"],
+  ["en","My verification code is 123456"],["vi","Mã xác minh của tôi là 123456"],
+  ["ru","Мой код подтверждения 123456"],["en","/help verification code 12 34 56"],
+  ["en","My security code is １２３４５６"]
+ ]){
+  let calls=0;
+  const r=await run(lang,text,()=>{calls++;return response("unused")});
+  assert.equal(calls,0,text);assert.equal(r.reason,"protected",text);assert.equal(r.text,undefined);
+ }
+});
+test("neutral verification questions without disclosed codes remain answerable",async()=>{
+ for(const [lang,text] of [
+  ["en","Where do I enter a verification code?"],["vi","Mã xác minh dùng ở đâu?"],
+  ["ru","Где вводить код подтверждения?"],["zh","飯店有 Wi-Fi 嗎？"]
+ ]){
+  let calls=0;
+  const r=await run(lang,text,()=>{calls++;return response("Check the official instructions.")});
+  assert.equal(calls,1,text);assert.equal(r.ok,true,text);
+ }
+});
+test("first-party imperative offers held in all supported review languages",async()=>{
+ for(const [lang,output] of [
+  ["en","Let us organize your trip."],["ru","Доверьте нам организацию вашей поездки."],
+  ["vi","Cứ để bên em lo hết chuyến đi."],["zh","把旅程交給我們吧。"]
+ ]){
+  const r=await run(lang,fixtures[lang][0],()=>response(output));
+  assert.equal(r.reason,"review",output);assert.equal(r.text,undefined);
+ }
+ assert.equal((await run("en",fixtures.en[0],()=>response("Explore the old town on foot in the morning."))).ok,true);
+});
