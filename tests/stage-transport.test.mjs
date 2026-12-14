@@ -40,3 +40,27 @@ test("nonproduction webhook stops before callback, model, storage and delivery",
   assert.equal(status,403);
  }
 });
+
+
+test("staging mutation requires bounded revision, epoch and update before network",async()=>{
+ const valid={op:"save",expected:0,epoch:1,update:10};
+ for(const bad of [{expected:undefined},{epoch:undefined},{update:undefined},{expected:-1},{epoch:1.5},{update:-1},{expected:Number.MAX_SAFE_INTEGER}]){
+  assert.deepEqual((await run({},scope,{}, {...valid,...bad})).calls,[]);
+ }
+ assert.equal((await run({},scope,{},valid)).result.ok,true);
+});
+test("staging mutation rejects stale and mismatched response epochs or revisions",async()=>{
+ const save={op:"save",expected:0,epoch:1,update:10};
+ for(const result of [{version:0,epoch:1},{version:2,epoch:1},{version:1,epoch:0},{version:1,epoch:2}]){
+  const r=await run({},scope,{json:async()=>({ok:true,subject:scope.subject,...result})},save);
+  assert.equal(r.result.ok,false);
+ }
+ const grant={...save,op:"grant"};
+ assert.equal((await run({},scope,{json:async()=>({ok:true,version:1,epoch:2,subject:scope.subject})},grant)).result.ok,true);
+ assert.equal((await run({},scope,{},grant)).result.ok,false);
+});
+test("staging response is rejected when synthetic authority expires during fetch",async()=>{
+ const mutable={...scope,expires:Date.now()+60000};
+ const r=await run({},mutable,{json:async()=>{mutable.expires=1;return {ok:true,version:1,epoch:1,subject:scope.subject}}});
+ assert.equal(r.result.ok,false);
+});
