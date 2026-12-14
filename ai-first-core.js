@@ -107,8 +107,61 @@ function unsafeClaim(value){
  const plain=value.normalize("NFKC").replace(/[\p{Cf}*_]/gu,"");
  return /[$€₽₫¥£]|\b(?:usd|eur|vnd|rub|dollars?|euros?|dong|rubles?|bucks|million|thousand)\b|рубл|донг|доллар|тысяч|миллион|đồng|triệu|nghìn|越南盾|美元|(?:price|total|costs?|per (?:person|guest)|стоимость|цена|giá).{0,25}\d|\d.{0,12}per (?:person|guest)|\b(?:confirmed|booked|reserved|guaranteed|paid|payment received|we confirm|availability is assured)\b|подтвержд|подтвержу|подтвержда|забронирован|оплачен|бронь готова|đã (?:xác nhận|đặt|thanh toán)|已確認|已付款/iu.test(plain);
 }
-async function respond({text,lang,context,evidence,trip,env,reserve,fetcher,signal}){
- if(!languages.includes(lang)||route(text,context?.pendingQuestion)!=="ai")return {ok:false,reason:"ineligible"};
+// Ops #9, 7685175844. Offline review surface only, never a send instruction.
+const TRUST_VERSION="20261214-trust-v1";
+const trustCopy={
+ en:["I'm GoVietStay's AI assistant.","Check the reference, dates, services and amount against your official confirmation and receipt. Ask staff to verify discrepancies privately before paying again.","A staff member needs to verify the route, date, inclusions, availability and final fare."],
+ ru:["Я ИИ-помощник GoVietStay.","Сверьте номер брони, даты, услуги и сумму с подтверждением и квитанцией. Если есть расхождения, уточните их у сотрудника в личной переписке до повторной оплаты.","Сотруднику нужно уточнить маршрут, дату, состав услуг, доступность и итоговую цену."],
+ vi:["Mình là trợ lý AI của GoVietStay.","Bạn đối chiếu mã đặt chỗ, ngày, dịch vụ và số tiền trên xác nhận và biên nhận. Nếu có chênh lệch, hãy nhờ nhân viên kiểm tra riêng trước khi trả thêm.","Nhân viên cần kiểm tra tuyến đường, ngày đi, dịch vụ đi kèm, khả năng đáp ứng và giá cuối cùng."],
+ zh:["我是 GoVietStay 的 AI 助理。","請核對訂單確認書與收據上的編號、日期、服務及金額。如有差異，請先私下向客服查證，再決定是否付款。","客服需要核實路線、日期、服務內容、供應情況及最終價格。"]
+};
+const salesSignal=/whats\s*app|wa\.me|t\.me|govietstay|\bdm\b|message me|contact us|book now|limited offer|as a local|years? (?:in|of experience)|i (?:live|stayed|visited)|в личк|пишите мне|бронируйте|я местн|я живу|ватсап|срочно брони|nhắn (?:tin |riêng )?(?:mình|tôi)|inbox|liên hệ|đặt ngay|người địa phương|năm kinh nghiệm|私[訊信]|聯絡|联系|立即預訂|马上预订|在地人|當地人|当地人|旅遊經驗/iu;
+function trustIntent(q){
+ if(/^(?:stop|unsubscribe|no thank you|не надо|không cảm ơn|no thanks|нет,? спасибо|không cần|不用了)[.!。 ]*$|stop messaging|do not contact|don't contact|не пишите|đừng nhắn|不要再|別再聯絡/iu.test(q))return "stop";
+ if(/who are you|are you (?:a bot|human)|кто (?:вы|ты)|bạn là ai|你是誰|你是谁/iu.test(q))return "identity";
+ if(/verify (?:my )?(?:booking|payment)|booking confirmation|проверить (?:бронь|оплату)|kiểm tra (?:đặt chỗ|thanh toán)|確認訂單|查詢付款|核实订单/iu.test(q))return "verify";
+ if(/^(?:what(?:'s| is) your|give me your|your|ваш|дайте ваш|cho (?:mình|tôi)(?: số)?|請提供|请提供)?\s*whatsapp(?: number| của bạn|\s*號碼|\s*号码)?[ ?？.!]*$/iu.test(q))return "contact";
+ if(/\bquote\b|báo giá|рассчита|報價|报价/iu.test(q))return "quote";
+ if(/compare|versus|\bvs\b|сравни|so sánh|比較|比较/iu.test(q))return "compare";
+ if(/private car|частн\p{L}* (?:машин|авто)|xe riêng|包車|包车/iu.test(q))return "service";
+ return "advice";
+}
+async function trustDraft({text,lang,channel,now=Date.now(),disclose=false,mock}){
+ const q=String(text||"").normalize("NFKC").trim();
+ const intent=trustIntent(q);
+ const hold=reason=>({ok:false,reason,intent});
+ if(intent==="stop")return hold("suppress_followup");
+ if(!Object.hasOwn(trustCopy,lang)||!["telegram","miniapp","website","social"].includes(channel))return hold("unsupported");
+ const path=route(q);
+ if(path==="protected"||q.startsWith("/")||!q)return hold("protected");
+ const [identity,verify,quote]=trustCopy[lang];
+ const draft=value=>({ok:true,intent,reviewOnly:true,text:disclose&&intent!=="identity"?identity+" "+value:value});
+ if(intent==="identity")return draft(identity);
+ if(intent==="verify")return draft(verify);
+ if(intent==="contact")return draft("GoVietStay WhatsApp +84 937 762 607");
+ if(intent==="quote")return draft(quote);
+ if(path!=="ai"||typeof mock!=="function")return hold("handoff");
+ if(!Number.isFinite(now)||Math.abs(now)>8.63e15)return hold("clock");
+ const args={question:q,lang,now};
+ const catalog=intent==="service"?globalThis.GVS_SERVICE_CATALOG?.retrieve(args)||[]:[];
+ if(intent==="service"&&!catalog.some(r=>r.id==="cat-transfer"))return draft(quote);
+ const local=globalThis.GVS_AI_RETRIEVAL?.retrieve({...args,records:globalThis.GVS_SHARED_KNOWLEDGE?.records})||[];
+ const evidence=[...catalog.slice(0,2),...local].slice(0,3);
+ const instructions=TRUST_VERSION+" channel="+channel+" intent="+intent+
+  ". Answer the question first. No credentials, local persona, lived experience, sales pressure, branding, links or invitations to contact. Identity disclosure is handled separately. "+
+  (channel==="social"?"Public draft. Never solicit private details. ":"Private support draft. ")+
+  (intent==="service"?"Use only matching verified options. Staff must verify rates and availability. ":intent==="compare"?"Compare tradeoffs fairly. ":"Give practical advice. ")+
+  "No live conditions or forecasts. Say what is uncertain.";
+ const result=await generate({text:q,lang,evidence,env:{OPENAI_API_KEY:"offline"},reserve:async()=>true,
+  fetcher:async(_,req)=>mock(JSON.parse(req.body))},instructions);
+ if(!result.ok)return hold(result.reason);
+ const normalized=result.text.normalize("NFKC").replace(/\p{Cf}/gu,"");
+ if(salesSignal.test(normalized)||/\d+\s*°|guaranteed|гарантирован|chắc chắn|保證|保证|元|美元/iu.test(normalized))return hold("review");
+ return draft(result.text);
+}
+async function respond(args){return generate(args);}
+async function generate({text,lang,context,evidence,trip,env,reserve,fetcher,signal},policy){
+ if((!languages.includes(lang)&&!(policy&&lang==="zh"))||route(text,context?.pendingQuestion)!=="ai")return {ok:false,reason:"ineligible"};
  const free=freeReply(text,lang);
  if(free)return {ok:true,text:free,reason:"free_social"};
  if(!env?.OPENAI_API_KEY)return {ok:false,reason:"not_configured"};
@@ -117,7 +170,7 @@ async function respond({text,lang,context,evidence,trip,env,reserve,fetcher,sign
   const fact=Array.isArray(evidence)?evidence.slice(0,3).map(r=>({id:String(r.id).slice(0,80),text:String(r.text).slice(0,650),source:String(r.source).slice(0,300),checked:r.checked})):typeof evidence?.text==="string"?evidence.text.slice(0,1800):null;
   const destinations=["Da Nang","Hoi An","Hue","Phu Quoc","Nha Trang","Hanoi","Ho Chi Minh City","Mui Ne"];
   const tripFacts=trip&&destinations.includes(trip.destination)?{destination:trip.destination,days:Number.isInteger(trip.days)&&trip.days>=1&&trip.days<=30?trip.days:null,party:["two travelers","solo"].includes(trip.party)?trip.party:null,preferences:Array.isArray(trip.preferences)?trip.preferences.filter(x=>["nature","quiet","sea","relaxed"].includes(x)).slice(0,4):[]}:null;
-  const response=await fetcher("https://api.openai.com/v1/responses",{method:"POST",headers:{Authorization:"Bearer "+env.OPENAI_API_KEY,"Content-Type":"application/json"},body:JSON.stringify({model:env.GVS_AI_MODEL||"gpt-6-luna",store:false,reasoning:{effort:"low"},max_output_tokens:320,instructions:RULES,input:JSON.stringify({language:lang,question:text,context:contextFor(context),verified_evidence:fact,...(tripFacts?{trip_context:tripFacts}:{})})}),signal});
+  const response=await fetcher("https://api.openai.com/v1/responses",{method:"POST",headers:{Authorization:"Bearer "+env.OPENAI_API_KEY,"Content-Type":"application/json"},body:JSON.stringify({model:env.GVS_AI_MODEL||"gpt-6-luna",store:false,reasoning:{effort:"low"},max_output_tokens:320,instructions:policy?RULES+" "+policy:RULES,input:JSON.stringify({language:lang,question:text,context:contextFor(context),verified_evidence:fact,...(tripFacts?{trip_context:tripFacts}:{})})}),signal});
   if(!response.ok)return {ok:false,reason:"provider"};
   const body=await response.json();
   if(body?.status!=="completed"||!Array.isArray(body.output))return {ok:false,reason:"incomplete"};
@@ -126,5 +179,5 @@ async function respond({text,lang,context,evidence,trip,env,reserve,fetcher,sign
   return {ok:true,text:reply.replace(/\*\*([^\n*]+)\*\*/g,"$1"),usage:body.usage?{input:body.usage.input_tokens,output:body.usage.output_tokens}:null};
  }catch{return {ok:false,reason:"unavailable"};}
 }
-globalThis.GVS_AI_FIRST=Object.freeze({VERSION,RULES,route,contextFor,respond,freeReply,fallback,protectedReply,protectedAnswer,unsafeClaim,visaEntry:q=>visaQuestion.test(q)&&!visaConflict.test(q)&&!urgent.test(q)&&!privateInput(q)&&!confidentialRequest.test(q)});
+globalThis.GVS_AI_FIRST=Object.freeze({TRUST_VERSION,trustDraft,VERSION,RULES,route,contextFor,respond,freeReply,fallback,protectedReply,protectedAnswer,unsafeClaim,visaEntry:q=>visaQuestion.test(q)&&!visaConflict.test(q)&&!urgent.test(q)&&!privateInput(q)&&!confidentialRequest.test(q)});
 })();
