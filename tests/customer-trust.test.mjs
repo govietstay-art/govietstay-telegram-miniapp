@@ -112,3 +112,31 @@ test("webhook uses the same adapter and exits before fallback for review output"
  const guard=src.indexOf("if(output.reviewOnly)return",call);
  assert.ok(call>0&&guard>call&&src.indexOf("output.ok?output.text:core.fallback",call)>guard);
 });
+
+test("implicit first-party sales offers are held, neutral practical advice stays useful",async()=>{
+ const blocked={
+  en:["Our team can arrange your entire holiday for you.","We would love to handle your trip.","We can help you book a private car."],
+  ru:["Мы можем организовать весь ваш отдых."],
+  vi:["Bên em có thể lo trọn gói chuyến đi cho anh.","Chúng tôi có thể sắp xếp tour cho bạn."],
+  zh:["我們可以幫您安排整個假期。","我们可以为您预订酒店。"]
+ };
+ const allowed={
+  en:["Contact the hotel to check your receipt.","You can arrange a car with your hotel.","A staff member needs to verify the route."],
+  ru:["Позвоните в отель и сверьте номер брони.","Вы можете организовать поездку самостоятельно."],
+  vi:["Hãy liên hệ khách sạn để kiểm tra biên nhận.","Bạn có thể sắp xếp lịch trình với khách sạn."],
+  zh:["請聯絡飯店核對收據。","您可以自行安排交通。"]
+ };
+ for(const lang of Object.keys(blocked)){
+  for(const output of blocked[lang]){
+   const r=await run(lang,fixtures[lang][0],()=>response(output));
+   assert.equal(r.ok,false,lang+": "+output);
+   assert.ok(["review","invalid_output"].includes(r.reason));
+   assert.equal(r.text,undefined);
+  }
+  for(const output of allowed[lang]){
+   const r=await run(lang,fixtures[lang][0],()=>response(output));
+   assert.equal(r.text,output,lang+": "+output);
+   assert.equal(r.reviewOnly,true);
+  }
+ }
+});
