@@ -116,6 +116,8 @@ const trustCopy={
  zh:["我是 GoVietStay 的 AI 助理。","請核對訂單確認書與收據上的編號、日期、服務及金額。如有差異，請先私下向客服查證，再決定是否付款。","客服需要核實路線、日期、服務內容、供應情況及最終價格。"]
 };
 const indirectPitch=/\b(?:reach out|drop (?:us|me) a line|send (?:us|me)|slots? left|act fast|before (?:it.s|they.re) gone|i grew up|i.ve lived|i was born|i.ve been there|my hometown|visit our|call me|text me)\b|свяжитесь со мной|напишите (?:нам|мне)|успейте|осталось.{0,12}мест|я (?:вырос|родился|сам бывал)|chốt sớm|sắp hết chỗ|mình lớn lên|tôi sinh ra|nhắn riêng|gọi cho mình|名額有限|只剩|從小住|我住在|我在這裡長大|找我|加我/iu;
+// Partial guard against unsolicited first-party offers; not a semantic proof.
+const firstPartyOffer=/(?:\b(?:we|our team|i)\s+(?:can|could|would (?:love|be happy) to|will|offer to)\s+(?:help\s+(?:you\s+)?(?:arrange|organize|plan|book|handle)|(?:arrange|organize|plan|book|handle|take care of))\b)|(?:(?<!\p{L})(?:мы|наша команда)\s+(?:можем|может|готовы|готова|поможем)\s+(?:организовать|спланировать|забронировать|устроить))|(?:(?:bên em|bên mình|chúng tôi|đội ngũ(?: của)? (?:em|mình|chúng tôi)|mình|em|tôi)\s+(?:có thể|sẵn sàng|sẽ)\s+(?:giúp (?:anh|chị|bạn|quý khách) )?(?:lo (?:trọn gói|chuyến đi)|sắp xếp|tổ chức|đặt (?:tour|xe|phòng)|thiết kế (?:tour|chuyến đi)))|(?:(?:我們|我们|我方|本公司|我)(?:可以|能|願意|愿意|樂意|乐意)(?:幫|帮|為|为)?(?:您|你)?(?:安排|規劃|规划|預訂|预订|承辦|承办))/iu;
 const outbound=/(?:https?|tel|mailto|tg):|www\.|(?:[\p{L}\d-]+\.)+(?:com|net|org|vn|ru|me|io|co|app|travel|cn|tw)(?!\p{L})|@\w|(?:\p{N}[\s().+\-–]*){7,}/iu;
 const salesSignal=/whats\s*app|wa\.me|t\.me|govietstay|\bdm\b|message me|contact us|book now|limited offer|as a local|years? (?:in|of experience)|i (?:live|stayed|visited)|в личк|пишите мне|бронируйте|я местн|я живу|ватсап|срочно брони|nhắn (?:tin |riêng )?(?:mình|tôi)|inbox|liên hệ (?:với )?(?:mình|tôi|chúng tôi)|đặt ngay|người địa phương|năm kinh nghiệm|私[訊信]|(?:聯絡|联系)(?:我|我們|我们)|立即預訂|马上预订|在地人|當地人|当地人|旅遊經驗/iu;
 function trustIntent(q){
@@ -169,7 +171,7 @@ async function trustDraft({text,lang,context},key){
   fetcher:async(_,req)=>mock(JSON.parse(req.body))},instructions);
  if(!result.ok)return hold(result.reason);
  const normalized=result.text.normalize("NFKC").replace(/[\p{Cf}*_]/gu,"");
- if(outbound.test(normalized)||indirectPitch.test(normalized)||salesSignal.test(normalized)||/\d+\s*°|guaranteed|гарантирован|chắc chắn|保證|保证|元|美元/iu.test(normalized))return hold("review");
+ if(outbound.test(normalized)||indirectPitch.test(normalized)||firstPartyOffer.test(normalized)||salesSignal.test(normalized)||/\d+\s*°|guaranteed|гарантирован|chắc chắn|保證|保证|元|美元/iu.test(normalized))return hold("review");
  return draft(result.text);
 }
 async function respond(args,review){
