@@ -108,37 +108,50 @@ function unsafeClaim(value){
  return /[$€₽₫¥£]|\b(?:usd|eur|vnd|rub|dollars?|euros?|dong|rubles?|bucks|million|thousand)\b|рубл|донг|доллар|тысяч|миллион|đồng|triệu|nghìn|越南盾|美元|(?:price|total|costs?|per (?:person|guest)|стоимость|цена|giá).{0,25}\d|\d.{0,12}per (?:person|guest)|\b(?:confirmed|booked|reserved|guaranteed|paid|payment received|we confirm|availability is assured)\b|подтвержд|подтвержу|подтвержда|забронирован|оплачен|бронь готова|đã (?:xác nhận|đặt|thanh toán)|已確認|已付款/iu.test(plain);
 }
 // Ops #9, 7685175844. Offline review surface only, never a send instruction.
-const TRUST_VERSION="20261214-trust-v1";
+const TRUST_VERSION="20261214-trust-v2";
 const trustCopy={
  en:["I'm GoVietStay's AI assistant.","Check the reference, dates, services and amount against your official confirmation and receipt. Ask staff to verify discrepancies privately before paying again.","A staff member needs to verify the route, date, inclusions, availability and final fare."],
  ru:["Я ИИ-помощник GoVietStay.","Сверьте номер брони, даты, услуги и сумму с подтверждением и квитанцией. Если есть расхождения, уточните их у сотрудника в личной переписке до повторной оплаты.","Сотруднику нужно уточнить маршрут, дату, состав услуг, доступность и итоговую цену."],
  vi:["Mình là trợ lý AI của GoVietStay.","Bạn đối chiếu mã đặt chỗ, ngày, dịch vụ và số tiền trên xác nhận và biên nhận. Nếu có chênh lệch, hãy nhờ nhân viên kiểm tra riêng trước khi trả thêm.","Nhân viên cần kiểm tra tuyến đường, ngày đi, dịch vụ đi kèm, khả năng đáp ứng và giá cuối cùng."],
  zh:["我是 GoVietStay 的 AI 助理。","請核對訂單確認書與收據上的編號、日期、服務及金額。如有差異，請先私下向客服查證，再決定是否付款。","客服需要核實路線、日期、服務內容、供應情況及最終價格。"]
 };
-const salesSignal=/whats\s*app|wa\.me|t\.me|govietstay|\bdm\b|message me|contact us|book now|limited offer|as a local|years? (?:in|of experience)|i (?:live|stayed|visited)|в личк|пишите мне|бронируйте|я местн|я живу|ватсап|срочно брони|nhắn (?:tin |riêng )?(?:mình|tôi)|inbox|liên hệ|đặt ngay|người địa phương|năm kinh nghiệm|私[訊信]|聯絡|联系|立即預訂|马上预订|在地人|當地人|当地人|旅遊經驗/iu;
+const indirectPitch=/\b(?:reach out|drop (?:us|me) a line|send (?:us|me)|slots? left|act fast|before (?:it.s|they.re) gone|i grew up|i.ve lived|i was born|i.ve been there|my hometown|visit our|call me|text me)\b|свяжитесь со мной|напишите (?:нам|мне)|успейте|осталось.{0,12}мест|я (?:вырос|родился|сам бывал)|chốt sớm|sắp hết chỗ|mình lớn lên|tôi sinh ra|nhắn riêng|gọi cho mình|名額有限|只剩|從小住|我住在|我在這裡長大|找我|加我/iu;
+const outbound=/(?:https?|tel|mailto|tg):|www\.|(?:[\p{L}\d-]+\.)+(?:com|net|org|vn|ru|me|io|co|app|travel|cn|tw)(?!\p{L})|@\w|(?:\p{N}[\s().+\-–]*){7,}/iu;
+const salesSignal=/whats\s*app|wa\.me|t\.me|govietstay|\bdm\b|message me|contact us|book now|limited offer|as a local|years? (?:in|of experience)|i (?:live|stayed|visited)|в личк|пишите мне|бронируйте|я местн|я живу|ватсап|срочно брони|nhắn (?:tin |riêng )?(?:mình|tôi)|inbox|liên hệ (?:với )?(?:mình|tôi|chúng tôi)|đặt ngay|người địa phương|năm kinh nghiệm|私[訊信]|(?:聯絡|联系)(?:我|我們|我们)|立即預訂|马上预订|在地人|當地人|当地人|旅遊經驗/iu;
 function trustIntent(q){
- if(/^(?:stop|unsubscribe|no thank you|не надо|không cảm ơn|no thanks|нет,? спасибо|không cần|不用了)[.!。 ]*$|stop messaging|do not contact|don't contact|не пишите|đừng nhắn|不要再|別再聯絡/iu.test(q))return "stop";
- if(/who are you|are you (?:a bot|human)|кто (?:вы|ты)|bạn là ai|你是誰|你是谁/iu.test(q))return "identity";
+ if(/^(?:\/stop|please stop|no,? thanks|не пишите больше|xin đừng nhắn|不用了謝謝|stop|unsubscribe|no thank you|не надо|không cảm ơn|no thanks|нет,? спасибо|không cần|不用了)[.!。 ]*$|please (?:stop (?:contacting|messaging|sending|writing)|unsubscribe)|no more messages|do not message|не беспокойте|не надо мне писать|không muốn nhận|ngừng gửi|別再|停止發送|stop messaging|do not contact|don't contact|не пишите|đừng nhắn|不要再|別再聯絡/iu.test(q))return "stop";
+ if(/what(?: is|’s|\x27s) your name|как вас зовут|bạn tên gì|你叫什麼|who are you|are you (?:a bot|human)|кто (?:вы|ты)|bạn là ai|你是誰|你是谁/iu.test(q))return "identity";
  if(/verify (?:my )?(?:booking|payment)|booking confirmation|проверить (?:бронь|оплату)|kiểm tra (?:đặt chỗ|thanh toán)|確認訂單|查詢付款|核实订单/iu.test(q))return "verify";
- if(/^(?:what(?:'s| is) your|give me your|your|ваш|дайте ваш|cho (?:mình|tôi)(?: số)?|請提供|请提供)?\s*whatsapp(?: number| của bạn|\s*號碼|\s*号码)?[ ?？.!]*$/iu.test(q))return "contact";
+ if(/^(?:(?:can|could) (?:i have|you share) your|what(?:'s| is) your|give me your|your|ваш|дайте ваш|cho (?:mình|tôi)(?: số)?|請提供|请提供)\s*whatsapp(?: number| của bạn|\s*號碼|\s*号码)?[ ?？.!]*$/iu.test(q))return "contact";
  if(/\bquote\b|báo giá|рассчита|報價|报价/iu.test(q))return "quote";
  if(/compare|versus|\bvs\b|сравни|so sánh|比較|比较/iu.test(q))return "compare";
  if(/private car|частн\p{L}* (?:машин|авто)|xe riêng|包車|包车/iu.test(q))return "service";
  return "advice";
 }
-async function trustDraft({text,lang,channel,now=Date.now(),disclose=false,mock}){
- const q=String(text||"").normalize("NFKC").trim();
+// Node-test capabilities are never selected by webhook data or a deployment flag.
+const reviews=new WeakMap();
+function privateReview(mock,now=Date.now()){
+ if(typeof process==="undefined"||!process.env.NODE_TEST_CONTEXT||process.env.VERCEL_ENV||typeof mock!=="function")return null;
+ const key=Object.freeze({});
+ reviews.set(key,{mock,now});
+ return key;
+}
+async function trustDraft({text,lang,context},key){
+ const {mock,now}=reviews.get(key);
+ const channel="telegram";
+ const q=String(text||"").normalize("NFKC").replace(/\p{Cf}/gu,"").trim();
  const intent=trustIntent(q);
- const hold=reason=>({ok:false,reason,intent});
+ const hold=reason=>({ok:false,reviewOnly:true,reason,intent,suppressFollowup:intent==="stop"});
+ const path=route(q,context?.pendingQuestion);
+ if(path==="protected"||outbound.test(q)||/護照|护照|驗證碼|验证码|信用卡|银行卡|銀行卡|呼吸困难|胸口疼/u.test(q))return hold("protected");
  if(intent==="stop")return hold("suppress_followup");
- if(!Object.hasOwn(trustCopy,lang)||!["telegram","miniapp","website","social"].includes(channel))return hold("unsupported");
- const path=route(q);
- if(path==="protected"||q.startsWith("/")||!q)return hold("protected");
+ if(!Object.hasOwn(trustCopy,lang))return hold("unsupported");
+ if(!q||q.startsWith("/"))return hold("handoff");
  const [identity,verify,quote]=trustCopy[lang];
- const draft=value=>({ok:true,intent,reviewOnly:true,text:disclose&&intent!=="identity"?identity+" "+value:value});
- if(intent==="identity")return draft(identity);
+ const draft=value=>({ok:true,intent,reviewOnly:true,text:value});
+ if(intent==="identity"||freeReply(q,lang)?.includes("GoVietStay"))return draft(identity);
  if(intent==="verify")return draft(verify);
- if(intent==="contact")return draft("GoVietStay WhatsApp +84 937 762 607");
+ if(intent==="contact")return draft(identity); // server appends canonical contact only for this intent
  if(intent==="quote")return draft(quote);
  if(path!=="ai"||typeof mock!=="function")return hold("handoff");
  if(!Number.isFinite(now)||Math.abs(now)>8.63e15)return hold("clock");
@@ -149,17 +162,21 @@ async function trustDraft({text,lang,channel,now=Date.now(),disclose=false,mock}
  const evidence=[...catalog.slice(0,2),...local].slice(0,3);
  const instructions=TRUST_VERSION+" channel="+channel+" intent="+intent+
   ". Answer the question first. No credentials, local persona, lived experience, sales pressure, branding, links or invitations to contact. Identity disclosure is handled separately. "+
-  (channel==="social"?"Public draft. Never solicit private details. ":"Private support draft. ")+
+  "Private support draft. "+
   (intent==="service"?"Use only matching verified options. Staff must verify rates and availability. ":intent==="compare"?"Compare tradeoffs fairly. ":"Give practical advice. ")+
   "No live conditions or forecasts. Say what is uncertain.";
  const result=await generate({text:q,lang,evidence,env:{OPENAI_API_KEY:"offline"},reserve:async()=>true,
   fetcher:async(_,req)=>mock(JSON.parse(req.body))},instructions);
  if(!result.ok)return hold(result.reason);
- const normalized=result.text.normalize("NFKC").replace(/\p{Cf}/gu,"");
- if(salesSignal.test(normalized)||/\d+\s*°|guaranteed|гарантирован|chắc chắn|保證|保证|元|美元/iu.test(normalized))return hold("review");
+ const normalized=result.text.normalize("NFKC").replace(/[\p{Cf}*_]/gu,"");
+ if(outbound.test(normalized)||indirectPitch.test(normalized)||salesSignal.test(normalized)||/\d+\s*°|guaranteed|гарантирован|chắc chắn|保證|保证|元|美元/iu.test(normalized))return hold("review");
  return draft(result.text);
 }
-async function respond(args){return generate(args);}
+async function respond(args,review){
+ if(review===undefined)return generate(args);
+ if(!reviews.has(review)||typeof process==="undefined"||!process.env.NODE_TEST_CONTEXT||process.env.VERCEL_ENV)return {ok:false,reviewOnly:true,reason:"untrusted"};
+ return trustDraft(args,review);
+}
 async function generate({text,lang,context,evidence,trip,env,reserve,fetcher,signal},policy){
  if((!languages.includes(lang)&&!(policy&&lang==="zh"))||route(text,context?.pendingQuestion)!=="ai")return {ok:false,reason:"ineligible"};
  const free=freeReply(text,lang);
@@ -179,5 +196,5 @@ async function generate({text,lang,context,evidence,trip,env,reserve,fetcher,sig
   return {ok:true,text:reply.replace(/\*\*([^\n*]+)\*\*/g,"$1"),usage:body.usage?{input:body.usage.input_tokens,output:body.usage.output_tokens}:null};
  }catch{return {ok:false,reason:"unavailable"};}
 }
-globalThis.GVS_AI_FIRST=Object.freeze({TRUST_VERSION,trustDraft,VERSION,RULES,route,contextFor,respond,freeReply,fallback,protectedReply,protectedAnswer,unsafeClaim,visaEntry:q=>visaQuestion.test(q)&&!visaConflict.test(q)&&!urgent.test(q)&&!privateInput(q)&&!confidentialRequest.test(q)});
+globalThis.GVS_AI_FIRST=Object.freeze({TRUST_VERSION,privateReview,VERSION,RULES,route,contextFor,respond,freeReply,fallback,protectedReply,protectedAnswer,unsafeClaim,visaEntry:q=>visaQuestion.test(q)&&!visaConflict.test(q)&&!urgent.test(q)&&!privateInput(q)&&!confidentialRequest.test(q)});
 })();

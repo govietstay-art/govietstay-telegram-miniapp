@@ -302,6 +302,34 @@ if (!BOT_TOKEN) {
 const TELEGRAM_API = `https://api.telegram.org/bot${BOT_TOKEN}`;
 const MINI_APP_URL = "https://project-e3jce.vercel.app";
 const WHATSAPP_URL = "https://wa.me/84937762607";
+
+// Both paths use the same core entry. The webhook never supplies a review key.
+async function telegramAnswer(args,review){
+  const result=await globalThis.GVS_AI_FIRST.respond(args,review);
+  if(!result.reviewOnly)return result;
+  if(result.ok&&result.intent==="contact"){
+    return {...result,text:result.text+" WhatsApp "+WHATSAPP_URL};
+  }
+  return result;
+}
+
+// Importable by Node tests only. No HTTP route, credentials, typing, persistence or transport.
+// Model a permitted private Telegram fixture. Never use guest fields to grant permissions.
+export function offlineTelegramReview(mock,now){
+  const core=globalThis.GVS_AI_FIRST;
+  const key=core.privateReview(mock,now);
+  if(!key)return null;
+  return async function review(turn){
+    if(!turn||Object.keys(turn).some(k=>!["text","lang"].includes(k))||
+       typeof turn.text!=="string"||typeof turn.lang!=="string"){
+      return {ok:false,reviewOnly:true,reason:"unsupported"};
+    }
+    const {text,lang}=turn;
+    const result=await telegramAnswer({text,lang},key);
+    if(!result.reviewOnly)throw new Error("Review isolation failure");
+    return result;
+  };
+}
 const BOT_USERNAME = "govietstay_travel_bot";
 
 const CONTEXT_TTL = 6 * 60 * 60 * 1000;
@@ -2610,7 +2638,7 @@ export default async function handler(req, res) {
           aiCatalogUsed=catalogEvidence.length>0;
           const evidence=[...catalogEvidence.slice(0,2),...localEvidence].slice(0,3);
           await sendTyping(chatId);
-          output=await core.respond({text:rawText,lang,context:aiFirstPriorContext,evidence,trip:aiTripFacts,
+          output=await telegramAnswer({text:rawText,lang,context:aiFirstPriorContext,evidence,trip:aiTripFacts,
             env:process.env,fetcher:fetch,signal:AbortSignal.timeout(12000),
             reserve:async()=>{
               if(eligibleOwner)return reserveSupabaseQuota(guestIdentity,update.update_id);
@@ -2619,6 +2647,7 @@ export default async function handler(req, res) {
               return aiGuestReservation.ok===true;
             }});
         }
+        if(output.reviewOnly)return res.status(200).json({ok:true,action:"held_for_review"});
         const action=turnRoute==="protected"?"ai_first_protected":output.ok?"ai_first_answer":"ai_first_unavailable";
         // Keep a booking draft intact while answering a separate question.
         // Do not enrich or score the draft with unrelated text.

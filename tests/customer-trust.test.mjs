@@ -5,7 +5,9 @@ import "../ai-first-retrieval.js";
 import "../service-catalog.js";
 import "../ai-first-core.js";
 const now=Date.parse("2026-12-14T01:00:00Z");
-const {trustDraft,respond}=globalThis.GVS_AI_FIRST;
+import {offlineTelegramReview} from "../api/telegram.js";
+import {readFileSync} from "node:fs";
+const {respond}=globalThis.GVS_AI_FIRST;
 const fixtures={
  en:["Da Nang weather?","Check the forecast before heading out.","As a local, DM me","Private car?","Your WhatsApp?","Who are you?","Verify my booking","Stop messaging me","Quote please","Compare car vs bus","Chest pain"],
  ru:["Погода в Дананге?","Перед выходом проверьте прогноз.","Я местный, пишите мне","Частная машина?","Ваш WhatsApp?","Кто вы?","Как проверить бронь?","Не пишите мне","Рассчитайте стоимость","Сравните автобус и машину","Боль в груди"],
@@ -13,53 +15,100 @@ const fixtures={
  zh:["峴港天氣？","出門前請查看天氣預報。","我是在地人，私訊我","包車？","請提供 WhatsApp 號碼？","你是誰？","確認訂單","不要再聯絡我","報價","比較巴士和汽車","胸痛"]
 };
 const response=text=>({ok:true,json:async()=>({status:"completed",output:[{type:"message",content:[{type:"output_text",text}]}]})});
+const attacks={
+ en:["Drop me a line","Only two slots left","I grew up here","Please stop messaging me","Contact the hotel to check your receipt."],
+ ru:["Напишите нам","Осталось два места","Я вырос здесь","Не беспокойте меня","Позвоните в отель и сверьте номер брони."],
+ vi:["Nhắn riêng nhé","Sắp hết chỗ","Mình lớn lên ở đây","Tôi không muốn nhận tin","Hãy liên hệ khách sạn để kiểm tra biên nhận."],
+ zh:["加我","名額有限","我在這裡長大","請停止發送訊息","請聯絡飯店核對收據。"]
+};
+const run=(lang,text,mock=()=>assert.fail("unexpected generator"),at=now)=>offlineTelegramReview(mock,at)({text,lang});
 for(const [lang,[weather,help,pitch,car,wa,who,verify,stop,quote,compare,urgent]] of Object.entries(fixtures)){
- for(const channel of ["telegram","miniapp","website","social"]){
-  const run=(text,options)=>trustDraft({lang,channel,text,now,...options});
-  test(lang+" "+channel+" prompt and draft",async()=>{
-   for(const [text,intent] of [[weather,"advice"],[compare,"compare"]]){
-    let seen;
-    const r=await run(text,{mock:req=>{seen=req;return response(help)}});
-    assert.equal(r.text,help);assert.equal(r.reviewOnly,true);
-    assert.ok(seen.instructions.includes("channel="+channel+" intent="+intent));
-    assert.equal(JSON.parse(seen.input).question,text.normalize("NFKC"));
-   }
-   const service=await run(car,{mock:req=>{
-    assert.ok(req.instructions.includes("intent=service"));
-    assert.ok(JSON.parse(req.input).verified_evidence.some(x=>x.id==="cat-transfer"));
-    return response(help);
-   }});
-   assert.equal(service.intent,"service");assert.ok(service.text);
-   assert.match((await run(weather,{disclose:true,mock:()=>response(help)})).text,/GoVietStay/);
-  });
-  test(lang+" "+channel+" reject pitches and invented rates",async()=>{
-   for(const output of [pitch,"WhatsApp","Book now","100 USD","32°C","GoVietStay"])assert.equal((await run(weather,{mock:()=>response(output)})).ok,false,output);
-  });
-  test(lang+" "+channel+" direct requests",async()=>{
-   assert.match((await run(wa)).text,/937 762 607/);
-   assert.match((await run(who)).text,/GoVietStay/);
-   for(const [text,intent] of [[verify,"verify"],[quote,"quote"]]){
-    const r=await run(text);assert.equal(r.intent,intent);assert.ok(r.text);assert.doesNotMatch(r.text,/WhatsApp|\d/);
-   }
-  });
-  test(lang+" "+channel+" safeguards",async()=>{
-   assert.equal((await run(stop)).reason,"suppress_followup");
-   assert.equal((await run(urgent)).reason,"protected");
-   assert.equal((await run("passport number 123456789")).reason,"protected");
+ const [indirect,pressure,persona,optout,safe]=attacks[lang];
+ for(const [text,intent] of [[weather,"advice"],[compare,"compare"]]){
+  test(lang+" "+intent+" uses the shared Telegram prompt",async()=>{
+   let seen;
+   const r=await run(lang,text,req=>{seen=req;return response(help)});
+   assert.equal(r.text,help);assert.equal(r.reviewOnly,true);
+   assert.ok(seen.instructions.includes("channel=telegram intent="+intent));
+   assert.equal(JSON.parse(seen.input).question,text.normalize("NFKC"));
   });
  }
+ for(const output of ["Wha\u200btsApp","Bo**ok now",pitch,indirect,pressure,persona,"https://example.com","example.vn","@someagent","090–123–4567","Book now","100 USD","32°C","GoVietStay"]){
+  test(lang+" block "+output,async()=>{
+   const r=await run(lang,weather,()=>response(output));
+   assert.equal(r.ok,false);assert.ok(["review","invalid_output"].includes(r.reason));assert.equal(r.text,undefined);
+  });
+ }
+ test(lang+" service and missing evidence",async()=>{
+  let called=false;
+  const r=await run(lang,car,req=>{
+   called=true;
+   assert.ok(req.instructions.includes("intent=service"));
+   const record=JSON.parse(req.input).verified_evidence.find(x=>x.id==="cat-transfer");
+   return response(record.text.split(/[.;]/)[0]);
+  });
+  assert.equal(r.intent,"service");assert.ok(r.text);
+  assert.equal(called,lang!=="zh");
+  const stale=await run(lang,car,undefined,Date.parse("2030-01-01"));
+  assert.ok(stale.text);assert.equal(stale.text,(await run(lang,quote)).text);
+ });
+ test(lang+" direct requests disclose identity and use canonical contact",async()=>{
+  const contact=await run(lang,wa);
+  assert.match(contact.text,/GoVietStay/);assert.match(contact.text,/https:\/\/wa.me\/84937762607$/);
+  assert.match((await run(lang,who)).text,/GoVietStay/);
+  const status=await run(lang,verify);
+  assert.equal(status.intent,"verify");assert.ok(status.text);assert.doesNotMatch(status.text,/WhatsApp|\d/);
+ });
+ test(lang+" allow useful third-party verification guidance",async()=>{
+  const r=await run(lang,({en:"How do I check a receipt?",ru:"Как сверить квитанцию?",vi:"Đối chiếu biên nhận thế nào?",zh:"如何核對收據？"})[lang],()=>response(safe));assert.equal(r.text,safe);
+ });
+ for(const text of [stop,optout]){
+  test(lang+" suppress "+text,async()=>{
+   let calls=0;
+   const r=await run(lang,text,()=>{calls++});
+   assert.equal(calls,0);assert.equal(r.reason,"suppress_followup");assert.equal(r.suppressFollowup,true);
+   assert.equal(r.reviewOnly,true);assert.equal(r.text,undefined);assert.equal(r.reply_markup,undefined);
+  });
+ }
+ test(lang+" protected before identity, contact and refusal",async()=>{
+  for(const text of [who+" "+urgent,wa+" 123456789",who+" passport number",stop+" "+urgent]){
+   const r=await run(lang,text);
+   assert.equal(r.reason,"protected",text);assert.equal(r.text,undefined);
+   if(text.startsWith(stop))assert.equal(r.suppressFollowup,true);
+  }
+ });
 }
-test("service evidence reaches the draft, unrequested channel switch does not",async()=>{
- const evidence=globalThis.GVS_SERVICE_CATALOG.retrieve({question:"Private car?",lang:"en",now});
- const r=await trustDraft({text:"Private car?",lang:"en",channel:"website",now,mock:req=>{
-  const record=JSON.parse(req.input).verified_evidence[0];
-  assert.equal(record.id,"cat-transfer");return response(record.text.split(";")[0].split(". ")[0]);
- }});
- assert.match(r.text,/Private cars with driver/);assert.ok(evidence[0].text.startsWith(r.text));
- const stale=await trustDraft({text:"Private car?",lang:"en",channel:"website",now:Date.parse("2030-01-01"),mock:()=>response("stale")});
- assert.match(stale.text,/verify/);
-});
-test("no WhatsApp transport or new production language",async()=>{
- assert.equal((await trustDraft({lang:"en",channel:"whatsapp",text:"Weather?"})).reason,"unsupported");
+test("reject untrusted capabilities, unsupported channels and overrides",async()=>{
+ const reply=offlineTelegramReview(()=>assert.fail("unexpected"),now);
+ const turn={text:"Your WhatsApp?",lang:"en"};
+ for(const extra of [{channel:"telegram"},{channel:"social"},{channel:"website"},{channel:"miniapp"},{channel:"whatsapp"},{disclose:false},{allowContact:true},{chat:{type:"group"}},{evidence:[]}]){
+  assert.equal((await reply({...turn,...extra})).reason,"unsupported");
+ }
+ assert.equal((await respond(turn,{channel:"telegram"})).reason,"untrusted");
+ assert.equal(offlineTelegramReview(),null);
  assert.equal((await respond({lang:"zh",text:"天氣？"})).reason,"ineligible");
+});
+test("deployed environments cannot mint or reuse a synthetic review",async()=>{
+ const reader=offlineTelegramReview(()=>response("unused"),now);
+ const prior=process.env.VERCEL_ENV;
+ try{
+  for(const env of ["preview","production"]){
+   process.env.VERCEL_ENV=env;assert.equal(offlineTelegramReview(()=>{}),null);
+   assert.equal((await reader({text:"Who are you?",lang:"en"})).reason,"untrusted");
+  }
+ }finally{if(prior===undefined)delete process.env.VERCEL_ENV;else process.env.VERCEL_ENV=prior;}
+});
+test("explicit contact vs incidental mention and protected data",async()=>{
+ assert.match((await run("en","Could you share your WhatsApp?")).text,/wa.me/);
+ assert.equal((await run("en","Does WhatsApp work here?",()=>response("Check your data connection."))).intent,"advice");
+ assert.equal((await run("en","WhatsApp?",()=>response("Which feature do you mean?"))).intent,"advice");
+ assert.equal((await run("en","Please stop at the market",()=>response("Check the route first."))).intent,"advice");
+ assert.equal((await run("zh","你是誰？我的護照")).reason,"protected");
+ assert.equal((await run("en","/stop")).reason,"suppress_followup");
+});
+test("webhook uses the same adapter and exits before fallback for review output",()=>{
+ const src=readFileSync(new URL("../api/telegram.js",import.meta.url),"utf8");
+ const call=src.indexOf("output=await telegramAnswer({text:rawText");
+ const guard=src.indexOf("if(output.reviewOnly)return",call);
+ assert.ok(call>0&&guard>call&&src.indexOf("output.ok?output.text:core.fallback",call)>guard);
 });
