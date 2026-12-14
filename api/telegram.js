@@ -163,6 +163,17 @@ async function guestStorage(identity,payload,scope){
     const expectedEpoch=payload.epoch+(payload.op==="save"?0:1);
     if(!Number.isSafeInteger(expectedEpoch)||!Number.isSafeInteger(payload.expected)||
        b.epoch!==expectedEpoch||b.version!==payload.expected+1)return {ok:false};
+    // Mirror the existing staging SQL transition contract; a valid revision
+    // alone cannot prove that the requested consent transition took effect.
+    if(payload.op==="save"){
+     if(!b.enabled||!fixtureFacts(b.facts)||b.facts.destination!==payload.facts.destination)return {ok:false};
+    }else{
+     if(b.facts!==null)return {ok:false};
+     if(payload.op==="on"&&(!b.enabled||b.learning_consent))return {ok:false};
+     if(payload.op==="off"&&(b.enabled||b.learning_consent))return {ok:false};
+     if(payload.op==="grant"&&(!b.enabled||!b.learning_consent))return {ok:false};
+     if(["clear","revoke"].includes(payload.op)&&b.learning_consent)return {ok:false};
+    }
    }
   }
   return b?.ok===true&&Number.isSafeInteger(b.version)&&b.version>=0?b:{ok:false};
