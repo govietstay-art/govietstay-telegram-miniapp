@@ -4,13 +4,14 @@ import {readFileSync} from "node:fs";
 const source=readFileSync(new URL("../api/telegram.js",import.meta.url),"utf8");
 const factory=new Function("process","fetch","identityPresent",source.slice(source.indexOf("async function guestStorage"),source.indexOf("// Inform guests"))+";return guestStorage");
 const token="test-only",scope={verified:true,token,subject:"ci-guest-a",expires:Date.now()+60000};
+const fixture={destination:"Da Nang",days:2,party:"solo",preferences:[]};
 const url="https://chzwudzcocljcadlayus.supabase.co/functions/v1/gvs-guest-ai-session";
 const env={VERCEL_ENV:"preview",GVS_CI_STAGE_PROJECT:"chzwudzcocljcadlayus",GVS_CI_STAGE_ENDPOINT:url,GVS_CI_STAGE_ENABLED:"1"};
 async function run(overrides={},principal=scope,response={},payload={op:"load"}){
  const calls=[];
  const transport=factory({env:{...env,...overrides}},async (endpoint,opts)=>{
   calls.push(endpoint);assert.equal(opts.redirect,"error");
-  return {url:endpoint,ok:true,json:async()=>({ok:true,version:1,epoch:1,subject:scope.subject}),...response};
+  return {url:endpoint,ok:true,json:async()=>({ok:true,version:1,epoch:1,subject:scope.subject,enabled:true,learning_consent:false,facts:null}),...response};
  },x=>x===token);
  return {result:await transport(token,payload,principal),calls};
 }
@@ -43,24 +44,41 @@ test("nonproduction webhook stops before callback, model, storage and delivery",
 
 
 test("staging mutation requires bounded revision, epoch and update before network",async()=>{
- const valid={op:"save",expected:0,epoch:1,update:10};
+ const valid={op:"save",expected:0,epoch:1,update:10,facts:fixture};
  for(const bad of [{expected:undefined},{epoch:undefined},{update:undefined},{expected:-1},{epoch:1.5},{update:-1},{expected:Number.MAX_SAFE_INTEGER}]){
   assert.deepEqual((await run({},scope,{}, {...valid,...bad})).calls,[]);
  }
  assert.equal((await run({},scope,{},valid)).result.ok,true);
 });
 test("staging mutation rejects stale and mismatched response epochs or revisions",async()=>{
- const save={op:"save",expected:0,epoch:1,update:10};
+ const save={op:"save",expected:0,epoch:1,update:10,facts:fixture};
  for(const result of [{version:0,epoch:1},{version:2,epoch:1},{version:1,epoch:0},{version:1,epoch:2}]){
-  const r=await run({},scope,{json:async()=>({ok:true,subject:scope.subject,...result})},save);
+  const r=await run({},scope,{json:async()=>({ok:true,subject:scope.subject,enabled:true,learning_consent:false,facts:null,...result})},save);
   assert.equal(r.result.ok,false);
  }
- const grant={...save,op:"grant"};
- assert.equal((await run({},scope,{json:async()=>({ok:true,version:1,epoch:2,subject:scope.subject})},grant)).result.ok,true);
+ const grant={op:"grant",expected:0,epoch:1,update:10};
+ assert.equal((await run({},scope,{json:async()=>({ok:true,version:1,epoch:2,subject:scope.subject,enabled:true,learning_consent:false,facts:null})},grant)).result.ok,true);
  assert.equal((await run({},scope,{},grant)).result.ok,false);
 });
 test("staging response is rejected when synthetic authority expires during fetch",async()=>{
  const mutable={...scope,expires:Date.now()+60000};
- const r=await run({},mutable,{json:async()=>{mutable.expires=1;return {ok:true,version:1,epoch:1,subject:scope.subject}}});
+ const r=await run({},mutable,{json:async()=>{mutable.expires=1;return {ok:true,version:1,epoch:1,subject:scope.subject,enabled:true,learning_consent:false,facts:null}}});
  assert.equal(r.result.ok,false);
+});
+
+test("stage accepts only synthetic facts and no extra load or consent fields",async()=>{
+ const save={op:"save",expected:0,epoch:1,update:10,facts:fixture};
+ for(const facts of [undefined,null,{...fixture,destination:"Phu Quoc"},{...fixture,days:7},{...fixture,preferences:["private"]},{...fixture,guest:"synthetic-private"}]){
+  assert.deepEqual((await run({},scope,{}, {...save,facts})).calls,[]);
+ }
+ assert.deepEqual((await run({},scope,{},{op:"load",facts:fixture})).calls,[]);
+ assert.deepEqual((await run({},scope,{},{...save,op:"grant"})).calls,[]);
+ assert.equal((await run({},scope,{},save)).result.ok,true);
+});
+test("stage rejects malformed or nonfixture response data",async()=>{
+ const base={ok:true,version:1,epoch:1,subject:scope.subject,enabled:true,learning_consent:false,facts:null};
+ for(const bad of [{facts:{...fixture,destination:"private"}},{facts:undefined},{enabled:undefined},{learning_consent:undefined},{enabled:false,learning_consent:true},{enabled:false,facts:fixture},{extra:"synthetic-private"}]){
+  assert.equal((await run({},scope,{json:async()=>({...base,...bad})})).result.ok,false);
+ }
+ assert.equal((await run({},scope,{json:async()=>({...base,facts:fixture})})).result.ok,true);
 });
