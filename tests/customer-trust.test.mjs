@@ -140,3 +140,38 @@ test("implicit first-party sales offers are held, neutral practical advice stays
   }
  }
 });
+
+test("legacy booking intent wins over incidental identity or quote questions",async()=>{
+ for(const [lang,text] of [
+  ["en","Please book Ba Na Hills. Who are you?"],
+  ["ru","Хочу забронировать, кто вы?"],
+  ["vi","Muốn đặt tour, bạn là ai?"],
+  ["vi","Báo giá Bà Nà"]
+ ]){
+  const r=await run(lang,text);
+  assert.equal(r.reason,"handoff",text);
+  assert.equal(r.text,undefined);
+ }
+});
+test("command prefix cannot bypass protected review routing",async()=>{
+ for(const [lang,text] of [
+  ["en","/help chest pain"],
+  ["ru","/help боль в груди"],
+  ["vi","/help đau ngực"],
+  ["zh","/help 胸痛"],
+  ["en","/help passport number"],
+  ["en","/help supplier rates"]
+ ]){
+  const r=await run(lang,text);
+  assert.equal(r.reason,"protected",text);
+  assert.equal(r.text,undefined);
+ }
+});
+test("explicit withdrawal wins over legacy booking, ordinary command stays legacy",async()=>{
+ for(const text of ["/stop","Stop messaging me. Please book Ba Na Hills."]){
+  const r=await run("en",text);
+  assert.equal(r.reason,"suppress_followup");
+  assert.equal(r.suppressFollowup,true);
+ }
+ assert.equal((await run("en","/help")).reason,"handoff");
+});
