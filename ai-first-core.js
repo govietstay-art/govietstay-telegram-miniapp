@@ -145,10 +145,11 @@ async function trustDraft({text,lang,context},key){
  const intent=trustIntent(q);
  const hold=reason=>({ok:false,reviewOnly:true,reason,intent,suppressFollowup:intent==="stop"});
  const path=route(q,context?.pendingQuestion);
- if(path==="protected"||outbound.test(q)||/護照|护照|驗證碼|验证码|信用卡|银行卡|銀行卡|呼吸困难|胸口疼/u.test(q))return hold("protected");
+ if(path==="protected"||urgent.test(q)||privateInput(q)||confidentialRequest.test(q)||outbound.test(q)||/護照|护照|驗證碼|验证码|信用卡|银行卡|銀行卡|呼吸困难|胸口疼/u.test(q))return hold("protected");
  if(intent==="stop")return hold("suppress_followup");
  if(!Object.hasOwn(trustCopy,lang))return hold("unsupported");
- if(!q||q.startsWith("/"))return hold("handoff");
+ // Preserve legacy booking/command/pending-field ownership; do not let identity or quote override it.
+ if(!q||path==="legacy")return hold("handoff");
  const [identity,verify,quote]=trustCopy[lang];
  const draft=value=>({ok:true,intent,reviewOnly:true,text:value});
  if(intent==="identity"||freeReply(q,lang)?.includes("GoVietStay"))return draft(identity);
