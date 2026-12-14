@@ -11,7 +11,7 @@ async function run(overrides={},principal=scope,response={},payload={op:"load"})
  const calls=[];
  const transport=factory({env:{...env,...overrides}},async (endpoint,opts)=>{
   calls.push(endpoint);assert.equal(opts.redirect,"error");
-  return {url:endpoint,ok:true,json:async()=>({ok:true,version:1,epoch:1,subject:scope.subject,enabled:true,learning_consent:false,facts:null}),...response};
+  return {url:endpoint,ok:true,json:async()=>({ok:true,version:1,epoch:payload.op==="load"||payload.op==="save"?1:payload.epoch+1,subject:scope.subject,enabled:payload.op!=="off",learning_consent:payload.op==="grant",facts:payload.op==="save"?payload.facts:null}),...response};
  },x=>x===token);
  return {result:await transport(token,payload,principal),calls};
 }
@@ -57,8 +57,8 @@ test("staging mutation rejects stale and mismatched response epochs or revisions
   assert.equal(r.result.ok,false);
  }
  const grant={op:"grant",expected:0,epoch:1,update:10};
- assert.equal((await run({},scope,{json:async()=>({ok:true,version:1,epoch:2,subject:scope.subject,enabled:true,learning_consent:false,facts:null})},grant)).result.ok,true);
- assert.equal((await run({},scope,{},grant)).result.ok,false);
+ assert.equal((await run({},scope,{json:async()=>({ok:true,version:1,epoch:2,subject:scope.subject,enabled:true,learning_consent:true,facts:null})},grant)).result.ok,true);
+ assert.equal((await run({},scope,{json:async()=>({ok:true,version:1,epoch:1,subject:scope.subject,enabled:true,learning_consent:true,facts:null})},grant)).result.ok,false);
 });
 test("staging response is rejected when synthetic authority expires during fetch",async()=>{
  const mutable={...scope,expires:Date.now()+60000};
@@ -81,4 +81,27 @@ test("stage rejects malformed or nonfixture response data",async()=>{
   assert.equal((await run({},scope,{json:async()=>({...base,...bad})})).result.ok,false);
  }
  assert.equal((await run({},scope,{json:async()=>({...base,facts:fixture})})).result.ok,true);
+});
+
+test("stage consent transitions require the exact resulting state",async()=>{
+ const base={ok:true,version:1,epoch:2,subject:scope.subject,enabled:true,learning_consent:false,facts:null};
+ for(const [op,bad] of [
+  ["on",{enabled:false}],["on",{learning_consent:true}],["off",{enabled:true}],
+  ["grant",{learning_consent:false}],["clear",{learning_consent:true}],["revoke",{learning_consent:true}],
+  ["revoke",{facts:fixture}],["clear",{facts:fixture}],["grant",{learning_consent:true,facts:fixture}]
+ ]){
+  const req={op,expected:0,epoch:1,update:10};
+  assert.equal((await run({},scope,{json:async()=>({...base,...bad})},req)).result.ok,false,op);
+ }
+ for(const op of ["on","off","grant","revoke","clear"]){
+  assert.equal((await run({},scope,{}, {op,expected:0,epoch:1,update:10})).result.ok,true,op);
+ }
+});
+test("stage save rejects missing, different or disabled returned facts",async()=>{
+ const req={op:"save",expected:0,epoch:1,update:10,facts:fixture};
+ const base={ok:true,version:1,epoch:1,subject:scope.subject,enabled:true,learning_consent:false,facts:fixture};
+ for(const bad of [{facts:null},{facts:{...fixture,destination:"Hanoi"}},{enabled:false,facts:null}]){
+  assert.equal((await run({},scope,{json:async()=>({...base,...bad})},req)).result.ok,false);
+ }
+ assert.equal((await run({},scope,{},req)).result.ok,true);
 });
