@@ -133,14 +133,25 @@ async function guestStorage(identity,payload,scope){
     scope?.verified!==true||scope.subject!=="ci-guest-a"&&scope.subject!=="ci-guest-b"||
     scope.token!==identity||scope.expires<=Date.now()||!Number.isSafeInteger(scope.expires)||
     !["load","on","off","clear","grant","revoke","save"].includes(payload?.op)||
-    Object.keys(payload).some(k=>!["op","expected","epoch","update","facts"].includes(k)))return {ok:false};
+    Object.keys(payload).some(k=>!["op","expected","epoch","update","facts"].includes(k))||
+    (payload.op!=="load"&&(!Number.isSafeInteger(payload.expected)||payload.expected<0||payload.expected>=Number.MAX_SAFE_INTEGER||
+      !Number.isSafeInteger(payload.epoch)||payload.epoch<0||payload.epoch>=Number.MAX_SAFE_INTEGER||
+      !Number.isSafeInteger(payload.update)||payload.update<0)))return {ok:false};
  }
  if(!identityPresent(identity))return {ok:false};
  try{
   const r=await fetch(endpoint,{method:"POST",headers:{Authorization:"Bearer "+identity,"Content-Type":"application/json"},body:JSON.stringify(payload),redirect:"error",signal:AbortSignal.timeout(4500)});
   if(!r.ok||(!live&&(r.redirected||r.url!==endpoint)))return {ok:false};
   const b=await r.json();
-  if(!live&&(!Number.isSafeInteger(b?.epoch)||b.epoch<0||b.subject!==scope.subject))return {ok:false};
+  if(!live){
+   // A delayed response must not outlive the verified fixture authority.
+   if(scope.expires<=Date.now()||!Number.isSafeInteger(b?.epoch)||b.epoch<0||b.subject!==scope.subject)return {ok:false};
+   if(payload.op!=="load"){
+    const expectedEpoch=payload.epoch+(payload.op==="save"?0:1);
+    if(!Number.isSafeInteger(expectedEpoch)||!Number.isSafeInteger(payload.expected)||
+       b.epoch!==expectedEpoch||b.version!==payload.expected+1)return {ok:false};
+   }
+  }
   return b?.ok===true&&Number.isSafeInteger(b.version)&&b.version>=0?b:{ok:false};
  }catch{return {ok:false};}
 }
