@@ -1,6 +1,6 @@
 // Public, source-checked knowledge data only. Shared by the Bot and Mini App. No personal data.
 globalThis.GVS_SHARED_KNOWLEDGE = {
-  "version": "20261209-dining-v2",
+  "version": "20261215-dining-v3",
   "records": [
     {
       "id": "P2-S3-009",
@@ -231,7 +231,7 @@ globalThis.GVS_SHARED_KNOWLEDGE = {
       "ru": "Перед заказом морепродуктов уточните, указана ли цена за килограмм или за порцию, затем спросите полную сумму вместе с приготовлением. Уточните состав бульона, соуса и добавок; при желании попросите подать перец чили или соус отдельно. Сообщите об ограничениях в питании до заказа и попросите подтвердить состав. Проверьте меню или указанную цену до начала приготовления. Эти вопросы помогают уточнить заказ, но не гарантируют отсутствие перекрёстного контакта на кухне.",
       "vi": "Trước khi gọi hải sản, hỏi giá tính theo ký hay theo đĩa, sau đó hỏi tổng tiền gồm cả phí chế biến. Hỏi thành phần nước dùng, nước chấm và đồ rắc; có thể yêu cầu ớt hoặc nước chấm để riêng. Báo trước yêu cầu ăn uống và nhờ nhân viên xác nhận thành phần. Kiểm tra menu hoặc giá niêm yết trước khi bếp chế biến. Những câu hỏi này giúp làm rõ món ăn, không bảo đảm bếp ngăn được nhiễm chéo.",
       "keys": "How do I order seafood in Da Nang? How to order local food in Da Nang? price per kilo or plate preparation fee Vietnamese restaurant menu seafood ordering Дананг как заказать морепродукты цена за килограмм или порцию приготовление меню вьетнамская кухня как спросить Đà Nẵng gọi hải sản tính theo ký hay theo đĩa phí chế biến hỏi món ăn menu",
-      "match": "how to order (?:seafood|local food|food) in da nang|order seafood in da nang|price per (?:kilogram|kilo|plate)|seafood.*(?:preparation|total)|как заказать (?:морепродукты|еду) в дананге|морепродукты.*(?:килограмм|порци|приготовлен)|заказать еду в дананге|cách gọi (?:hải sản|món ăn) ở đà nẵng|gọi hải sản.*(?:ký|đĩa)|giá.*(?:ký|đĩa).*hải sản"
+      "match": "order\\s+(?:seafood|local food|food).*da\\s*nang|da\\s*nang.*order\\s+(?:seafood|local food|food)|заказать\\s+(?:морепродукты|еду).*(?:дананг|да\\s*нанг)|(?:дананг|да\\s*нанг).*заказать\\s+(?:морепродукты|еду)|gọi (?:hải sản|món ăn).*đà nẵng|đà nẵng.*gọi (?:hải sản|món ăn)"
     }
   ]
 };
