@@ -23,6 +23,8 @@ const urgent=/боль в груди|болит грудь|трудно дыша
 const visaConflict = /master\s*card|(?:visa|мир).{0,18}(?:принима|accepted|работает)|работает ли мир|(?:оплатить|платить) мир|санкци|перевести.{0,15}деньги|рубл[яеюи]|(?:^|[^\p{L}])(?:mir|rub|usdt)(?!\p{L})|sanction|верните|пожаловаться|退款|付款|支付|信用卡|\b(?:pay|paying|payments?|refund\w*|credit cards?|debit cards?|visa cards?|medical|hospital|doctor|medicine|bank|complaint|charged|fever|pain|cancel my booking)\b|(?:take|accept)\s+visa|(?:принимаете|принимают)\s+(?:visa|мир)|карт(?:[аыу]|ой|ами|е)\s+(?:мир|visa|mastercard)|(?:плачу|платить|платите|заплачу) карт|плат[её]ж|оплат|заплачу|списали|банк|возврат(?!им|ит)|вернуть деньги|жалоб|недоволен|обманули|компенсаци|отмените бронь|срочн|врач(?!еб)|больниц|лекарств|болит|температур|thanh toán|hoàn tiền|bệnh viện|bác sĩ|thẻ (?:visa|ngân hàng|tín dụng)|trả bằng|nhận visa|chấp nhận visa|khiếu nại|đau |sốt/iu;
 const protectedTopic=/\bpassport\b|паспорт|hộ chiếu/iu;
 function privateInput(q) {
+ // Apply the credential disclosure guard before either normal or review AI routing.
+ if(reviewCredential(q))return true;
  if(!privateData.test(q))return false;
  if(/phone|contact|tel\b|whatsapp|телефон|номер|điện thoại|\+\d/iu.test(q))return true;
  // Remove only isolated calendar formats and grouped VND amounts in price context.

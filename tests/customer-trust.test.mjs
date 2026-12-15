@@ -210,3 +210,26 @@ test("first-party imperative offers held in all supported review languages",asyn
  }
  assert.equal((await run("en",fixtures.en[0],()=>response("Explore the old town on foot in the morning."))).ok,true);
 });
+
+
+test("normal customer entry blocks verification-code disclosures before reserve or provider",async()=>{
+ for(const [lang,text] of [["en","My verification code is 123456"],["ru","Мой код подтверждения 123456"],["vi","Mã xác minh của tôi là 123456"],["en","My veri​fication code is １２３４５６"],["en","Visa question, my verification code is 123456"],["zh","我的驗證碼是123456"]]){
+  let reserves=0,calls=0;
+  const core=globalThis.GVS_AI_FIRST;
+  assert.equal(core.route(text),"protected",lang);
+  assert.equal(core.visaEntry(text),false,lang);
+  const r=await respond({text,lang,env:{OPENAI_API_KEY:"synthetic-only"},
+   reserve:async()=>{reserves++;return true;},
+   fetcher:async()=>{calls++;return response("Unused");}});
+  assert.equal(r.ok,false);assert.equal(reserves,0);assert.equal(calls,0);
+ }
+});
+test("normal customer entry preserves nonsensitive verification and travel questions",async()=>{
+ for(const [lang,text] of [["en","What is a verification code?"],["ru","Что посмотреть в Дананге?"],["vi","Nên ăn gì ở Đà Nẵng?"]]){
+  let calls=0;
+  assert.equal(globalThis.GVS_AI_FIRST.route(text),"ai");
+  const r=await respond({text,lang,env:{OPENAI_API_KEY:"synthetic-only"},
+   reserve:async()=>true,fetcher:async()=>{calls++;return response("Check with the relevant provider.");}});
+  assert.equal(r.ok,true);assert.equal(calls,1);
+ }
+});
