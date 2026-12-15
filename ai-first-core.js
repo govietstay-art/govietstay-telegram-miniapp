@@ -206,6 +206,11 @@ async function generate({text,lang,context,evidence,trip,env,reserve,fetcher,sig
   if(body?.status!=="completed"||!Array.isArray(body.output))return {ok:false,reason:"incomplete"};
   const reply=body.output.filter(x=>x.type==="message").flatMap(x=>x.content||[]).filter(x=>x.type==="output_text").map(x=>x.text).join("\n").trim();
   if(!reply||reply.length>1500||privateData.test(reply)||unsafeClaim(reply)||/[$€₽₫]|\d[\d., ]*\s*(?:VND|USD|руб)/iu.test(reply))return {ok:false,reason:"invalid_output"};
+  // Reject high-confidence fabricated personal experience and sales pressure
+  // in the ordinary generated reply, not only the offline review surface.
+  const normalized=reply.normalize("NFKC").replace(/[\p{Cf}*_]/gu,"");
+  const fabricatedPersonaOrPressure=/\b(?:slots? left|act fast|i grew up|i was born|i.ve lived|my hometown)\b|осталось.{0,12}мест|успейте|я (?:вырос|родился)|sắp hết chỗ|chốt sớm|mình lớn lên|tôi sinh ra/iu;
+  if(fabricatedPersonaOrPressure.test(normalized))return {ok:false,reason:"invalid_output"};
   return {ok:true,text:reply.replace(/\*\*([^\n*]+)\*\*/g,"$1"),usage:body.usage?{input:body.usage.input_tokens,output:body.usage.output_tokens}:null};
  }catch{return {ok:false,reason:"unavailable"};}
 }
