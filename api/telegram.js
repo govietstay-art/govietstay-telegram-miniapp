@@ -2385,6 +2385,10 @@ export default async function handler(req, res) {
     const chatId = message.chat.id;
     const rawText = message.text || "";
     const privateGuest=message.chat?.type==="private"&&Number.isSafeInteger(message.from?.id)&&message.from.id>0&&message.from.id===chatId;
+    // Current-turn suppression only. Do not claim a durable marketing opt-out.
+    const stopText=rawText.replace(/^\/ai(?:@govietstay_travel_bot)?\s+/i,"");
+    if(privateGuest&&globalThis.GVS_AI_FIRST.stopRequested(stopText))
+      return res.status(200).json({ok:true,action:"stop_request_no_reply"});
     const guestIdentity=req.headers?.["x-vercel-oidc-token"];
     const isConfiguredOwner=String(message.from?.id)===process.env.GVS_AI_PILOT_TELEGRAM_ID;
     if(globalThis.GVS_OWNER_REPLY?.enabled(process.env,message)&&await handleOwnerReply(req,res,message))return;

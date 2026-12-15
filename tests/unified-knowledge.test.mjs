@@ -334,6 +334,11 @@ check("combined guide forged rejected",!dc.GVS_MERGE_GUIDES([],{records:[df],ver
 check("combined guide expired rejected",!dc.GVS_MERGE_GUIDES([],dm,de).some(x=>x.id===di));
 check("combined guide stale rejected",!dc.GVS_MERGE_GUIDES([dg],{records:[],version:"wrong"},dt).some(x=>x.id===di));
 
+for(const stopText of ["Please stop messaging me.","Не пишите мне больше.","Đừng nhắn tin cho tôi nữa.","/stop","/ai Please stop messaging me."]){
+ const stopFixture=instance({TELEGRAM_WEBHOOK_SECRET:"mock-secret",GVS_AI_ENABLED:"1",OPENAI_API_KEY:"synthetic"});
+ const stopResponse=await invoke(stopFixture,"POST",{"x-telegram-bot-api-secret-token":"mock-secret"},stopText);
+ check("explicit stop without side effects "+stopText,stopResponse.status===200&&stopResponse.body.action==="stop_request_no_reply"&&stopResponse.calls.length===0&&stopFixture.aiInputs.length===0&&stopFixture.storageOps.length===0,stopResponse);
+}
 return results;
 })();
 for(const r of results)test(r.name,()=>assert.equal(r.ok,true,JSON.stringify(r.extra)));
