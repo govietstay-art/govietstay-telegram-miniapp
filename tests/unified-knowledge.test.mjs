@@ -19,7 +19,7 @@ let i,x;
 i=instance({VERCEL_ENV:"preview"});x=await invoke(i,"POST",{});check("missing preview secret fails closed",x.status===403&&x.calls.length===0,x);
 i=instance({TELEGRAM_WEBHOOK_SECRET:"mock-secret"});x=await invoke(i,"POST",{});check("missing header blocked",x.status===403&&x.calls.length===0,x);
 x=await invoke(i,"POST",{"x-telegram-bot-api-secret-token":"wrong"});check("wrong header blocked",x.status===403&&x.calls.length===0,x);
-x=await invoke(i,"GET");check("health reports owner memory and no runtime claim",x.status===200&&x.body.owner_trip_memory==="supabase_oidc_pilot"&&x.body.local_knowledge_release==="20261209-dining-v2"&&x.body.ai_runtime_verified===false&&x.calls.length===0,x);
+x=await invoke(i,"GET");check("health reports owner memory and no runtime claim",x.status===200&&x.body.owner_trip_memory==="supabase_oidc_pilot"&&x.body.local_knowledge_release==="20261215-dining-v3"&&x.body.ai_runtime_verified===false&&x.calls.length===0,x);
 for(const [q,lang,expected] of [["Where is LOTTE MART in Da Nang?","en","P2-S3-010"],["Где супермаркет в Нячанге?","ru","P2-S3-009"],["Siêu thị ở Hà Nội","vi","P2-S3-013"],["How to order food with GrabFood?","en","P2-S3-008"],["Where can I buy Viettel tourist SIM?","en","P2-S4-020"]]){let hit=i.knowledge.lookupLocalKnowledge(q,lang,now);check("local "+lang+" "+expected,hit?.id===expected,hit?.id)}
 for(const [q,lang,id] of [["What should I wear to a temple?","en","p3-temple-dress"],["Нужно ли оставлять чаевые?","ru","p3-tipping"],["Tôi ăn chay","vi","p3-vegetarian"]]){let hit=i.knowledge.lookupDailyCulture(q,lang,now);check("culture "+id,hit?.id===id,hit?.id);check("expired "+id,!i.knowledge.lookupDailyCulture(q,lang,expired))}
 check("no ambiguous city",!i.knowledge.lookupLocalKnowledge("supermarket in Da Nang or Hanoi","en",now));
@@ -27,6 +27,9 @@ check("no pricing",!i.knowledge.lookupLocalKnowledge("free eSIM price","en",now)
 check("no medical culture",!i.knowledge.lookupDailyCulture("vegetarian allergy","en",now));
 for(const [q,lang,id] of [["How do I order seafood in Da Nang?","en","p4-dn-ordering-practical"],["Как заказать морепродукты в Дананге?","ru","p4-dn-ordering-practical"],["Cách gọi hải sản ở Đà Nẵng?","vi","p4-dn-ordering-practical"]]){let hit=i.knowledge.lookupDailyCulture(q,lang,now);check("culture retrieval "+lang,hit?.id===id,hit?.id);check("culture expiry "+lang,!i.knowledge.lookupDailyCulture(q,lang,expired));}
 
+// Scope the new dining record to Da Nang; do not steal unrelated city or non-food intents.
+for(const [q,lang] of [["How to order seafood in Danang?","en"],["Как заказать морепродукты в Да Нанге?","ru"],["Cách gọi hải sản ở Đà Nẵng?","vi"]]){let hit=i.knowledge.lookupDailyCulture(q,lang,now);check("Da Nang spelling variant "+lang,hit?.id==="p4-dn-ordering-practical",hit?.id);}
+for(const [q,lang] of [["Seafood preparation in Hanoi?","en"],["Как уточнить приготовление морепродуктов на Фукуоке?","ru"],["Gọi hải sản ở Nha Trang theo ký?","vi"],["Price per kilo of gold","en"],["How much is seafood in Da Nang?","en"],["Seafood allergy in Da Nang","en"]]){let hit=i.knowledge.lookupDailyCulture(q,lang,now);check("dining does not hijack "+q,hit?.id!=="p4-dn-ordering-practical",hit?.id);}
 for(const q of ["Where is LOTTE MART in Da Nang?","Should I tip in Vietnam?"]){let a=instance({TELEGRAM_WEBHOOK_SECRET:"mock-secret"});let y=await invoke(a,"POST",{"x-telegram-bot-api-secret-token":"mock-secret"},q);check("non-owner "+q,y.status===200&&y.body.action==="public_verified_local"&&JSON.stringify(y.calls)===JSON.stringify(["sendChatAction","sendMessage"]),y);}
 
 const fixture=instance({TELEGRAM_WEBHOOK_SECRET:"mock-secret"});
