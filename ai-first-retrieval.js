@@ -2,7 +2,7 @@
 // Only verified, unexpired records; no new data source or paid search service.
 (() => {
 const cities=[
- ["nt",/nha\s*trang|нячанг|nha trang/iu],["dn",/da\s*nang|đà nẵng|дананг/iu],
+ ["nt",/nha\s*trang|нячанг|nha trang/iu],["dn",/da\s*nang|đà nẵng|да\s*нанг/iu],
  ["mn",/mui\s*ne|mũi né|муйн|фантьет|phan thiet|phan thiết/iu],
  ["sg",/saigon|sài gòn|ho chi minh|hồ chí minh|hcmc|хошимин|сайгон/iu],
  ["hn",/hanoi|ha noi|hà nội|ханой|ханое/iu],["pq",/phu\s*quoc|phú quốc|фукуок/iu],
@@ -32,6 +32,7 @@ function retrieve({question,lang,records=[],trip=null,now=Date.now()}){
   }else if(r.kind==="culture"&&typeof r.match==="string"&&r.match.length<=1000){
    try{match=new RegExp(r.match,"iu").test(q)}catch{}
    if(r.id==="p3-vegetarian"&&venue.test(q))match=false;
+   if(r.city&&r.city!=="national"&&(selected.length!==1||selected[0]!==r.city||/\b(?:price|cost|book|reserve|booking|deposit|refund|discount)\b|how much|сколько\s+стоит|стоимост|цен[аыу]|брони|скид|оплат|giá|bao nhiêu|đặt\s+(?:tour|bàn|chỗ)|tiền cọc|thanh toán/iu.test(q)))match=false;
   }
   if(match)out.push({id:r.id,text:r[lang].slice(0,650),source:r.source.slice(0,300),checked:r.checked,reviewBy:r.reviewBy});
  }
