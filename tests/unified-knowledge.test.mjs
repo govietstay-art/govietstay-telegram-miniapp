@@ -8,7 +8,7 @@ const catalogSource=readFileSync(new URL("../service-catalog.js",import.meta.url
 const retrievalSource=readFileSync(new URL("../ai-first-retrieval.js",import.meta.url),"utf8");
 const htmlSource=readFileSync(new URL("../index.html",import.meta.url),"utf8");
 const results=await (async()=>{
-const stripped=source.replace(/^import .+;\s*$/gm,"").replace("export default async function handler","async function handler");
+const stripped=source.replace(/^import .+;\s*$/gm,"").replace("export default async function handler","async function handler").replace("export function offlineTelegramReview","function offlineTelegramReview");
 const make=new Function("process","fetch","console","globalThis","AbortSignal","Date",stripped+"\nreturn {handler,parseTravelDate,normalize,knowledge:GVS_PUBLIC_LOCAL,formatConsultantText,consultAI,trip:GVS_TRIP_CONTEXT,detectLanguage};");
 let results=[];
 function check(name,ok,extra){results.push({name,ok:Boolean(ok),...(ok?{}:{extra})});}
@@ -20,7 +20,7 @@ let i,x;
 i=instance({VERCEL_ENV:"preview"});x=await invoke(i,"POST",{});check("missing preview secret fails closed",x.status===403&&x.calls.length===0,x);
 i=instance({TELEGRAM_WEBHOOK_SECRET:"mock-secret"});x=await invoke(i,"POST",{});check("missing header blocked",x.status===403&&x.calls.length===0,x);
 x=await invoke(i,"POST",{"x-telegram-bot-api-secret-token":"wrong"});check("wrong header blocked",x.status===403&&x.calls.length===0,x);
-x=await invoke(i,"GET");check("health reports owner memory and no runtime claim",x.status===200&&x.body.owner_trip_memory==="supabase_oidc_pilot"&&x.body.local_knowledge_release==="20261206-unified-v1"&&x.body.ai_runtime_verified===false&&x.calls.length===0,x);
+x=await invoke(i,"GET");check("health reports owner memory and no runtime claim",x.status===200&&x.body.owner_trip_memory==="supabase_oidc_pilot"&&x.body.local_knowledge_release==="20261215-dining-v3"&&x.body.ai_runtime_verified===false&&x.calls.length===0,x);
 for(const [q,lang,expected] of [["Where is LOTTE MART in Da Nang?","en","P2-S3-010"],["Где супермаркет в Нячанге?","ru","P2-S3-009"],["Siêu thị ở Hà Nội","vi","P2-S3-013"],["How to order food with GrabFood?","en","P2-S3-008"],["Where can I buy Viettel tourist SIM?","en","P2-S4-020"]]){let hit=i.knowledge.lookupLocalKnowledge(q,lang,now);check("local "+lang+" "+expected,hit?.id===expected,hit?.id)}
 for(const [q,lang,id] of [["What should I wear to a temple?","en","p3-temple-dress"],["Нужно ли оставлять чаевые?","ru","p3-tipping"],["Tôi ăn chay","vi","p3-vegetarian"]]){let hit=i.knowledge.lookupDailyCulture(q,lang,now);check("culture "+id,hit?.id===id,hit?.id);check("expired "+id,!i.knowledge.lookupDailyCulture(q,lang,expired))}
 check("no ambiguous city",!i.knowledge.lookupLocalKnowledge("supermarket in Da Nang or Hanoi","en",now));
@@ -311,6 +311,29 @@ check("live feedback independent travel retains Phu Quoc",independent.body?.acti
 const switched=await invoke(liveFixture,"POST",ownerHeaders,"À mà ở Đà Nẵng ăn mì Quảng ở đâu ngon?",12345,"private",905);
 check("live feedback new city overrides destination",switched.body?.action==="ai_first_answer"&&liveFixture.aiInputs.at(-1)?.trip_context?.destination==="Da Nang",switched);
 check("company policy rules present",aiFirstSource.includes("approved company catalog")&&aiFirstSource.includes("complimentary eSIM"));
+
+const dt=Date.parse("2026-12-15T07:45:00Z"),de=Date.parse("2027-03-09T00:00:00Z"),dc={};
+new Function("globalThis",sharedSource)(dc);new Function("globalThis",retrievalSource)(dc);
+const dm=dc.GVS_SHARED_KNOWLEDGE,di="p4-dn-ordering-practical",dr=dm.records.find(x=>x.id===di),dl=instance({}).knowledge;
+const retrieveDining=(question,lang,records=dm.records,version=dm.version,now=dt)=>dc.GVS_AI_RETRIEVAL.retrieve({question,lang,records,version,now});
+for(const [lang,q,want] of [["en","How do I order seafood in Da Nang?",true],["ru","Как заказать морепродукты в Да Нанге?",true],["vi","Cách gọi hải sản ở Đà Nẵng?",true],["en","How do I order seafood in Da Nang or Hanoi?",false],["ru","Сколько стоит заказать морепродукты в Дананге?",false],["vi","Cách gọi hải sản ở Đà Nẵng? Đặt bàn giúp tôi",false],["en","How do I order seafood in Da Nang with shellfish allergy?",false],["en","How do I order seafood in Hanoi?",false]]){
+ check("combined Bot dining "+q,(dl.lookupDailyCulture(q,lang,dt)?.id===di)===want);
+ check("combined AI dining "+q,retrieveDining(q,lang).some(x=>x.id===di)===want);
+}
+const dq="How do I order seafood in Da Nang?",df={...dr,en:"Synthetic unapproved text"};
+check("combined manifest 11 records",dm.records.length===11);
+check("combined manifest frozen",Object.isFrozen(dm)&&Object.isFrozen(dm.records)&&Object.isFrozen(dr));
+check("combined forged record rejected",retrieveDining(dq,"en",[df]).length===0);
+check("combined wrong release rejected",retrieveDining(dq,"en",dm.records,"wrong").length===0);
+check("combined duplicate article rejected",retrieveDining(dq,"en",[dr,df]).length===0);
+check("combined expired AI rejected",retrieveDining(dq,"en",dm.records,dm.version,de).length===0);
+const dg=dc.GVS_MERGE_GUIDES([],dm,dt).find(x=>x.id===di);
+check("combined guide provenance",dg?.sharedVersion===dm.version&&dg?.source===dr.source&&dg?.sourceIds?.[0]===di);
+check("combined guide exact text",dg?.r?.[0]===dr.ru&&dg?.e?.[0]===dr.en);
+check("combined guide forged rejected",!dc.GVS_MERGE_GUIDES([],{records:[df],version:dm.version},dt).some(x=>x.id===di));
+check("combined guide expired rejected",!dc.GVS_MERGE_GUIDES([],dm,de).some(x=>x.id===di));
+check("combined guide stale rejected",!dc.GVS_MERGE_GUIDES([dg],{records:[],version:"wrong"},dt).some(x=>x.id===di));
+
 return results;
 })();
 for(const r of results)test(r.name,()=>assert.equal(r.ok,true,JSON.stringify(r.extra)));

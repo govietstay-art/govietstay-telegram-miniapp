@@ -14,7 +14,7 @@ const shared=globalThis.GVS_SHARED_KNOWLEDGE;
 const records=(shared?.records||[]).filter(x=>x.kind==="local");
 
 const normalize=q=>String(q||"").normalize("NFC").toLowerCase().replace(/ё/g,"е").trim();
-const cityRules=[["nt",/nha trang|nhatrang|нячанг/],["dn",/da nang|danang|дананг|đà nẵng/],["mn",/mui ne|muine|муйн|фантьет|phan thiet|mũi né|phan thiết/],["sg",/saigon|sai gon|ho chi minh|hcmc|сайгон|хошимин|сài gòn|hồ chí minh/],["hn",/hanoi|ha noi|ханой|ханое|hà nội/],["pq",/phu quoc|фукуок|phú quốc/],["ha",/hoi an|хойан|hội an/],["hue",/\bhue\b|хюэ|huế/],["ht",/ho tram|hồ tràm|хочам/]];
+const cityRules=[["nt",/nha trang|nhatrang|нячанг/],["dn",/da\s*nang|да\s*нанг|đà nẵng/],["mn",/mui ne|muine|муйн|фантьет|phan thiet|mũi né|phan thiết/],["sg",/saigon|sai gon|ho chi minh|hcmc|сайгон|хошимин|сài gòn|hồ chí minh/],["hn",/hanoi|ha noi|ханой|ханое|hà nội/],["pq",/phu quoc|фукуок|phú quốc/],["ha",/hoi an|хойан|hội an/],["hue",/\bhue\b|хюэ|huế/],["ht",/ho tram|hồ tràm|хочам/]];
 const groups=[["supermarket",/supermarket|hypermarket|grocery|groceries|lot te mart|lotte mart|супермаркет|гипермаркет|продуктов|где купить продукт|mua thực phẩm|siêu thị/],["food_delivery",/food delivery|order food|grabfood|доставк[аиу].*ед[ыу]|заказать еду|giao đồ ăn|đặt đồ ăn/],["sim",/\besim\b|\bsim\b|сим-карт|симкарт|viettel|sim du lịch/]];
 const excluded=/https?:|www\.|@|[\d]{5,}|passport number|credit card|password|card number|otp\b|emergency|visa|medical|refund|discount|price|how much|cost|free|booking|pay for|card fee|atm|withdraw|виза|паспортные данные|парол|срочно|врач|возврат|скид|цен[аыу]|сколько стоит|бесплат|брони|банкомат|hộ chiếu|mật khẩu|khẩn cấp|bác sĩ|hoàn tiền|giá|bao nhiêu|miễn phí|đặt tour|tiền cọc|rút tiền/i;
 function lookupLocalKnowledge(q,locale,now=Date.now()){
@@ -38,13 +38,14 @@ const daily=(shared?.records||[]).filter(x=>x.kind==="culture"&&x.status==="sour
 
 function lookupDailyCulture(q,lang,now=Date.now()){
  if(typeof q!=="string"||q.length<5||q.length>500||!["en","ru","vi"].includes(lang)||q.startsWith("/")||/https?:|@|\d{5,}|password|passport|visa|emergency|allerg|anaphyl|allergy|аллерг|dị ứng|виза|паспорт|hộ chiếu|khẩn cấp|refund|booking|deposit|discount|price|how much|стоимост|цен[аыу]|скид|оплат|брони|giá|bao nhiêu|tiền cọc|thanh toán/i.test(q))return null;
- const n=q.normalize("NFC").toLowerCase().replace(/ё/g,"е");
+ if(!Number.isFinite(now)||/\b(?:cost|book|reserve)\b|сколько\s+стоит|заброниров|đặt\s+(?:tour|bàn|chỗ)/iu.test(q))return null;
+ const n=normalize(q),cities=cityRules.filter(([,r])=>r.test(n)).map(([id])=>id);
  const matches=daily.filter(row=>{try{return typeof row.match==="string"&&row.match.length<=1000&&new RegExp(row.match,"i").test(n)}catch{return false}}).map(row=>[row.id]);
  if(matches.length!==1)return null;
  // Do not substitute general culture for a concrete venue/medical recommendation.
  if(/where.*(?:restaurant|cafe)|nearest|near me|recommend.*restaurant|где.*ресторан|ближайш|quán nào|gần tôi|ở đâu.*quán/i.test(n))return null;
  const today=new Date(now+7*3600000).toISOString().slice(0,10),r=daily.find(x=>x.id===matches[0][0]&&today>=x.checked&&today<x.reviewBy);
- if(!r)return null;
+ if(!r||(r.city&&r.city!=="national"&&(cities.length!==1||cities[0]!==r.city)))return null;
  return {id:r.id,text:r[lang].trim()+"\n\n"+({en:"Source",ru:"Источник",vi:"Nguồn"}[lang])+": "+r.source};
 }
 return Object.freeze({lookupLocalKnowledge,lookupDailyCulture});
