@@ -104,7 +104,7 @@ for(const [lang,question] of [
  new Function("globalThis",shared.slice(shared.indexOf("(() => {")))(scope);
  for(const filename of ["ai-first-core.js","consultant.js","service-catalog.js","ai-first-retrieval.js"])
   new Function("globalThis",read(filename))(scope);
- const src=read("api/telegram.js").replace('console.error("GoVietStay Assistant V8 webhook error");',"throw error;").replace(/^import .+;\s*$/gm,"").replace("export default async function handler","async function handler");
+ const src=read("api/telegram.js").replace('console.error("GoVietStay Assistant V8 webhook error");',"throw error;").replace(/^import .+;\s*$/gm,"").replace("export default async function handler","async function handler").replace("export function offlineTelegramReview","function offlineTelegramReview");
  const sent=[];
  const fetcher=async(url,opts)=>{
   if(String(url)==="https://api.telegram.org/botmock/sendChatAction")return {ok:true,json:async()=>({ok:true})};
