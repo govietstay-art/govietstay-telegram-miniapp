@@ -85,3 +85,19 @@ test("normal replies keep useful travel advice and requested staff support",asyn
   assert.equal(r.ok,true,lang+":"+reply);
  }
 });
+
+test("explicit standalone stop never reserves quota or invokes provider",async()=>{
+ for(const [lang,text] of [["en","Please stop messaging me."],["ru","Не пишите мне больше."],["vi","Đừng nhắn tin cho tôi nữa."],["en","/stop"]]){
+  const r=await core.respond({...base,text,lang,reserve:async()=>assert.fail("quota"),fetcher:async()=>assert.fail("provider")});
+  assert.equal(r.reason,"suppress_followup");
+ }
+});
+test("ordinary refusal and questions about stopping are not suppressed",()=>{
+ for(const q of ["No thanks","I don't want a tour, where can I eat?","How do I stop messaging you?","Я не хочу экскурсию","Tôi không cần tour"])assert.equal(core.stopRequested(q),false);
+});
+test("only standalone unambiguous quoted warning is exempt from pressure guard",async()=>{
+ for(const [lang,reply,want] of [["en",'Avoid sellers who say "act fast".',true],["ru",'Избегайте продавцов, которые говорят «успейте».',true],["vi",'Tránh người bán nói "chốt sớm".',true],["en",'Avoid sellers who say "act fast". Only two slots left.',false],["en",'"Act fast."',false]]){
+  const r=await core.respond({...base,lang,fetcher:async()=>({ok:true,json:async()=>({status:"completed",output:[{type:"message",content:[{type:"output_text",text:reply}]}]})})});
+  assert.equal(r.ok,want,reply);
+ }
+});

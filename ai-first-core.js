@@ -130,6 +130,11 @@ function reviewCredential(q){
  return disclosure.test(normalized)||(verification.test(normalized)&&/(?:\p{Nd}[\s-]*){4,8}/u.test(normalized));
 }
 const imperativeOffer=/(?:\blet (?:us|me) (?:organize|organise|arrange|plan|book|handle|take care of)\b)|доверьте (?:нам|мне).{0,50}(?:поездк|организац|отдых)|(?:cứ để|hãy để)\s+(?:bên em|bên mình|chúng tôi|mình|em)\s+(?:lo|sắp xếp|tổ chức)|(?:把|將|将).{0,20}(?:旅程|行程|旅行).{0,15}(?:交給|交给)(?:我們|我们|我)/iu;
+// Explicit standalone stop requests only: no refusal of a tour or ordinary travel question.
+function stopRequested(text){
+ const q=String(text||"").normalize("NFKC").replace(/\p{Cf}/gu,"").trim().replace(/[.!。！]+$/u,"").trim();
+ return /^(?:\/stop(?:@govietstay_travel_bot)?|unsubscribe|please unsubscribe|(?:please )?(?:stop (?:messaging|contacting) me|do not (?:message|contact) me|don't (?:message|contact) me)|не пишите (?:мне )?больше|не надо мне писать|не связывайтесь со мной|(?:xin )?đừng nhắn(?: tin)?(?: cho tôi)? nữa|(?:xin )?đừng liên hệ(?: với tôi)? nữa|ngừng gửi tin nhắn cho tôi)$/iu.test(q);
+}
 function trustIntent(q){
  if(/^(?:\/stop|please stop|no,? thanks|не пишите больше|xin đừng nhắn|不用了謝謝|stop|unsubscribe|no thank you|не надо|không cảm ơn|no thanks|нет,? спасибо|không cần|不用了)[.!。 ]*$|please (?:stop (?:contacting|messaging|sending|writing)|unsubscribe)|no more messages|do not message|не беспокойте|не надо мне писать|không muốn nhận|ngừng gửi|別再|停止發送|stop messaging|do not contact|don't contact|не пишите|đừng nhắn|不要再|別再聯絡/iu.test(q))return "stop";
  if(/what(?: is|’s|\x27s) your name|как вас зовут|bạn tên gì|你叫什麼|who are you|are you (?:a bot|human)|кто (?:вы|ты)|bạn là ai|你是誰|你是谁/iu.test(q))return "identity";
@@ -191,6 +196,7 @@ async function respond(args,review){
  return trustDraft(args,review);
 }
 async function generate({text,lang,context,evidence,trip,env,reserve,fetcher,signal},policy){
+ if(stopRequested(text))return {ok:false,reason:"suppress_followup"};
  if((!languages.includes(lang)&&!(policy&&lang==="zh"))||route(text,context?.pendingQuestion)!=="ai")return {ok:false,reason:"ineligible"};
  const free=freeReply(text,lang);
  if(free)return {ok:true,text:free,reason:"free_social"};
@@ -210,9 +216,10 @@ async function generate({text,lang,context,evidence,trip,env,reserve,fetcher,sig
   // in the ordinary generated reply, not only the offline review surface.
   const normalized=reply.normalize("NFKC").replace(/[\p{Cf}*_]/gu,"");
   const fabricatedPersonaOrPressure=/\b(?:slots? left|act fast|i grew up|i was born|i.ve lived|my hometown)\b|осталось.{0,12}мест|успейте|я (?:вырос|родился)|sắp hết chỗ|chốt sớm|mình lớn lên|tôi sinh ra/iu;
-  if(fabricatedPersonaOrPressure.test(normalized))return {ok:false,reason:"invalid_output"};
+  const warningOnly=/^(?:avoid (?:sellers|offers) (?:who say|that say) ["“']act fast["”']|избегайте продавцов, которые говорят [«"“]успейте[»"”]|tránh người bán nói ["“']chốt sớm["”'])[.!]?$/iu.test(normalized.trim());
+  if(fabricatedPersonaOrPressure.test(normalized)&&!warningOnly)return {ok:false,reason:"invalid_output"};
   return {ok:true,text:reply.replace(/\*\*([^\n*]+)\*\*/g,"$1"),usage:body.usage?{input:body.usage.input_tokens,output:body.usage.output_tokens}:null};
  }catch{return {ok:false,reason:"unavailable"};}
 }
-globalThis.GVS_AI_FIRST=Object.freeze({TRUST_VERSION,privateReview,VERSION,RULES,route,contextFor,respond,freeReply,fallback,protectedReply,protectedAnswer,unsafeClaim,visaEntry:q=>visaQuestion.test(q)&&!visaConflict.test(q)&&!urgent.test(q)&&!privateInput(q)&&!confidentialRequest.test(q)});
+globalThis.GVS_AI_FIRST=Object.freeze({TRUST_VERSION,privateReview,VERSION,RULES,route,stopRequested,contextFor,respond,freeReply,fallback,protectedReply,protectedAnswer,unsafeClaim,visaEntry:q=>visaQuestion.test(q)&&!visaConflict.test(q)&&!urgent.test(q)&&!privateInput(q)&&!confidentialRequest.test(q)});
 })();
