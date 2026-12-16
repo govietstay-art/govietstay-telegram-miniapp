@@ -510,10 +510,14 @@ test("7. Runner security: exact origin & path (no wildcard supabase.co, no query
       ok: true,
       text: async () =>
         JSON.stringify({
+          schemaVersion: "gvs-learning-source-rehearsal-v1",
+          mode: "read_only_rehearsal",
           snapshotComplete: false,
           allowEmptySnapshot: false,
           researchRecords: [REAL_FIXTURE_P2_S3_010, REAL_FIXTURE_P2_S3_008],
-          lessonBundles: []
+          lessonBundles: [],
+          revokedIds: [],
+          candidateCount: 2
         })
     })
   });
@@ -572,4 +576,28 @@ test("10. conflicting approved candidate cannot resurrect an explicitly revoked 
 test("11. No live transport, no missing path allowlist", async()=>{
   assert.throws(()=>assertTrustedHttpsUrl("https://example.org/export",["https://example.org"],[]),/Untrusted endpoint path/);
   await assert.rejects(()=>runDailySync(),/Live Learning Engine transport disabled/);
+});
+
+
+test("12. Reject malformed, destructive or inconsistent source envelopes before reading or writing the manifest", async()=>{
+  const malformed = [
+    {...sourcePayload,schemaVersion:undefined},
+    {...sourcePayload,mode:"live"},
+    {...sourcePayload,snapshotComplete:true},
+    {...sourcePayload,allowEmptySnapshot:true},
+    {...sourcePayload,candidateCount:1},
+    {...sourcePayload,revokedIds:["P2-S3-010"]},
+    {...sourcePayload,lessonBundles:[{}]},
+    {...sourcePayload,unexpectedPrivateData:"synthetic"},
+    {...sourcePayload,revokedIds:undefined}
+  ];
+  for(const payload of malformed){
+    let reads=0,writes=0,outputs=0;
+    await assert.rejects(()=>runDailySync({
+      exportUrl:"https://example.org/export",exportToken:"synthetic",allowedOrigins:["https://example.org"],allowedPaths:["/export"],now:NOW,
+      readFile:()=>{reads++;return actualSource},writeFile:()=>{writes++},emitOutput:()=>{outputs++},
+      fetcher:async()=>new Response(JSON.stringify(payload))
+    }),/Invalid read-only pilot source contract/);
+    assert.equal(reads,0);assert.equal(writes,0);assert.equal(outputs,0);
+  }
 });
