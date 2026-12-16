@@ -1,0 +1,28 @@
+name: Central Intelligence native regression
+on:
+  push:
+    branches:
+      - feature/chatgpt/ci-unified-knowledge-integration
+  pull_request:
+    branches:
+      - feature/chatgpt/customer-trust-9
+permissions:
+  contents: read
+jobs:
+  native-integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Record tested revision
+        run: |
+          git rev-parse HEAD
+          node --version
+      - name: Native offline integration regression
+        run: node --test tests/unified-knowledge.test.mjs tests/reviewed-correction.test.mjs tests/ai-first-core.test.mjs
