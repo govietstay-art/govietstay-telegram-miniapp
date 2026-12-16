@@ -63,3 +63,25 @@ for(const text of ["Вы ошиблись с датой","No, that's wrong","Э�
   assert.equal(Object.keys(result).length,6);
  });
 }
+
+for(const [text,expected] of [
+ ["你弄錯日期了","negative_feedback"],
+ ["你弄错日期了","negative_feedback"],
+ ["您把日期弄錯了。","negative_feedback"],
+ ["你记错时间了","negative_feedback"],
+ ["您說錯時間了！","negative_feedback"],
+ ["你沒有弄錯日期","statement"],
+ ["你没有弄错日期","statement"],
+ ["你弄錯日期了嗎？","question"],
+ ["如果你弄錯日期了","statement"],
+ ["他說你弄錯日期了","statement"],
+ ["「你弄錯日期了」","statement"],
+ ["可以只安排司機嗎？","question"],
+ ["謝謝","statement"]
+])test("ZH narrow date correction "+text,()=>{
+ const result=sandbox({}).engine.classifyLearning({...synthetic,language:"zh",topic:"booking",text});
+ assert.equal(result.kind,expected);
+ assert.equal(result.priority,expected==="negative_feedback"?"review":"observe");
+ assert.equal(result.language,"other");
+ assert.equal(Object.keys(result).length,6);
+});
