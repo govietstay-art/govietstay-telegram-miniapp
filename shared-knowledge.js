@@ -1,6 +1,6 @@
 // Public, source-checked knowledge data only. Shared by the Bot and Mini App. No personal data.
 globalThis.GVS_SHARED_KNOWLEDGE = {
-  "version": "20261215-dining-v3",
+  "version": "20261216-sync-a1262431",
   "records": [
     {
       "id": "P2-S3-009",
@@ -31,7 +31,7 @@ globalThis.GVS_SHARED_KNOWLEDGE = {
       "vi": "LOTTE MART Đà Nẵng: 06 Nại Nam.",
       "en": "LOTTE MART Da Nang: 6 Nại Nam.",
       "ru": "LOTTE MART Da Nang: Nại Nam, 6.",
-      "checked": "2026-12-06",
+      "checked": "2026-12-04",
       "reviewBy": "2027-01-05",
       "status": "source_checked_adaptation",
       "kind": "local",
@@ -112,7 +112,7 @@ globalThis.GVS_SHARED_KNOWLEDGE = {
       "city": "national",
       "category": "food_delivery",
       "source": "https://www.grab.com/vn/en/food/",
-      "checked": "2026-12-06",
+      "checked": "2026-12-04",
       "reviewBy": "2027-01-05",
       "status": "source_checked_adaptation",
       "en": "Open Grab, choose Food and enter your delivery address. The app shows restaurants serving that address. Check available payment methods at checkout; cash on delivery is an option where offered.",
@@ -124,7 +124,7 @@ globalThis.GVS_SHARED_KNOWLEDGE = {
       "title": {
         "en": "How to order food delivery in Vietnam?",
         "ru": "Как заказать доставку еды во Вьетнаме?",
-        "vi": "Mở Grab, chọn Food và nhập địa chỉ giao hàng. Ứng dụng hiển thị quán phục vụ địa chỉ đó. Kiểm tra cách thanh toán khi đặt; có thể chọn tiền mặt nếu ứng dụng hỗ trợ."
+        "vi": "Cách đặt đồ ăn giao tận nơi tại Việt Nam"
       },
       "keys": "Как заказать доставку еды во Вьетнаме? How to order food delivery in Vietnam? food_delivery GrabFood food delivery доставка еды giao đồ ăn"
     },
