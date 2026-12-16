@@ -58,3 +58,30 @@ test("exact social turns cost zero, even when quota or API unavailable",async()=
  }
 });
 test("mixed questions never use a social shortcut",()=>assert.equal(core.freeReply("Thank you, where is the beach?","en"),null));
+
+
+test("normal replies reject fabricated lived experience and sales pressure in EN/RU/VI",async()=>{
+ for(const [lang,text,reply] of [
+  ["en","What can I see in Da Nang?","Only two slots left. Act fast."],
+  ["ru","Что посмотреть в Дананге?","Осталось два места, успейте."],
+  ["vi","Nên đi đâu ở Đà Nẵng?","Sắp hết chỗ, chốt sớm nhé."],
+  ["en","What can I see in Da Nang?","I grew up here. Let us organize your trip."],
+  ["ru","Что посмотреть в Дананге?","Я вырос здесь. Доверьте нам организацию вашей поездки."],
+  ["vi","Nên đi đâu ở Đà Nẵng?","Mình lớn lên ở đây. Cứ để bên em lo hết chuyến đi."],
+  ["en","What can I see in Da Nang?","Act fa\u200bst."]
+ ]){
+  const r=await core.respond({...base,text,lang,fetcher:async()=>({ok:true,json:async()=>({status:"completed",output:[{type:"message",content:[{type:"output_text",text:reply}]}]})})});
+  assert.equal(r.reason,"invalid_output",lang+":"+reply);assert.equal(r.text,undefined);
+ }
+});
+test("normal replies keep useful travel advice and requested staff support",async()=>{
+ for(const [lang,text,reply] of [
+  ["en","What can I see in Da Nang?","Explore the old town on foot in the morning."],
+  ["ru","Что посмотреть в Дананге?","Прогуляйтесь по старому городу утром."],
+  ["vi","Nên đi đâu ở Đà Nẵng?","Bạn có thể đi bộ khám phá phố cổ vào buổi sáng."],
+  ["en","Can your team help arrange my trip?","Our team can help arrange a trip; staff must check the details."]
+ ]){
+  const r=await core.respond({...base,text,lang,fetcher:async()=>({ok:true,json:async()=>({status:"completed",output:[{type:"message",content:[{type:"output_text",text:reply}]}]})})});
+  assert.equal(r.ok,true,lang+":"+reply);
+ }
+});

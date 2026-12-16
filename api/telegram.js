@@ -124,6 +124,13 @@ async function guestStorage(identity,payload,scope){
  const env=process.env;
  const live=env.VERCEL_ENV==="production";
  const staging="https://chzwudzcocljcadlayus.supabase.co/functions/v1/gvs-guest-ai-session";
+ // Staging accepts only the two documented synthetic SQL fixtures.
+ function fixtureFacts(f){
+  return f!==null&&typeof f==="object"&&!Array.isArray(f)&&
+   Object.keys(f).length===4&&["destination","days","party","preferences"].every(k=>Object.hasOwn(f,k))&&
+   ["Da Nang","Hanoi"].includes(f.destination)&&f.days===2&&f.party==="solo"&&
+   Array.isArray(f.preferences)&&f.preferences.length===0;
+ }
  const endpoint=live?"https://vscffgnxaexestnayvae.supabase.co/functions/v1/gvs-guest-ai-session":staging;
  // Only a private runner may supply a verified synthetic subject. The public
  // webhook cannot opt in via body, headers or query. Edge must verify JWT independently.
@@ -133,14 +140,42 @@ async function guestStorage(identity,payload,scope){
     scope?.verified!==true||scope.subject!=="ci-guest-a"&&scope.subject!=="ci-guest-b"||
     scope.token!==identity||scope.expires<=Date.now()||!Number.isSafeInteger(scope.expires)||
     !["load","on","off","clear","grant","revoke","save"].includes(payload?.op)||
-    Object.keys(payload).some(k=>!["op","expected","epoch","update","facts"].includes(k)))return {ok:false};
+    Object.keys(payload).some(k=>!["op","expected","epoch","update","facts"].includes(k))||
+    (payload.op==="load"&&Object.keys(payload).length!==1)||
+    (payload.op==="save"?!fixtureFacts(payload.facts):Object.hasOwn(payload,"facts"))||
+    (payload.op!=="load"&&(!Number.isSafeInteger(payload.expected)||payload.expected<0||payload.expected>=Number.MAX_SAFE_INTEGER||
+      !Number.isSafeInteger(payload.epoch)||payload.epoch<0||payload.epoch>=Number.MAX_SAFE_INTEGER||
+      !Number.isSafeInteger(payload.update)||payload.update<0)))return {ok:false};
  }
  if(!identityPresent(identity))return {ok:false};
  try{
   const r=await fetch(endpoint,{method:"POST",headers:{Authorization:"Bearer "+identity,"Content-Type":"application/json"},body:JSON.stringify(payload),redirect:"error",signal:AbortSignal.timeout(4500)});
   if(!r.ok||(!live&&(r.redirected||r.url!==endpoint)))return {ok:false};
   const b=await r.json();
-  if(!live&&(!Number.isSafeInteger(b?.epoch)||b.epoch<0||b.subject!==scope.subject))return {ok:false};
+  if(!live){
+   // A delayed response must not outlive the verified fixture authority.
+   if(scope.expires<=Date.now()||!Number.isSafeInteger(b?.epoch)||b.epoch<0||b.subject!==scope.subject||
+      b.ok!==true||typeof b.enabled!=="boolean"||typeof b.learning_consent!=="boolean"||
+      (b.facts!==null&&!fixtureFacts(b.facts))||
+      (!b.enabled&&(b.learning_consent||b.facts!==null))||
+      Object.keys(b).some(k=>!["ok","version","epoch","subject","enabled","learning_consent","facts"].includes(k)))return {ok:false};
+   if(payload.op!=="load"){
+    const expectedEpoch=payload.epoch+(payload.op==="save"?0:1);
+    if(!Number.isSafeInteger(expectedEpoch)||!Number.isSafeInteger(payload.expected)||
+       b.epoch!==expectedEpoch||b.version!==payload.expected+1)return {ok:false};
+    // Mirror the existing staging SQL transition contract; a valid revision
+    // alone cannot prove that the requested consent transition took effect.
+    if(payload.op==="save"){
+     if(!b.enabled||!fixtureFacts(b.facts)||b.facts.destination!==payload.facts.destination)return {ok:false};
+    }else{
+     if(b.facts!==null)return {ok:false};
+     if(payload.op==="on"&&(!b.enabled||b.learning_consent))return {ok:false};
+     if(payload.op==="off"&&(b.enabled||b.learning_consent))return {ok:false};
+     if(payload.op==="grant"&&(!b.enabled||!b.learning_consent))return {ok:false};
+     if(["clear","revoke"].includes(payload.op)&&b.learning_consent)return {ok:false};
+    }
+   }
+  }
   return b?.ok===true&&Number.isSafeInteger(b.version)&&b.version>=0?b:{ok:false};
  }catch{return {ok:false};}
 }
@@ -302,6 +337,34 @@ if (!BOT_TOKEN) {
 const TELEGRAM_API = `https://api.telegram.org/bot${BOT_TOKEN}`;
 const MINI_APP_URL = "https://project-e3jce.vercel.app";
 const WHATSAPP_URL = "https://wa.me/84937762607";
+
+// Both paths use the same core entry. The webhook never supplies a review key.
+async function telegramAnswer(args,review){
+  const result=await globalThis.GVS_AI_FIRST.respond(args,review);
+  if(!result.reviewOnly)return result;
+  if(result.ok&&result.intent==="contact"){
+    return {...result,text:result.text+" WhatsApp "+WHATSAPP_URL};
+  }
+  return result;
+}
+
+// Importable by Node tests only. No HTTP route, credentials, typing, persistence or transport.
+// Model a permitted private Telegram fixture. Never use guest fields to grant permissions.
+export function offlineTelegramReview(mock,now){
+  const core=globalThis.GVS_AI_FIRST;
+  const key=core.privateReview(mock,now);
+  if(!key)return null;
+  return async function review(turn){
+    if(!turn||Object.keys(turn).some(k=>!["text","lang"].includes(k))||
+       typeof turn.text!=="string"||typeof turn.lang!=="string"){
+      return {ok:false,reviewOnly:true,reason:"unsupported"};
+    }
+    const {text,lang}=turn;
+    const result=await telegramAnswer({text,lang},key);
+    if(!result.reviewOnly)throw new Error("Review isolation failure");
+    return result;
+  };
+}
 const BOT_USERNAME = "govietstay_travel_bot";
 
 const CONTEXT_TTL = 6 * 60 * 60 * 1000;
@@ -2610,7 +2673,7 @@ export default async function handler(req, res) {
           aiCatalogUsed=catalogEvidence.length>0;
           const evidence=[...catalogEvidence.slice(0,2),...localEvidence].slice(0,3);
           await sendTyping(chatId);
-          output=await core.respond({text:rawText,lang,context:aiFirstPriorContext,evidence,trip:aiTripFacts,
+          output=await telegramAnswer({text:rawText,lang,context:aiFirstPriorContext,evidence,trip:aiTripFacts,
             env:process.env,fetcher:fetch,signal:AbortSignal.timeout(12000),
             reserve:async()=>{
               if(eligibleOwner)return reserveSupabaseQuota(guestIdentity,update.update_id);
@@ -2619,6 +2682,7 @@ export default async function handler(req, res) {
               return aiGuestReservation.ok===true;
             }});
         }
+        if(output.reviewOnly)return res.status(200).json({ok:true,action:"held_for_review"});
         const action=turnRoute==="protected"?"ai_first_protected":output.ok?"ai_first_answer":"ai_first_unavailable";
         // Keep a booking draft intact while answering a separate question.
         // Do not enrich or score the draft with unrelated text.
