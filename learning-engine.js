@@ -13,8 +13,11 @@ function classifyLearning(input){
  // Suppress only the negated fragment, not a later explicit correction.
  const feedback=q.replace(/(?:^|[^\p{L}])(?:не (?:неверно|неправильно|ошибка)|not (?:incorrect|inaccurate|wrong)|không (?:sai|nhầm))(?!\p{L})/gu," ");
  const correction=/(?:^|[^\p{L}])(?:вы ошиблись|это не так|no,\s*that[’']s wrong|not correct|incorrect|inaccurate|wrong answer|not helpful|does not answer|you (?:mixed up|got .{1,30} wrong)|неверно|неправильно|это ошибка|вы перепутали|не помог\p{L}*|не ответ\p{L}*|sai rồi|không đúng|bạn nhầm|nhầm ngày)(?!\p{L})/u;
+ // Narrow Chinese date/time corrections; keep storage enums and six-field payload unchanged.
+ // Whole-message assertion only: do not classify questions, quoted or negated phrases as corrections.
+ const zhCorrection=/^(?:(?:你|您)(?:弄|搞|[記记]|[說说]|[寫写])[錯错](?:了)?(?:日期|[時时][間间])(?:了)?|(?:你|您)把(?:日期|[時时][間间])(?:弄|搞|[記记]|[說说]|[寫写])[錯错]了)[。！!.\s]*$/u;
  const kind=q.startsWith("/")?"command":
-  correction.test(feedback)?"negative_feedback":
+  (correction.test(feedback)||zhCorrection.test(q))?"negative_feedback":
   /^(thanks|thank you|спасибо|благодарю|cảm ơn)[.! ]*$/.test(q)?"positive_feedback":
   /^(actually|in fact|just to let you know|на самом деле|к сведению|вообще-то|thực ra)(?!\p{L})/u.test(q)?"customer_information":
   /^(and|what about|how about|а|còn|nếu)\s/u.test(q)?"followup":
