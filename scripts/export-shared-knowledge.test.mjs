@@ -601,3 +601,52 @@ test("12. Reject malformed, destructive or inconsistent source envelopes before 
     assert.equal(reads,0);assert.equal(writes,0);assert.equal(outputs,0);
   }
 });
+
+
+// HTTP boundary tests use an injected read-only adapter, never live secrets.
+import { createLearningSourceHandler } from "./learning-source-handler.mjs";
+test("13. Read-only pilot HTTP boundary authenticates before any source access",async()=>{
+  let calls=0;
+  const token="a".repeat(43);
+  const readProjection=async()=>{calls++;return sourcePayload;};
+  const request=(method="GET",auth="Bearer "+token,query="")=>new Request("https://example.org/export"+query,{method,headers:{authorization:auth}});
+  const disabled=createLearningSourceHandler({token,readProjection});
+  assert.equal((await disabled(request())).status,503);
+  const handle=createLearningSourceHandler({token,readProjection,enabled:true,now:()=>NOW});
+  assert.equal((await handle(request("POST"))).status,405);
+  assert.equal((await handle(request("GET","Bearer "+"b".repeat(43)))).status,401);
+  assert.equal((await handle(request("GET",""))).status,401);
+  assert.equal((await handle(request("GET","Bearer "+token,"?audience=staff"))).status,400);
+  assert.equal(calls,0);
+  const response=await handle(request());
+  assert.equal(response.status,200);
+  assert.equal(response.headers.get("cache-control"),"no-store, private");
+  assert.deepEqual(await response.json(),sourcePayload);
+  assert.equal(calls,1);
+});
+test("14. Source HTTP boundary rejects private fields and unsafe state before response",async()=>{
+  const token="a".repeat(43);
+  const row=actual.records.find(x=>x.id==="P2-S3-010");
+  const {status,checked,reviewBy,...publicRow}=row;
+  const good={id:row.id,source_verified:checked,recheck_by:reviewBy,ru_review_needed:false,review_status:"approved",record:{...publicRow,audience:"public",contains_pii:false,author_staff_id:"synthetic-a",reviewer_staff_id:"synthetic-b"}};
+  const request=()=>new Request("https://example.org/export",{headers:{authorization:"Bearer "+token}});
+  for(const value of [{...good,guest_text:"synthetic"},{...good,review_status:"pending"},{...good,record:{...good.record,phone:"synthetic"}},{...good,record:{...good.record,audience:"staff"}},{...good,record:{...good.record,contains_pii:true}},{...good,record:{...good.record,reviewer_staff_id:"synthetic-a"}}]){
+    const handle=createLearningSourceHandler({token,enabled:true,now:()=>NOW,readProjection:async()=>({...sourcePayload,researchRecords:[value],candidateCount:1})});
+    const res=await handle(request());
+    assert.equal(res.status,503);
+    assert.deepEqual(await res.json(),{error:"source_unavailable"});
+  }
+  const valid=createLearningSourceHandler({token,enabled:true,now:()=>NOW,readProjection:async()=>({...sourcePayload,researchRecords:[good],candidateCount:1})});
+  const res=await valid(request());
+  assert.equal(res.status,200);
+  assert.equal((await res.json()).candidateCount,1);
+  const failing=createLearningSourceHandler({token,enabled:true,readProjection:async()=>{throw Error("private source details")}});
+  assert.deepEqual(await (await failing(request())).json(),{error:"source_unavailable"});
+});
+test("15. HTTP source to offline runner preserves actual manifest on observed empty source",async()=>{
+  const token="a".repeat(43);
+  const handle=createLearningSourceHandler({token,enabled:true,now:()=>NOW,readProjection:async()=>sourcePayload});
+  let writes=0;
+  const result=await runDailySync({exportUrl:"https://example.org/export",exportToken:token,allowedOrigins:["https://example.org"],allowedPaths:["/export"],now:NOW,readFile:()=>actualSource,writeFile:()=>{writes++},emitOutput:()=>{},fetcher:async(url,init)=>handle(new Request(url,init))});
+  assert.equal(result.changed,false);assert.equal(result.manifest.records.length,11);assert.equal(writes,0);
+});
