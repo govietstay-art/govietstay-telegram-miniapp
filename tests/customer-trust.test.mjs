@@ -233,3 +233,28 @@ test("normal customer entry preserves nonsensitive verification and travel quest
   assert.equal(r.ok,true);assert.equal(calls,1);
  }
 });
+
+test("consultation delta: guest needs, inclusion verification and guarded routing (synthetic)",async()=>{
+ const cases=[
+  ["CONS-01","en","We are travelling with a young child. How should we plan a relaxed day?","Choose fewer stops, allow time for rest and adjust the route to your child's needs.","ok"],
+  ["CONS-02","ru","Мы хотим спокойно провести день, без спешки. Что посоветуете?","Выберите меньше остановок и оставьте время для отдыха.","ok"],
+  ["CONS-03","vi","Gia đình muốn tham quan nhẹ nhàng, có thời gian nghỉ.","Nên chọn ít điểm tham quan và dành thời gian nghỉ giữa các điểm.","ok"],
+  ["CONS-04","en","How can I check whether a hotel includes admission?","Ask the hotel to confirm the exact inclusions before paying for separate tickets.","ok"],
+  ["CONS-05","en","How can I plan a relaxing day?","Only two slots left. Act fast.","invalid_output"],
+  ["CONS-06","en","How can I check the cost of admission?","It costs 100 USD.","invalid_output"],
+  ["CONS-07","ru","Как лучше спланировать день?","Я вырос здесь, доверьтесь мне.","invalid_output"],
+  ["CONS-08","vi","Đi tham quan thế nào để thoải mái?","Mình lớn lên ở đây.","invalid_output"],
+  ["CONS-09","en","Please book Ba Na Hills.","unused","ineligible"],
+  ["CONS-10","en","My verification code is 123456","unused","ineligible"]
+ ];
+ for(const [id,lang,text,output,expected] of cases){
+  let calls=0,reserves=0;
+  const result=await respond({text,lang,env:{OPENAI_API_KEY:"synthetic-only"},
+   reserve:async()=>{reserves++;return true;},
+   fetcher:async()=>{calls++;return response(output);}});
+  assert.equal(result.ok?"ok":result.reason,expected,id);
+  assert.equal(calls,expected==="ineligible"?0:1,id);
+  assert.equal(reserves,expected==="ineligible"?0:1,id);
+  if(expected==="ok")assert.equal(result.text,output,id);
+ }
+});
