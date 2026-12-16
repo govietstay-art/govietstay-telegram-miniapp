@@ -25,4 +25,4 @@ jobs:
           git rev-parse HEAD
           node --version
       - name: Native offline integration regression
-        run: node --test tests/unified-knowledge.test.mjs tests/reviewed-correction.test.mjs tests/ai-first-core.test.mjs
+        run: node --test tests/unified-knowledge.test.mjs tests/reviewed-correction.test.mjs tests/ai-first-core.test.mjs tests/customer-trust.test.mjs tests/stage-transport.test.mjs
