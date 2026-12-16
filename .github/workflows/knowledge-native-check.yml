@@ -1,0 +1,42 @@
+name: Knowledge native regression
+on:
+  push:
+    branches:
+      - research/shared-knowledge-20261209
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'shared-knowledge.js'
+      - 'ai-first-retrieval.js'
+      - 'ai-first-core.js'
+      - 'api/telegram.js'
+      - 'index.html'
+      - 'tests/unified-knowledge.test.mjs'
+      - 'tests/ai-first-core.test.mjs'
+      - '.github/workflows/knowledge-native-check.yml'
+permissions:
+  contents: read
+jobs:
+  native-knowledge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout candidate without persistent credentials
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Set up Node 24
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Record exact tested revision and runtime
+        run: |
+          git rev-parse HEAD
+          node --version
+      - name: Native mocked regression without service credentials
+        run: node --test tests/unified-knowledge.test.mjs tests/ai-first-core.test.mjs
+
+  # Secret-bearing Preview readback disabled for this unprotected candidate branch.
+  # Production/Preview runtime verification requires a reviewed protected release path.
