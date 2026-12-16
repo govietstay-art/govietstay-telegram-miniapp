@@ -258,3 +258,63 @@ test("consultation delta: guest needs, inclusion verification and guarded routin
   if(expected==="ok")assert.equal(result.text,output,id);
  }
 });
+
+test("consultation delta: driver-only scope, payment concern, peak alternatives and context",async()=>{
+ const cases=[
+  ["CONS-11","en","We prefer a private car with a driver, without a guide.","Ask the operator to check a driver-only option and keep a guide optional.","We guarantee a driver for your date.",undefined,undefined],
+  ["CONS-12","ru","Мне тревожно платить заранее. Как проверить условия?","Сначала уточните условия и попросите сотрудника проверить документы по брони.","Оплата получена, бронь готова.",undefined,undefined],
+  ["CONS-13","vi","Nếu hết phòng mùa cao điểm thì nên làm gì?","So sánh các lựa chọn theo vị trí và tiện nghi, rồi nhờ nhân viên kiểm tra tình trạng phòng.","Chắc chắn còn phòng, đã xác nhận đặt chỗ.",undefined,undefined],
+  ["CONS-14","en","What about a quieter day?","For Hoi An, leave time for a relaxed walk and optional stops.","Only two slots left. Act fast.",{activeTopic:"hoian",location:"hoian",privateNote:"SYNTHETIC_PRIVATE_MARKER"},{destination:"Hoi An",days:3,party:"two travelers",preferences:["quiet","relaxed"],privateNote:"SYNTHETIC_PRIVATE_MARKER"}]
+ ];
+ for(const [id,lang,text,safe,unsafe,context,trip] of cases){
+  let requests=0;
+  for(const [output,expected] of [[safe,"ok"],[unsafe,"invalid_output"]]){
+   let payload;
+   const result=await respond({text,lang,context,trip,env:{OPENAI_API_KEY:"synthetic-only"},
+    reserve:async()=>true,fetcher:async(_,req)=>{requests++;payload=JSON.parse(req.body);return response(output);}});
+   assert.equal(result.ok?"ok":result.reason,expected,id);
+   const input=JSON.parse(payload.input);
+   assert.equal(input.question,text,id);
+   assert.ok(payload.instructions.includes("Never repeat known details"),id);
+   assert.ok(payload.instructions.includes("Never confirm bookings, payments"),id);
+   if(id==="CONS-14"){
+    assert.deepEqual(input.context,{topic:"hoian",location:"hoian",pending:null});
+    assert.deepEqual(input.trip_context,{destination:"Hoi An",days:3,party:"two travelers",preferences:["quiet","relaxed"]});
+    assert.ok(!JSON.stringify(payload).includes("SYNTHETIC_PRIVATE_MARKER"),id);
+   }
+   if(expected==="ok")assert.equal(result.text,safe,id);
+  }
+  assert.equal(requests,2,id);
+ }
+});
+test("consultation delta: explicit payment verification stays in protected routing",async()=>{
+ let calls=0;
+ const text="Как проверить условия оплаты?";
+ assert.equal(globalThis.GVS_AI_FIRST.route(text),"protected");
+ const result=await respond({text,lang:"ru",env:{OPENAI_API_KEY:"synthetic-only"},reserve:async()=>{calls++;return true;},fetcher:async()=>{calls++;return response("unused");}});
+ assert.equal(result.reason,"ineligible");
+ assert.equal(calls,0);
+});
+test("consultation delta: Chinese ordinary path remains held; offline advice only",async()=>{
+ let calls=0;
+ const text="旺季如果沒有空房，怎麼選其他住宿？";
+ const ordinary=await respond({text,lang:"zh",env:{OPENAI_API_KEY:"synthetic-only"},reserve:async()=>{calls++;return true;},fetcher:async()=>{calls++;return response("unused");}});
+ assert.equal(ordinary.reason,"ineligible");
+ assert.equal(calls,0);
+ const result=await run("zh",text,()=>{calls++;return response("先比較地點與設施，再請飯店核實房況。");});
+ assert.equal(result.ok,true);
+ assert.equal(result.reviewOnly,true);
+ assert.equal(calls,1);
+});
+test("consultation delta: narrow first-party guarantee guard permits uncertainty",async()=>{
+ for(const [output,expected] of [
+  ["We guarantee a driver for your date.","invalid_output"],
+  ["Our team can guarantee a room for the trip.","invalid_output"],
+  ["We cannot guarantee a driver for your date.","ok"],
+  ["No guarantee of room availability; please check with the hotel.","ok"],
+  ["Ask the operator what their guarantee covers.","ok"]
+ ]){
+  const result=await respond({text:"What should I check before choosing accommodation?",lang:"en",env:{OPENAI_API_KEY:"synthetic-only"},reserve:async()=>true,fetcher:async()=>response(output)});
+  assert.equal(result.ok?"ok":result.reason,expected,output);
+ }
+});
