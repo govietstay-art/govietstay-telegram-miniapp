@@ -8,6 +8,29 @@ import {
 
 const MAX_RESPONSE_BYTES = 2_000_000;
 
+// Exact source contract for the read-only pilot. This is not an authorization
+// grant: the future transport must authenticate the source independently.
+// Reject missing or inconsistent metadata before touching the manifest.
+// Revocations, complete snapshots and business lessons are outside this pilot.
+export function assertRehearsalSourcePayload(data) {
+  const fields = new Set(["schemaVersion","mode","snapshotComplete","allowEmptySnapshot","researchRecords","lessonBundles","revokedIds","candidateCount"]);
+  if (!data || typeof data !== "object" || Array.isArray(data) ||
+      Object.keys(data).some(key => !fields.has(key)) ||
+      data.schemaVersion !== "gvs-learning-source-rehearsal-v1" ||
+      data.mode !== "read_only_rehearsal" ||
+      data.snapshotComplete !== false || data.allowEmptySnapshot !== false ||
+      !Array.isArray(data.researchRecords) ||
+      !Array.isArray(data.lessonBundles) || data.lessonBundles.length !== 0 ||
+      !Array.isArray(data.revokedIds) || data.revokedIds.length !== 0 ||
+      !Number.isSafeInteger(data.candidateCount) ||
+      data.candidateCount !== data.researchRecords.length ||
+      data.researchRecords.length > 200) {
+    throw new Error("Invalid read-only pilot source contract");
+  }
+  return data;
+}
+
+
 export function assertTrustedHttpsUrl(rawUrl, allowedOrigins = [], allowedPaths = []) {
   let parsed;
   try {
@@ -143,14 +166,7 @@ export async function runDailySync({
     throw new Error("Invalid JSON from Learning Engine export");
   }
 
-  if (
-    !data ||
-    typeof data !== "object" ||
-    !Array.isArray(data.researchRecords) ||
-    !Array.isArray(data.lessonBundles)
-  ) {
-    throw new Error("Invalid Learning Engine export payload structure");
-  }
+  assertRehearsalSourcePayload(data);
 
   const existingSource = readFile(manifestPath);
   const existingManifest = parseSharedKnowledgeSource(existingSource);
