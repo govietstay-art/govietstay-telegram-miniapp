@@ -39,7 +39,7 @@ jobs:
         run: node --test tests/unified-knowledge.test.mjs tests/ai-first-core.test.mjs
 
   runtime-readback:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/research/shared-knowledge-20261209'
+    if: github.event_name == 'push' && github.repository == 'govietstay-art/govietstay-telegram-miniapp' && github.ref == 'refs/heads/research/shared-knowledge-20261209'
     needs: native-knowledge
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -55,6 +55,8 @@ jobs:
           package-manager-cache: false
       - name: Read only public Bot health and Mini App assets
         shell: bash
+        env:
+          VERCEL_BYPASS: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
         run: |
           node --input-type=module <<'NODE'
           import { readFileSync } from 'node:fs';
@@ -66,12 +68,20 @@ jobs:
           }
           const expected = manifest(readFileSync('shared-knowledge.js', 'utf8'));
           const targetId = 'p4-dn-ordering-practical';
-          async function get(base, path) {
+          const preview = 'https://govietstay-telegram-miniapp-git-re-d71f4e-david-tran-s-projects.vercel.app';
+          const bypass = process.env.VERCEL_BYPASS;
+          if (!bypass || bypass.length !== 32) throw Error('Missing or invalid Vercel automation bypass secret');
+          async function get(base, path, requireCandidate) {
+            const headers = { 'Cache-Control': 'no-cache' };
+            if (requireCandidate) {
+              if (base !== preview) throw Error('Unexpected preview origin');
+              headers['x-vercel-protection-bypass'] = bypass;
+            }
             const res = await fetch(base + path, {
               method: 'GET',
               redirect: 'manual',
               cache: 'no-store',
-              headers: { 'Cache-Control': 'no-cache' },
+              headers,
               signal: AbortSignal.timeout(15000)
             });
             if (!res.ok) throw Error('HTTP ' + res.status);
@@ -85,7 +95,7 @@ jobs:
               ['Mini App shared data', '/shared-knowledge.js'],
               ['Mini App HTML', '/']
             ];
-            const result = await Promise.allSettled(probes.map(([,path]) => get(base,path)));
+            const result = await Promise.allSettled(probes.map(([,path]) => get(base,path,requireCandidate)));
             let success = true;
             for (let i=0;i<result.length;i++) {
               if (result[i].status === 'rejected') {
@@ -118,7 +128,6 @@ jobs:
             return success;
           }
           await readback('Production baseline', 'https://project-e3jce.vercel.app', false);
-          const preview = 'https://govietstay-telegram-miniapp-git-re-d71f4e-david-tran-s-projects.vercel.app';
           let ok = await readback('Preview', preview, true);
           if (!ok) {
             await new Promise(resolve => setTimeout(resolve, 10000));
