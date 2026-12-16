@@ -1,0 +1,29 @@
+name: Learning sync offline rehearsal
+on:
+  push:
+    branches:
+      - feature/chatgpt/learning-sync-rehearsal
+  pull_request:
+    branches:
+      - feature/chatgpt/ci-unified-knowledge-integration
+permissions:
+  contents: read
+jobs:
+  rehearsal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Verify revision and native tests
+        run: |
+          git rev-parse HEAD
+          node --version
+          node --test scripts/export-shared-knowledge.test.mjs tests/unified-knowledge.test.mjs tests/reviewed-correction.test.mjs tests/ai-first-core.test.mjs tests/customer-trust.test.mjs tests/stage-transport.test.mjs
+      - name: No public asset mutation
+        run: git diff --exit-code -- shared-knowledge.js
