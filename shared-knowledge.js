@@ -1,6 +1,6 @@
 // Public, source-checked knowledge data only. Shared by the Bot and Mini App. No personal data.
 globalThis.GVS_SHARED_KNOWLEDGE = {
-  "version": "20261216-sync-a1262431",
+  "version": "20261218-chan-may-v1",
   "records": [
     {
       "id": "P2-S3-009",
@@ -232,6 +232,27 @@ globalThis.GVS_SHARED_KNOWLEDGE = {
       "vi": "Trước khi gọi hải sản, hỏi giá tính theo ký hay theo đĩa, sau đó hỏi tổng tiền gồm cả phí chế biến. Hỏi thành phần nước dùng, nước chấm và đồ rắc; có thể yêu cầu ớt hoặc nước chấm để riêng. Báo trước yêu cầu ăn uống và nhờ nhân viên xác nhận thành phần. Kiểm tra menu hoặc giá niêm yết trước khi bếp chế biến. Những câu hỏi này giúp làm rõ món ăn, không bảo đảm bếp ngăn được nhiễm chéo.",
       "keys": "How do I order seafood in Da Nang? How to order local food in Da Nang? price per kilo or plate preparation fee Vietnamese restaurant menu seafood ordering Дананг как заказать морепродукты цена за килограмм или порцию приготовление меню вьетнамская кухня как спросить Đà Nẵng gọi hải sản tính theo ký hay theo đĩa phí chế biến hỏi món ăn menu",
       "match": "order\\s+(?:seafood|local food|food).*da\\s*nang|da\\s*nang.*order\\s+(?:seafood|local food|food)|заказать\\s+(?:морепродукты|еду).*(?:дананг|да\\s*нанг)|(?:дананг|да\\s*нанг).*заказать\\s+(?:морепродукты|еду)|gọi (?:hải sản|món ăn).*đà nẵng|đà nẵng.*gọi (?:hải sản|món ăn)"
+    },
+    {
+      "id": "p4-chan-may-one-stop",
+      "articleId": "p4-chan-may-one-stop",
+      "kind": "culture",
+      "city": "hue",
+      "topic": "daily",
+      "source": "https://www.celebritycruises.com/ports/hue-danang",
+      "checked": "2026-12-18",
+      "reviewBy": "2027-03-18",
+      "title": {
+        "vi": "Cảng Chân Mây: Cầu Vàng hay Hội An?",
+        "en": "Chan May Port: Golden Bridge or Hoi An?",
+        "ru": "Порт Чан Май: Золотой мост или Хойан?"
+      },
+      "vi": "Nếu thời gian lên bờ ngắn, nên chọn một điểm. Nếu ưu tiên Cầu Vàng, tính cả thời gian di chuyển và chờ cáp treo. Dù chọn điểm nào, hãy xác nhận giờ phải có mặt trên tàu với hãng và chừa thời gian dự phòng khi quay về.",
+      "en": "If you have limited time ashore, choose one stop. If the Golden Bridge is your priority, allow time for travel and cable-car queues. Whichever you choose, confirm the all-aboard time with your cruise line and leave a buffer for the return.",
+      "ru": "Если времени на берегу мало, выберите одну достопримечательность. Если для вас важнее Золотой мост, учтите время на дорогу и очереди к канатной дороге. В любом случае уточните у круизной компании, к какому времени нужно вернуться на борт, и оставьте запас на обратный путь.",
+      "keys": "Chan May Chân Mây Чан Май Чан Мае Golden Bridge Ba Na Hoi An Cầu Vàng Hội An Золотой мост Хойан",
+      "match": "^(?=.*(?:chan[ -]*may|chân[ -]*mây|чан[ -]*ма(?:й|я|е)))(?=.*(?:golden bridge|ba na|hoi an|cầu vàng|bà nà|hội an|золот(?:ой|ого) мост|бана|хойан)).+$",
+      "status": "source_checked_adaptation"
     }
   ]
 };
