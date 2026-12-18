@@ -39,12 +39,13 @@ function lookupDailyCulture(q,lang,now=Date.now()){
  if(typeof q!=="string"||q.length<5||q.length>500||!["en","ru","vi"].includes(lang)||q.startsWith("/")||/https?:|@|\d{5,}|password|passport|visa|emergency|allerg|anaphyl|allergy|аллерг|dị ứng|виза|паспорт|hộ chiếu|khẩn cấp|refund|booking|deposit|discount|price|how much|стоимост|цен[аыу]|скид|оплат|брони|giá|bao nhiêu|tiền cọc|thanh toán/i.test(q))return null;
  if(!Number.isFinite(now)||/\b(?:cost|book|reserve)\b|сколько\s+стоит|заброниров|đặt\s+(?:tour|bàn|chỗ)/iu.test(q))return null;
  const n=normalize(q),cities=cityRules.filter(([,r])=>r.test(n)).map(([id])=>id);
- const matches=daily.filter(row=>{try{return typeof row.match==="string"&&row.match.length<=1000&&new RegExp(row.match,"i").test(n)}catch{return false}}).map(row=>[row.id]);
+ const scopedPort=globalThis.GVS_AI_RETRIEVAL;
+ const matches=daily.filter(row=>{if(row.id===scopedPort?.chanMayChoiceId)return scopedPort.matchChanMayChoice(q);try{return typeof row.match==="string"&&row.match.length<=1000&&new RegExp(row.match,"i").test(n)}catch{return false}}).map(row=>[row.id]);
  if(matches.length!==1)return null;
  // Do not substitute general culture for a concrete venue/medical recommendation.
  if(/where.*(?:restaurant|cafe)|nearest|near me|recommend.*restaurant|где.*ресторан|ближайш|quán nào|gần tôi|ở đâu.*quán/i.test(n))return null;
  const today=new Date(now+7*3600000).toISOString().slice(0,10),r=daily.find(x=>x.id===matches[0][0]&&today>=x.checked&&today<x.reviewBy);
- if(!r||(r.city&&r.city!=="national"&&(cities.length!==1||cities[0]!==r.city)))return null;
+ if(!r||(r.id!==scopedPort?.chanMayChoiceId&&r.city&&r.city!=="national"&&(cities.length!==1||cities[0]!==r.city)))return null;
  return {id:r.id,text:r[lang].trim()+"\n\n"+({en:"Source",ru:"Источник",vi:"Nguồn"}[lang])+": "+r.source};
 }
 return Object.freeze({lookupLocalKnowledge,lookupDailyCulture});
@@ -2642,7 +2643,8 @@ export default async function handler(req, res) {
     if (!result && !context.pendingQuestion && !detectedCombo &&
         message.chat?.type === "private" && Boolean(WEBHOOK_SECRET) &&
         Number.isSafeInteger(message.from?.id) && message.from.id > 0 && message.chat.id === message.from.id &&
-        (!intent || ["transport","tour","food","sim","esim"].includes(intent))) {
+        (!intent || ["transport","tour","food","sim","esim"].includes(intent) ||
+          (intent==="cruise"&&globalThis.GVS_AI_RETRIEVAL?.matchChanMayChoice(rawText)))) {
       const hit = GVS_PUBLIC_LOCAL.lookupLocalKnowledge(rawText, lang) || GVS_PUBLIC_LOCAL.lookupDailyCulture(rawText, lang);
       if (hit) {
         result = answer(hit.text, null, {}, false);

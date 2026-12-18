@@ -16,6 +16,18 @@ const groups=[
 const sensitive=/allerg|anaphyl|аллерг|dị ứng|passport|payment details|credit card|паспорт|hộ chiếu|password|otp\b|парол|mật khẩu/iu;
 const venue=/nearest|near me|closest|ближайш|рядом со мной|gần tôi|gần nhất/iu;
 const anaphora=/^(?:and there|what about there|how about there|а там|а здесь|а в этом городе|còn ở đó|ở đó thì sao)/iu;
+// Chân Mây pilot: public wayfinding only; never quotes, bookings or multi-port plans.
+const chanMayChoiceId="p4-chan-may-one-stop";
+const chanMayPort=/(?:\bchan[ -]*may\b|chân[ -]*mây|чан[ -]*ма(?:й|я|е)|тянмай)/iu;
+const chanMayAttraction=/(?:golden bridge|\bba na\b|hoi an|cầu vàng|bà nà|hội an|золот(?:ой|ого) мост|бана|хойан)/iu;
+const chanMayChoice=/(?:\bor\b|\bboth\b|\bwhich\b|\bchoose\b|\bshort\b|hay|chọn|dừng ngắn|hoặc|или|выбрать|коротк|успе)/iu;
+const otherPort=/(?:tien sa|tiên sa|тьен са|phu my|phú mỹ|фу ми|фуми|phuoc an|phước an|фыок ан|ha long|hạ long|халонг|nha trang|нячанг)/iu;
+const chanMayProtected=/(?:\b(?:pric(?:e|es|ing)|costs?|buy|purchase|orders?|tickets?|quotes?|availab(?:le|ility)|book(?:ing)?|reserve|reservation|deposit|refund|discount|payment|pay|emergency|medical|visa)\b|how much|[\d]{5,}|https?:|@|сколько\s+стоит|стоимост|цен[аыу]|брони|куп(?:ить|лю)|заказ(?:ать|ываю)|билет|скид|оплат|срочно|виза|giá|bao nhiêu|mua(?:\s+vé)?|đặt\s+(?:tour|bàn|chỗ|vé)|tiền cọc|thanh toán|khẩn cấp|bác sĩ|dị ứng)/iu;
+function matchChanMayChoice(text){
+ if(typeof text!=="string"||text.length<5||text.length>500||text.trim().startsWith("/"))return false;
+ const q=text.normalize("NFC").trim();
+ return chanMayPort.test(q)&&chanMayAttraction.test(q)&&chanMayChoice.test(q)&&!otherPort.test(q)&&!sensitive.test(q)&&!chanMayProtected.test(q);
+}
 function retrieve({question,lang,records=[],trip=null,now=Date.now()}){
  if(!["en","vi","ru"].includes(lang)||typeof question!=="string"||question.length>800||sensitive.test(question)||!Number.isFinite(now))return [];
  const q=question.normalize("NFC").replace(/ё/gi,"е").trim();
@@ -32,11 +44,12 @@ function retrieve({question,lang,records=[],trip=null,now=Date.now()}){
   }else if(r.kind==="culture"&&typeof r.match==="string"&&r.match.length<=1000){
    try{match=new RegExp(r.match,"iu").test(q)}catch{}
    if(r.id==="p3-vegetarian"&&venue.test(q))match=false;
-   if(r.city&&r.city!=="national"&&(selected.length!==1||selected[0]!==r.city||/\b(?:price|cost|book|reserve|booking|deposit|refund|discount)\b|how much|сколько\s+стоит|стоимост|цен[аыу]|брони|скид|оплат|giá|bao nhiêu|đặt\s+(?:tour|bàn|chỗ)|tiền cọc|thanh toán/iu.test(q)))match=false;
+   if(r.id===chanMayChoiceId)match=matchChanMayChoice(q);
+   else if(r.city&&r.city!=="national"&&(selected.length!==1||selected[0]!==r.city||/\b(?:price|cost|book|reserve|booking|deposit|refund|discount)\b|how much|сколько\s+стоит|стоимост|цен[аыу]|брони|скид|оплат|giá|bao nhiêu|đặt\s+(?:tour|bàn|chỗ)|tiền cọc|thanh toán/iu.test(q)))match=false;
   }
   if(match)out.push({id:r.id,text:r[lang].slice(0,650),source:r.source.slice(0,300),checked:r.checked,reviewBy:r.reviewBy});
  }
  return out.slice(0,3);
 }
-globalThis.GVS_AI_RETRIEVAL=Object.freeze({retrieve});
+globalThis.GVS_AI_RETRIEVAL=Object.freeze({retrieve,matchChanMayChoice,chanMayChoiceId});
 })();
