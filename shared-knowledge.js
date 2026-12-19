@@ -1,7 +1,49 @@
 // Public, source-checked knowledge data only. Shared by the Bot and Mini App. No personal data.
 globalThis.GVS_SHARED_KNOWLEDGE = {
-  "version": "20261216-sync-a1262431",
+  "version": "20261219-sync-55f68c73",
   "records": [
+    {
+      "id": "hue-aeon-groceries",
+      "articleId": "hue-aeon-groceries",
+      "kind": "local",
+      "category": "supermarket",
+      "city": "hue",
+      "topic": "daily",
+      "status": "source_checked_adaptation",
+      "source": "https://www.aeon.com.vn/he-thong-aeon-vietnam",
+      "checked": "2026-12-19",
+      "reviewBy": "2027-01-19",
+      "title": {
+        "en": "Hue: where can I buy groceries and essentials?",
+        "ru": "Хюэ: где купить продукты и товары первой необходимости?",
+        "vi": "Huế: mua thực phẩm và đồ thiết yếu ở đâu?"
+      },
+      "en": "AEON Hue supermarket: 8 Võ Nguyên Giáp, An Cựu, Hue. Check the store's current opening hours before visiting.",
+      "ru": "Супермаркет AEON Huế: 8 Võ Nguyên Giáp, An Cựu, Хюэ. Перед посещением уточните актуальные часы работы.",
+      "vi": "Siêu thị AEON Huế: 8 Võ Nguyên Giáp, An Cựu, Huế. Kiểm tra giờ mở cửa hiện hành trước khi đến.",
+      "keys": "Hue Huế Хюэ AEON supermarket grocery groceries siêu thị thực phẩm супермаркет продукты"
+    },
+    {
+      "id": "P2-S3-008",
+      "articleId": "p2-food-delivery",
+      "kind": "local",
+      "category": "food_delivery",
+      "city": "national",
+      "topic": "daily",
+      "status": "source_checked_adaptation",
+      "source": "https://www.grab.com/vn/en/food/",
+      "checked": "2026-12-04",
+      "reviewBy": "2027-01-05",
+      "title": {
+        "en": "How to order food delivery in Vietnam?",
+        "ru": "Как заказать доставку еды во Вьетнаме?",
+        "vi": "Cách đặt đồ ăn giao tận nơi tại Việt Nam"
+      },
+      "en": "Open Grab, choose Food and enter your delivery address. The app shows restaurants serving that address. Check available payment methods at checkout; cash on delivery is an option where offered.",
+      "ru": "Откройте Grab, выберите Food и укажите адрес доставки. Приложение покажет доступные рестораны. Способы оплаты проверьте при оформлении заказа; наличные при получении возможны, если этот вариант доступен.",
+      "vi": "Mở Grab, chọn Food và nhập địa chỉ giao hàng. Ứng dụng hiển thị quán phục vụ địa chỉ đó. Kiểm tra cách thanh toán khi đặt; có thể chọn tiền mặt nếu ứng dụng hỗ trợ.",
+      "keys": "Как заказать доставку еды во Вьетнаме? How to order food delivery in Vietnam? food_delivery GrabFood food delivery доставка еды giao đồ ăn"
+    },
     {
       "id": "P2-S3-009",
       "city": "nt",
@@ -25,23 +67,23 @@ globalThis.GVS_SHARED_KNOWLEDGE = {
     },
     {
       "id": "P2-S3-010",
-      "city": "dn",
+      "articleId": "p2-market-dn",
+      "kind": "local",
       "category": "supermarket",
+      "city": "dn",
+      "topic": "daily",
+      "status": "source_checked_adaptation",
       "source": "https://lottemart.com.vn/he-thong/",
-      "vi": "LOTTE MART Đà Nẵng: 06 Nại Nam.",
-      "en": "LOTTE MART Da Nang: 6 Nại Nam.",
-      "ru": "LOTTE MART Da Nang: Nại Nam, 6.",
       "checked": "2026-12-04",
       "reviewBy": "2027-01-05",
-      "status": "source_checked_adaptation",
-      "kind": "local",
-      "articleId": "p2-market-dn",
-      "topic": "daily",
       "title": {
         "en": "Da Nang: where to buy groceries and essentials?",
         "ru": "Дананг: где купить продукты и бытовые товары?",
         "vi": "LOTTE MART Đà Nẵng"
       },
+      "en": "LOTTE MART Da Nang: 6 Nại Nam.",
+      "ru": "LOTTE MART Da Nang: Nại Nam, 6.",
+      "vi": "LOTTE MART Đà Nẵng: 06 Nại Nam.",
       "keys": "Дананг: где купить продукты и бытовые товары? Da Nang: where to buy groceries and essentials? supermarket LOTTE MART supermarket grocery siêu thị супермаркет"
     },
     {
@@ -106,27 +148,6 @@ globalThis.GVS_SHARED_KNOWLEDGE = {
         "vi": "LOTTE MART West Lake"
       },
       "keys": "Ханой: где купить продукты и бытовые товары? Hanoi: where to buy groceries and essentials? supermarket LOTTE MART supermarket grocery siêu thị супермаркет"
-    },
-    {
-      "id": "P2-S3-008",
-      "city": "national",
-      "category": "food_delivery",
-      "source": "https://www.grab.com/vn/en/food/",
-      "checked": "2026-12-04",
-      "reviewBy": "2027-01-05",
-      "status": "source_checked_adaptation",
-      "en": "Open Grab, choose Food and enter your delivery address. The app shows restaurants serving that address. Check available payment methods at checkout; cash on delivery is an option where offered.",
-      "ru": "Откройте Grab, выберите Food и укажите адрес доставки. Приложение покажет доступные рестораны. Способы оплаты проверьте при оформлении заказа; наличные при получении возможны, если этот вариант доступен.",
-      "vi": "Mở Grab, chọn Food và nhập địa chỉ giao hàng. Ứng dụng hiển thị quán phục vụ địa chỉ đó. Kiểm tra cách thanh toán khi đặt; có thể chọn tiền mặt nếu ứng dụng hỗ trợ.",
-      "kind": "local",
-      "articleId": "p2-food-delivery",
-      "topic": "daily",
-      "title": {
-        "en": "How to order food delivery in Vietnam?",
-        "ru": "Как заказать доставку еды во Вьетнаме?",
-        "vi": "Cách đặt đồ ăn giao tận nơi tại Việt Nam"
-      },
-      "keys": "Как заказать доставку еды во Вьетнаме? How to order food delivery in Vietnam? food_delivery GrabFood food delivery доставка еды giao đồ ăn"
     },
     {
       "id": "P2-S4-020",
