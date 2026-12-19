@@ -3,6 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 const source=readFileSync(new URL("../api/telegram.js",import.meta.url),"utf8");
 const sharedSource=readFileSync(new URL("../shared-knowledge.js",import.meta.url),"utf8");
+const expectedSharedRelease=new Function("globalThis",sharedSource+"\nreturn globalThis.GVS_SHARED_KNOWLEDGE.version;")({});
 const aiFirstSource=readFileSync(new URL("../ai-first-core.js",import.meta.url),"utf8");
 const retrievalSource=readFileSync(new URL("../ai-first-retrieval.js",import.meta.url),"utf8");
 const htmlSource=readFileSync(new URL("../index.html",import.meta.url),"utf8");
@@ -19,7 +20,7 @@ let i,x;
 i=instance({VERCEL_ENV:"preview"});x=await invoke(i,"POST",{});check("missing preview secret fails closed",x.status===403&&x.calls.length===0,x);
 i=instance({TELEGRAM_WEBHOOK_SECRET:"mock-secret"});x=await invoke(i,"POST",{});check("missing header blocked",x.status===403&&x.calls.length===0,x);
 x=await invoke(i,"POST",{"x-telegram-bot-api-secret-token":"wrong"});check("wrong header blocked",x.status===403&&x.calls.length===0,x);
-x=await invoke(i,"GET");check("health reports owner memory and no runtime claim",x.status===200&&x.body.owner_trip_memory==="supabase_oidc_pilot"&&x.body.local_knowledge_release==="20261216-sync-a1262431"&&x.body.ai_runtime_verified===false&&x.calls.length===0,x);
+x=await invoke(i,"GET");check("health reports owner memory and no runtime claim",x.status===200&&x.body.owner_trip_memory==="supabase_oidc_pilot"&&typeof expectedSharedRelease==="string"&&expectedSharedRelease.length>0&&x.body.local_knowledge_release===expectedSharedRelease&&x.body.ai_runtime_verified===false&&x.calls.length===0,x);
 for(const [q,lang,expected] of [["Where is LOTTE MART in Da Nang?","en","P2-S3-010"],["Где супермаркет в Нячанге?","ru","P2-S3-009"],["Siêu thị ở Hà Nội","vi","P2-S3-013"],["How to order food with GrabFood?","en","P2-S3-008"],["Where can I buy Viettel tourist SIM?","en","P2-S4-020"]]){let hit=i.knowledge.lookupLocalKnowledge(q,lang,now);check("local "+lang+" "+expected,hit?.id===expected,hit?.id)}
 for(const [q,lang,id] of [["What should I wear to a temple?","en","p3-temple-dress"],["Нужно ли оставлять чаевые?","ru","p3-tipping"],["Tôi ăn chay","vi","p3-vegetarian"]]){let hit=i.knowledge.lookupDailyCulture(q,lang,now);check("culture "+id,hit?.id===id,hit?.id);check("expired "+id,!i.knowledge.lookupDailyCulture(q,lang,expired))}
 check("no ambiguous city",!i.knowledge.lookupLocalKnowledge("supermarket in Da Nang or Hanoi","en",now));
