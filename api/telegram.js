@@ -1,6 +1,7 @@
 import "../learning-engine.js";
 import "../consultant.js";
 import "../shared-knowledge.js";
+const getKnowledge=async()=> (await import("../knowledge-live.mjs")).getKnowledge();
 import "../ai-first-core.js";
 import "../ai-first-retrieval.js";
 import "../service-catalog.js";
@@ -16,7 +17,8 @@ const normalize=q=>String(q||"").normalize("NFC").toLowerCase().replace(/ё/g,"�
 const cityRules=[["nt",/nha trang|nhatrang|нячанг/],["dn",/da\s*nang|да\s*нанг|đà nẵng/],["mn",/mui ne|muine|муйн|фантьет|phan thiet|mũi né|phan thiết/],["sg",/saigon|sai gon|ho chi minh|hcmc|сайгон|хошимин|сài gòn|hồ chí minh/],["hn",/hanoi|ha noi|ханой|ханое|hà nội/],["pq",/phu quoc|фукуок|phú quốc/],["ha",/hoi an|хойан|hội an/],["hue",/\bhue\b|хюэ|huế/],["ht",/ho tram|hồ tràm|хочам/]];
 const groups=[["supermarket",/supermarket|hypermarket|grocery|lot te mart|lotte mart|супермаркет|гипермаркет|продуктов|siêu thị/],["food_delivery",/food delivery|order food|grabfood|доставк[аиу].*ед[ыу]|заказать еду|giao đồ ăn|đặt đồ ăn/],["sim",/\besim\b|\bsim\b|сим-карт|симкарт|viettel|sim du lịch/]];
 const excluded=/https?:|www\.|@|[\d]{5,}|passport number|credit card|password|card number|otp\b|emergency|visa|medical|refund|discount|price|how much|cost|free|booking|pay for|card fee|atm|withdraw|виза|паспортные данные|парол|срочно|врач|возврат|скид|цен[аыу]|сколько стоит|бесплат|брони|банкомат|hộ chiếu|mật khẩu|khẩn cấp|bác sĩ|hoàn tiền|giá|bao nhiêu|miễn phí|đặt tour|tiền cọc|rút tiền/i;
-function lookupLocalKnowledge(q,locale,now=Date.now()){
+function lookupLocalKnowledge(q,locale,now=Date.now(),snapshot){
+ const available=snapshot?(snapshot.records||[]).filter(x=>x.kind==="local"):records;
  if(!["en","ru","vi"].includes(locale)||typeof q!=="string"||q.length<5||q.length>500||!Number.isFinite(now)||excluded.test(q)||q.startsWith("/"))return null;
  const n=normalize(q),matches=groups.filter(([,r])=>r.test(n));
  if(matches.length!==1)return null;
@@ -25,7 +27,7 @@ function lookupLocalKnowledge(q,locale,now=Date.now()){
  if(cities.length>1)return null;
  const city=category==="supermarket"?cities[0]:"national";
  const today=new Date(now+7*3600000).toISOString().slice(0,10);
- const row=records.find(x=>x.category===category&&x.city===city&&x.status==="source_checked_adaptation"&&today>=x.checked&&today<x.reviewBy);
+ const row=available.find(x=>x.category===category&&x.city===city&&x.status==="source_checked_adaptation"&&today>=x.checked&&today<x.reviewBy);
  if(!row)return null;
  const sourceLabel={en:"Official source",ru:"Официальный источник",vi:"Nguồn chính thức"}[locale];
  const note=category==="supermarket"?{en:"Check opening hours before visiting.",ru:"Уточните часы работы перед посещением.",vi:"Kiểm tra giờ mở cửa trước khi đến."}[locale]:"";
@@ -35,15 +37,16 @@ function knowledgeInventory(){return records.map(({id,category,city,checked,revi
 
 const daily=(shared?.records||[]).filter(x=>x.kind==="culture"&&x.status==="source_checked_adaptation");
 
-function lookupDailyCulture(q,lang,now=Date.now()){
+function lookupDailyCulture(q,lang,now=Date.now(),snapshot){
+ const available=snapshot?(snapshot.records||[]).filter(x=>x.kind==="culture"&&x.status==="source_checked_adaptation"):daily;
  if(typeof q!=="string"||q.length<5||q.length>500||!["en","ru","vi"].includes(lang)||q.startsWith("/")||/https?:|@|\d{5,}|password|passport|visa|emergency|allerg|anaphyl|allergy|аллерг|dị ứng|виза|паспорт|hộ chiếu|khẩn cấp|refund|booking|deposit|discount|price|how much|стоимост|цен[аыу]|скид|оплат|брони|giá|bao nhiêu|tiền cọc|thanh toán/i.test(q))return null;
  if(!Number.isFinite(now)||/\b(?:cost|book|reserve)\b|сколько\s+стоит|заброниров|đặt\s+(?:tour|bàn|chỗ)/iu.test(q))return null;
  const n=normalize(q),cities=cityRules.filter(([,r])=>r.test(n)).map(([id])=>id);
- const matches=daily.filter(row=>{try{return typeof row.match==="string"&&row.match.length<=1000&&new RegExp(row.match,"i").test(n)}catch{return false}}).map(row=>[row.id]);
+ const matches=available.filter(row=>{try{return typeof row.match==="string"&&row.match.length<=1000&&new RegExp(row.match,"i").test(n)}catch{return false}}).map(row=>[row.id]);
  if(matches.length!==1)return null;
  // Do not substitute general culture for a concrete venue/medical recommendation.
  if(/where.*(?:restaurant|cafe)|nearest|near me|recommend.*restaurant|где.*ресторан|ближайш|quán nào|gần tôi|ở đâu.*quán/i.test(n))return null;
- const today=new Date(now+7*3600000).toISOString().slice(0,10),r=daily.find(x=>x.id===matches[0][0]&&today>=x.checked&&today<x.reviewBy);
+ const today=new Date(now+7*3600000).toISOString().slice(0,10),r=available.find(x=>x.id===matches[0][0]&&today>=x.checked&&today<x.reviewBy);
  if(!r||(r.city&&r.city!=="national"&&(cities.length!==1||cities[0]!==r.city)))return null;
  return {id:r.id,text:r[lang].trim()+"\n\n"+({en:"Source",ru:"Источник",vi:"Nguồn"}[lang])+": "+r.source};
 }
@@ -2252,6 +2255,7 @@ async function handleOwnerCallback(req,res,cq){
 
 export default async function handler(req, res) {
   if (req.method === "GET") {
+    const activeKnowledge=await getKnowledge();
     return res.status(200).json({
       ok: true,
       bot: "GoVietStay Assistant V8",
@@ -2277,7 +2281,7 @@ export default async function handler(req, res) {
       owner_trip_memory: "supabase_oidc_pilot",
       customer_natural_conversation: "explicit_opt_in_private",
       customer_ai_beta: process.env.VERCEL_ENV==="production"&&process.env.GVS_AI_MODE==="owner_pilot"&&process.env.GVS_AI_ENABLED==="1"&&process.env.GVS_AI_PUBLIC_BETA!=="0"&&Boolean(WEBHOOK_SECRET&&process.env.OPENAI_API_KEY) ? "public_opt_in" : "off",
-      local_knowledge_release: globalThis.GVS_SHARED_KNOWLEDGE?.version||"unavailable",
+      local_knowledge_release: activeKnowledge.version||"unavailable",
     });
   }
 
@@ -2302,6 +2306,8 @@ export default async function handler(req, res) {
 
     const chatId = message.chat.id;
     const rawText = message.text || "";
+    let currentKnowledge;
+    const getTurnKnowledge=()=>currentKnowledge??=(getKnowledge());
     const privateGuest=message.chat?.type==="private"&&Number.isSafeInteger(message.from?.id)&&message.from.id>0&&message.from.id===chatId;
     const guestIdentity=req.headers?.["x-vercel-oidc-token"];
     const isConfiguredOwner=String(message.from?.id)===process.env.GVS_AI_PILOT_TELEGRAM_ID;
@@ -2344,7 +2350,8 @@ export default async function handler(req, res) {
       const combo=detectCombo(normalize(question));
       if(combo)return say(words.blocked,"beta_restricted");
       if(!betaIntent||["transport","tour","food","sim","esim"].includes(betaIntent)){
-        const hit=GVS_PUBLIC_LOCAL.lookupLocalKnowledge(question,betaLang)||GVS_PUBLIC_LOCAL.lookupDailyCulture(question,betaLang);
+        const snapshot=await getTurnKnowledge();
+        const hit=GVS_PUBLIC_LOCAL.lookupLocalKnowledge(question,betaLang,Date.now(),snapshot)||GVS_PUBLIC_LOCAL.lookupDailyCulture(question,betaLang,Date.now(),snapshot);
         if(hit)return say(hit.text,"beta_verified_knowledge");
       }
       if(betaIntent&&betaIntent!=="tour")return say(words.blocked,"beta_restricted");
@@ -2537,8 +2544,9 @@ export default async function handler(req, res) {
           const priorFacts=prior?.ok&&prior.facts?{...prior.facts,at:Date.now()}:null;
           aiTripFacts=GVS_TRIP_CONTEXT.facts(localFollowup?priorFacts:GVS_TRIP_CONTEXT.prepareNatural(rawText,priorFacts));
           const catalogEvidence=globalThis.GVS_SERVICE_CATALOG?.retrieve({question:rawText,lang,trip:aiTripFacts})||[];
+          const snapshot=await getTurnKnowledge();
           const localEvidence=globalThis.GVS_AI_RETRIEVAL?.retrieve({
-            question:rawText,lang,records:globalThis.GVS_SHARED_KNOWLEDGE?.records||[],trip:aiTripFacts
+            question:rawText,lang,records:snapshot.records,trip:aiTripFacts
           })||[];
           aiCatalogUsed=catalogEvidence.length>0;
           const evidence=[...catalogEvidence.slice(0,2),...localEvidence].slice(0,3);
@@ -2571,7 +2579,7 @@ export default async function handler(req, res) {
           const leadPayload=aiFirstLeadPayload(rawText,{...aiFirstPriorContext,source:context.source||aiFirstPriorContext.source},lang,message.from.id);
           if(leadPayload&&!await captureBotLead(guestIdentity,leadPayload))console.warn("Bot lead not captured");
         }
-        console.info("gvs_ai_first",JSON.stringify({action,reason:output.reason||null,usage:output.usage||null,knowledge_version:globalThis.GVS_SHARED_KNOWLEDGE?.version||null,catalog_version:aiCatalogUsed?globalThis.GVS_SERVICE_CATALOG?.version||null:null,delivered:delivered?.ok===true}));
+        console.info("gvs_ai_first",JSON.stringify({action,reason:output.reason||null,usage:output.usage||null,knowledge_version:currentKnowledge?(await currentKnowledge).version:null,catalog_version:aiCatalogUsed?globalThis.GVS_SERVICE_CATALOG?.version||null:null,delivered:delivered?.ok===true}));
         return res.status(200).json({ok:delivered?.ok===true,action,language:lang});
       }
     }
@@ -2643,7 +2651,8 @@ export default async function handler(req, res) {
         message.chat?.type === "private" && Boolean(WEBHOOK_SECRET) &&
         Number.isSafeInteger(message.from?.id) && message.from.id > 0 && message.chat.id === message.from.id &&
         (!intent || ["transport","tour","food","sim","esim"].includes(intent))) {
-      const hit = GVS_PUBLIC_LOCAL.lookupLocalKnowledge(rawText, lang) || GVS_PUBLIC_LOCAL.lookupDailyCulture(rawText, lang);
+      const snapshot=await getTurnKnowledge();
+      const hit = GVS_PUBLIC_LOCAL.lookupLocalKnowledge(rawText, lang,Date.now(),snapshot) || GVS_PUBLIC_LOCAL.lookupDailyCulture(rawText, lang,Date.now(),snapshot);
       if (hit) {
         result = answer(hit.text, null, {}, false);
         action = "public_verified_local";
