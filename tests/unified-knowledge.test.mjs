@@ -7,7 +7,7 @@ const aiFirstSource=readFileSync(new URL("../ai-first-core.js",import.meta.url),
 const retrievalSource=readFileSync(new URL("../ai-first-retrieval.js",import.meta.url),"utf8");
 const htmlSource=readFileSync(new URL("../index.html",import.meta.url),"utf8");
 const results=await (async()=>{
-const stripped=source.replace(/^import .+;\s*$/gm,"").replace("export default async function handler","async function handler");
+const stripped=source.replace(/^import .+;\s*$/gm,"").replace(/^const getKnowledge=async\(\)=>.*;$/m,"").replace("export default async function handler","async function handler");
 const make=new Function("process","fetch","console","globalThis","AbortSignal","Date","getKnowledge",stripped+"\nreturn {handler,knowledge:GVS_PUBLIC_LOCAL,formatConsultantText,consultAI,trip:GVS_TRIP_CONTEXT,detectLanguage};");
 let results=[];
 function check(name,ok,extra){results.push({name,ok:Boolean(ok),...(ok?{}:{extra})});}

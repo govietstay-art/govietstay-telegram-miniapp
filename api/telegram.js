@@ -1,7 +1,7 @@
 import "../learning-engine.js";
 import "../consultant.js";
 import "../shared-knowledge.js";
-import {getKnowledge} from "../knowledge-live.mjs";
+const getKnowledge=async()=> (await import("../knowledge-live.mjs")).getKnowledge();
 import "../ai-first-core.js";
 import "../ai-first-retrieval.js";
 import "../service-catalog.js";

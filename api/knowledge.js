@@ -1,7 +1,8 @@
 import "../shared-knowledge.js";
-import {getKnowledge,toKnowledgeScript} from "../knowledge-live.mjs";
+
 export default async function handler(req,res){
  if(req.method!=="GET")return res.status(405).setHeader("Allow","GET").end();
+ const {getKnowledge,toKnowledgeScript}=await import("../knowledge-live.mjs");
  const manifest=await getKnowledge();
  res.setHeader("Content-Type","application/javascript; charset=utf-8");
  res.setHeader("Cache-Control","no-store");
